@@ -14,15 +14,15 @@ import com.mvp.jobportal.user.enums.RoleType;
 import com.mvp.jobportal.user.mapper.UserMapper;
 import com.mvp.jobportal.user.repository.UserRepository;
 import com.mvp.jobportal.user.service.UserService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -98,4 +98,17 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         return user.getRole();
     }
+
+    @Transactional
+    @Override
+    public User createAdmin(CreateUserRequest request) {
+        String email = request.email().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
+            return userRepository.findByEmail(email)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+        }
+        User user = userMapper.toEntity(request);
+        return userRepository.save(user);
+    }
+
 }

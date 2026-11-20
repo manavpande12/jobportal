@@ -1,7 +1,6 @@
 package com.mvp.jobportal.user.service;
 
 import java.util.UUID;
-
 import com.mvp.jobportal.user.dto.ChangePasswordRequest;
 import com.mvp.jobportal.user.dto.CreateUserRequest;
 import com.mvp.jobportal.user.dto.UpdatePasswordRequest;
@@ -15,6 +14,8 @@ public interface UserService {
 
     User create(CreateUserRequest request);
 
+    User createAdmin(CreateUserRequest request);
+
     void update(UUID id, UpdateUserRequest request);
 
     void changePassword(UUID id, ChangePasswordRequest request);
@@ -22,4 +23,5 @@ public interface UserService {
     void updatePassword(UUID id, UpdatePasswordRequest request);
 
     RoleType getRoleById(UUID id);
+
 }

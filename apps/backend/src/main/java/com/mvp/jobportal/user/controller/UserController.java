@@ -6,13 +6,10 @@ import com.mvp.jobportal.user.enums.RoleType;
 import com.mvp.jobportal.user.service.UserService;
 import com.mvp.jobportal.common.dto.ApiResponse;
 import com.mvp.jobportal.common.util.SecurityUtils;
-
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-
 import java.util.UUID;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -54,4 +51,5 @@ public class UserController {
         RoleType res = userService.getRoleById(id);
         return ResponseEntity.ok(ApiResponse.success("User role fetched successfully.", res));
     }
+
 }
