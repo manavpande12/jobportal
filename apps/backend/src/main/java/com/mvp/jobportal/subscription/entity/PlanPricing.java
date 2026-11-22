@@ -30,7 +30,8 @@ public class PlanPricing {
     private BigDecimal price;
 
     @Column(nullable = false, length = 3)
-    private String currency;
+    @Builder.Default
+    private String currency = "USD";
 
     private Integer validityDays;
 

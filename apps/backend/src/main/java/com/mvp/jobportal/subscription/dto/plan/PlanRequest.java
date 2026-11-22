@@ -14,49 +14,43 @@ import lombok.Builder;
 @Builder
 public record PlanRequest(
 
-        @NotBlank @Size(max = 100) String name,
+                @NotBlank @Size(max = 100) String name,
 
-        @NotBlank @Size(max = 50) String code,
+                @NotBlank @Size(max = 50) String code,
 
-        @Size(max = 500) String description,
+                @Size(max = 500) String description,
 
-        boolean highlighted,
+                boolean highlighted,
 
-        @Size(max = 50) String badge,
+                @Size(max = 50) String badge,
 
-        @NotBlank @Size(max = 50) String cta,
+                @NotBlank @Size(max = 50) String cta,
 
-        @NotNull PlanStatus status,
+                @NotNull RoleType role,
 
-        @NotNull RoleType role,
+                @NotEmpty List<@Valid FeatureRequest> features,
 
-        @NotEmpty List<@Valid FeatureRequest> features,
-
-        @NotEmpty List<@Valid PricingRequest> pricingOptions
+                @NotEmpty List<@Valid PricingRequest> pricingOptions
 
 ) {
 
-    @Builder
-    public record FeatureRequest(
+        @Builder
+        public record FeatureRequest(
 
-            @NotBlank @Size(max = 255) String featureName,
+                        @NotBlank @Size(max = 255) String featureName,
 
-            @NotNull @PositiveOrZero Integer displayOrder
+                        @NotNull @PositiveOrZero Integer displayOrder
 
-    ) {
-    }
+        ) {
+        }
 
-    @Builder
-    public record PricingRequest(
+        @Builder
+        public record PricingRequest(
 
-            @NotNull @DecimalMin("0.00") BigDecimal price,
+                        @NotNull @DecimalMin("0.00") BigDecimal price,
 
-            @NotBlank @Size(min = 3, max = 3) String currency,
+                        @NotNull BillingCycle billingCycle
 
-            @Positive Integer validityDays,
-
-            @NotNull BillingCycle billingCycle
-
-    ) {
-    }
+        ) {
+        }
 }

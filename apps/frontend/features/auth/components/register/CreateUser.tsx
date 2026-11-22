@@ -27,6 +27,7 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
       ...prev,
       [key]: !prev[key],
     }));
+    ``;
   };
   const { mutateAsync, isPending } = useRegister();
   const {
@@ -92,10 +93,7 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
                     {isVisible ? (
                       <Eye onClick={() => toggle(field.name)} className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-txt cursor-pointer" />
                     ) : (
-                      <EyeClosed
-                        onClick={() => toggle(field.name)}
-                        className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-txt cursor-pointer"
-                      />
+                      <EyeClosed onClick={() => toggle(field.name)} className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-txt cursor-pointer" />
                     )}
                   </>
                 )}
@@ -145,21 +143,11 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
         </div>
 
         {/* SUBMIT */}
-        <Button
-          type="submit"
-          disabled={isPending}
-          className="w-full gradient-background text-white h-12 rounded-lg font-semibold hover:opacity-90 transition"
-        >
+        <Button type="submit" disabled={isPending} className="w-full gradient-background text-white h-12 rounded-lg font-semibold hover:opacity-90 transition">
           {isPending ? <ButtonSpinner className="text-white" /> : "Register →"}
         </Button>
       </form>
-      <Button
-        variant="link"
-        type="button"
-        disabled={isPending}
-        onClick={onChange}
-        className="text-primary font-medium hover:underline text-sm p-0 text-right"
-      >
+      <Button variant="link" type="button" disabled={isPending} onClick={onChange} className="text-primary font-medium hover:underline text-sm p-0 text-right">
         Choose different account.
       </Button>
 

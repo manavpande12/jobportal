@@ -11,6 +11,7 @@ import com.mvp.jobportal.subscription.dto.plan.PlanResponse;
 import com.mvp.jobportal.subscription.entity.Plan;
 import com.mvp.jobportal.subscription.entity.PlanFeature;
 import com.mvp.jobportal.subscription.entity.PlanPricing;
+import com.mvp.jobportal.subscription.enums.BillingCycle;
 
 @Component
 public class PlanMapper {
@@ -23,7 +24,6 @@ public class PlanMapper {
                 .highlighted(request.highlighted())
                 .badge(request.badge())
                 .cta(request.cta())
-                .status(request.status())
                 .role(request.role())
                 .features(new ArrayList<>())
                 .pricingOptions(new ArrayList<>())
@@ -43,8 +43,7 @@ public class PlanMapper {
         request.pricingOptions().forEach(pricing -> {
             PlanPricing planPricing = PlanPricing.builder()
                     .price(pricing.price())
-                    .currency(pricing.currency().toUpperCase())
-                    .validityDays(pricing.validityDays())
+                    .validityDays(getValidityDays(pricing.billingCycle()))
                     .billingCycle(pricing.billingCycle())
                     .active(true)
                     .plan(plan)
@@ -62,7 +61,6 @@ public class PlanMapper {
         plan.setHighlighted(request.highlighted());
         plan.setBadge(request.badge());
         plan.setCta(request.cta());
-        plan.setStatus(request.status());
         plan.setRole(request.role());
 
         plan.getFeatures().clear();
@@ -78,11 +76,12 @@ public class PlanMapper {
 
         plan.getPricingOptions().forEach(pricing -> pricing.setActive(false));
         request.pricingOptions().forEach(requested -> {
+            int validityDays = getValidityDays(requested.billingCycle());
+
             PlanPricing existing = plan.getPricingOptions()
                     .stream()
                     .filter(pricing -> pricing.getPrice().compareTo(requested.price()) == 0
-                            && pricing.getCurrency().equalsIgnoreCase(requested.currency())
-                            && java.util.Objects.equals(pricing.getValidityDays(), requested.validityDays())
+                            && pricing.getValidityDays() == validityDays
                             && pricing.getBillingCycle() == requested.billingCycle())
                     .findFirst()
                     .orElse(null);
@@ -93,8 +92,7 @@ public class PlanMapper {
                 PlanPricing newPricing = PlanPricing.builder()
                         .plan(plan)
                         .price(requested.price())
-                        .currency(requested.currency().toUpperCase())
-                        .validityDays(requested.validityDays())
+                        .validityDays(validityDays)
                         .billingCycle(requested.billingCycle())
                         .active(true)
                         .build();
@@ -144,5 +142,14 @@ public class PlanMapper {
                         .billingCycle(pricing.getBillingCycle())
                         .build())
                 .toList();
+    }
+
+    private int getValidityDays(BillingCycle billingCycle) {
+        return switch (billingCycle) {
+            case ONE_TIME -> 30;
+            case MONTHLY -> 30;
+            case QUARTERLY -> 90;
+            case YEARLY -> 365;
+        };
     }
 }

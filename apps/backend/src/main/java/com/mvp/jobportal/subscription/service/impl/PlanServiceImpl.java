@@ -37,6 +37,7 @@ public class PlanServiceImpl implements PlanService {
             throw new ConflictException("Plan code already exists: " + request.code());
         }
         Plan plan = planMapper.toEntity(request);
+        plan.setStatus(PlanStatus.ARCHIVED);
         planRepository.save(plan);
 
     }

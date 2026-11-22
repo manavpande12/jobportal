@@ -29,7 +29,7 @@ public class PlanController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> createPlan(
+    public ResponseEntity<ApiResponse<Void>> createPlan(
             @Valid @RequestBody PlanRequest request) {
         planService.createPlan(request);
         return ResponseEntity.ok(ApiResponse.success("Plan created successfully.", null));
@@ -37,7 +37,7 @@ public class PlanController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<?>> updatePlan(
+    public ResponseEntity<ApiResponse<Void>> updatePlan(
             @PathVariable UUID id,
             @Valid @RequestBody PlanRequest request) {
         planService.updatePlan(id, request);
@@ -60,7 +60,7 @@ public class PlanController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/status")
-    public ResponseEntity<ApiResponse<?>> updatePlanStatus(
+    public ResponseEntity<ApiResponse<Void>> updatePlanStatus(
             @PathVariable UUID id,
             @Valid @RequestBody PlanStatusRequest request) {
         planService.updatePlanStatus(id, request);
