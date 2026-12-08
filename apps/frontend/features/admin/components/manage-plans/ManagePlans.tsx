@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useGetAllPlans } from "@/features/plan/hooks/usePlan";
+import { useGetAllPlans } from "@/features/subscription/plan/hooks/usePlan";
 import PlanCard from "./PlanCard";
 import PlanDialog from "./PlanDialog";
 

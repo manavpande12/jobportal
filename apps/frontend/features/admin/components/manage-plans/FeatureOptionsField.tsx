@@ -1,5 +1,5 @@
 import { Control, UseFormRegister, useFieldArray } from "react-hook-form";
-import { PlanFormData } from "@/features/plan/schemas/plan.schema";
+import { PlanFormData } from "@/features/subscription/plan/schemas/plan.schema";
 import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import { Label } from "@/common/components/ui/label";

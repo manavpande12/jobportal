@@ -2,8 +2,8 @@
 
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/common/components/ui/select";
 import { showApiError } from "@/common/utils/show-api-error";
-import { useUpdatePlanStatus } from "@/features/plan/hooks/usePlan";
-import { PlanStatus } from "@/features/plan/types/plan.types";
+import { useUpdatePlanStatus } from "@/features/subscription/plan/hooks/usePlan";
+import { PlanStatus } from "@/features/subscription/plan/types/plan.types";
 import { toast } from "sonner";
 
 type Prop = {

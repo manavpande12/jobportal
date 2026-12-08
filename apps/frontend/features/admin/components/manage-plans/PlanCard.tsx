@@ -1,4 +1,4 @@
-import { PlanResponse } from "@/features/plan/types/plan.types";
+import { PlanResponse } from "@/features/subscription/plan/types/plan.types";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/common/components/ui/card";
@@ -61,7 +61,6 @@ export default function PlanCard({ plan, onEdit }: Prop) {
         </div>
       </CardHeader>
 
-      {/* Features */}
       {/* Features */}
       <CardContent className="flex min-h-0 flex-1 flex-col">
         <Separator className="mb-5 shrink-0" />

@@ -3,8 +3,8 @@ import { Label } from "@/common/components/ui/label";
 import { Input } from "@/common/components/ui/input";
 import { Switch } from "@/common/components/ui/switch";
 import { Carousel, CarouselContent, CarouselItem } from "@/common/components/ui/carousel";
-import { BillingCycle, getBillingCycleKey } from "@/features/plan/types/plan.types";
-import { PlanFormData } from "@/features/plan/schemas/plan.schema";
+import { BillingCycle, getBillingCycleKey } from "@/features/subscription/plan/types/plan.types";
+import { PlanFormData } from "@/features/subscription/plan/schemas/plan.schema";
 import clsx from "clsx";
 
 type Props = {
@@ -34,7 +34,6 @@ export default function PricingOptionsField({ control, register }: Props) {
         </div>
       </div>
 
-      {/* Pricing carousel */}
       {/* Pricing carousel */}
       <Carousel className="w-full">
         <CarouselContent>
