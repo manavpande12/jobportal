@@ -10,11 +10,13 @@ import { Carousel, CarouselContent, CarouselItem } from "@/common/components/ui/
 import { RoleType } from "@/common/types/role.types";
 import clsx from "clsx";
 import { Skeleton } from "@/common/components/ui/skeleton";
+import { useGetUser } from "@/common/hooks/useUser";
 
 export const PricingClient = () => {
   const router = useRouter();
+  const { data: user } = useGetUser();
   const handleSelectPlan = (planId: string, code: string) => {
-    if (code === "FREE") {
+    if (code === "FREE" || !user) {
       router.push("/login");
       return;
     }
