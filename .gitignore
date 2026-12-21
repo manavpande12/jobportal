@@ -2,6 +2,7 @@
 apps/frontend/.env
 apps/frontend/.env.local
 apps/frontend/.env.production
+apps/set-env.bat
 
 # NEXT.JS
 apps/frontend/.next/
