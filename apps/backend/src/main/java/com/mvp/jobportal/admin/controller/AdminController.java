@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.mvp.jobportal.admin.dto.CompanyDeletionRequest;
+import com.mvp.jobportal.admin.dto.CompanyFilterRequest;
+import com.mvp.jobportal.admin.dto.CompanyInfoResponse;
 import com.mvp.jobportal.admin.dto.UserDeletionRequest;
 import com.mvp.jobportal.admin.dto.UserFilterRequest;
 import com.mvp.jobportal.admin.dto.UserInfoResponse;
@@ -20,6 +23,7 @@ import com.mvp.jobportal.admin.dto.UserStatResponse;
 import com.mvp.jobportal.admin.service.AdminService;
 import com.mvp.jobportal.common.dto.ApiResponse;
 import com.mvp.jobportal.common.dto.PageResponse;
+import com.mvp.jobportal.company.enums.CompanyStatus;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -52,5 +56,29 @@ public class AdminController {
             @RequestBody UserDeletionRequest request) {
         adminService.updateUserDeletionStatus(id, request);
         return ResponseEntity.ok(ApiResponse.success("User status updated successfully.", null));
+    }
+
+    @GetMapping("/companies")
+    public ResponseEntity<ApiResponse<PageResponse<CompanyInfoResponse>>> getAllCompany(
+            @ModelAttribute CompanyFilterRequest req,
+            Pageable pageable) {
+        PageResponse<CompanyInfoResponse> res = adminService.getAllCompany(pageable, req);
+        return ResponseEntity.ok(ApiResponse.success("Companies fetched successfully.", res));
+    }
+
+    @PatchMapping("/companies/{id}/delete")
+    public ResponseEntity<ApiResponse<Void>> updateCompanyDeletionStatus(
+            @PathVariable UUID id,
+            @RequestBody CompanyDeletionRequest request) {
+        adminService.updateCompanyDeletionStatus(id, request);
+        return ResponseEntity.ok(ApiResponse.success("Company deletion status updated successfully.", null));
+    }
+
+    @PatchMapping("/companies/{id}/status")
+    public ResponseEntity<ApiResponse<Void>> updateCompanyStatus(
+            @PathVariable UUID id,
+            @RequestBody CompanyStatus status) {
+        adminService.updateCompanyStatus(id, status);
+        return ResponseEntity.ok(ApiResponse.success("Company status updated successfully.", null));
     }
 }

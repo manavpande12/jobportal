@@ -5,6 +5,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.mvp.jobportal.company.enums.CompanyStatus;
 import com.mvp.jobportal.user.entity.User;
 
 import java.time.LocalDateTime;
@@ -48,6 +49,17 @@ public class Company {
         private Integer companySize;
 
         private Integer foundedYear;
+
+        @Column(length = 20)
+        private String phone;
+
+        @Column(length = 500)
+        private String logo;
+
+        @Enumerated(EnumType.STRING)
+        @Column(nullable = false, length = 20)
+        @Builder.Default
+        private CompanyStatus status = CompanyStatus.PENDING;
 
         @CreationTimestamp
         private LocalDateTime createdAt;

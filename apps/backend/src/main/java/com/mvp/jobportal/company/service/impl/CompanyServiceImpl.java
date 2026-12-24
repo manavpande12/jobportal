@@ -3,6 +3,7 @@ package com.mvp.jobportal.company.service.impl;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.mvp.jobportal.company.dto.CreateCompanyRequest;
 import com.mvp.jobportal.company.dto.UpdateCompanyRequest;
@@ -19,26 +20,15 @@ import com.mvp.jobportal.common.exception.BadRequestException;
 import com.mvp.jobportal.common.exception.ConflictException;
 import com.mvp.jobportal.common.exception.ResourceNotFoundException;
 import com.mvp.jobportal.common.exception.UnauthorizedException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CompanyServiceImpl implements CompanyService {
     private final CompanyRepository companyRepository;
     private final RecruiterProfileRepository recruiterProfileRepository;
     private final CompanyMapper companyMapper;
-
-    @Transactional
-    @Override
-    public void updateCompany(UUID creatorId, UpdateCompanyRequest request) {
-        Company company = companyRepository.findByCreatedBy_IdAndDeletedFalse(creatorId)
-                .orElseThrow(() -> new UnauthorizedException("You are not authorized to update company data.",
-                        ErrorCode.ACCESS_DENIED));
-
-        companyMapper.patchEntity(company, request);
-        companyRepository.save(company);
-    }
 
     @Override
     public CompanyResponse getCompanyByUserId(UUID userId) {
@@ -65,10 +55,31 @@ public class CompanyServiceImpl implements CompanyService {
             throw new ConflictException("Company with this name already exists.");
         }
 
-        Company company = companyMapper.toEntity(request, recruiterProfile.getUser(), slug);
+        String logoUrl = saveLogo(request.logo());
+        Company company = companyMapper.toEntity(request, recruiterProfile.getUser(), slug, logoUrl);
         recruiterProfile.setCompany(company);
+
         companyRepository.save(company);
 
+    }
+
+    @Transactional
+    @Override
+    public void updateCompany(UUID creatorId, UpdateCompanyRequest request) {
+        Company company = companyRepository.findByCreatedBy_IdAndDeletedFalse(creatorId)
+                .orElseThrow(() -> new UnauthorizedException("You are not authorized to update company data.",
+                        ErrorCode.ACCESS_DENIED));
+
+        if (!request.logo().isBlank()) {
+            String logoUrl = saveLogo(request.logo());
+            company.setLogo(logoUrl);
+        }
+        companyMapper.patchEntity(company, request);
+        companyRepository.save(company);
+    }
+
+    private String saveLogo(String logo) {
+        return "";
     }
 
 }

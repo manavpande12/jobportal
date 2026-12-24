@@ -25,12 +25,15 @@ public class CompanyMapper {
                 .industry(company.getIndustry())
                 .companySize(company.getCompanySize())
                 .foundedYear(company.getFoundedYear())
+                .phone(company.getPhone())
+                .status(company.getStatus())
+                .logo(company.getLogo())
                 .createdAt(company.getCreatedAt())
                 .updatedAt(company.getUpdatedAt())
                 .build();
     }
 
-    public Company toEntity(CreateCompanyRequest request, User createdBy, String slug) {
+    public Company toEntity(CreateCompanyRequest request, User createdBy, String slug, String logoUrl) {
         return Company.builder()
                 .name(request.name())
                 .createdBy(createdBy)
@@ -40,6 +43,8 @@ public class CompanyMapper {
                 .industry(request.industry())
                 .companySize(request.companySize())
                 .foundedYear(request.foundedYear())
+                .phone(request.phone())
+                .logo(logoUrl)
                 .build();
     }
 
@@ -50,6 +55,7 @@ public class CompanyMapper {
         PatchUtils.setIfNotNull(company::setDomain, request.domain());
         PatchUtils.setIfNotNull(company::setCompanySize, request.companySize());
         PatchUtils.setIfNotNull(company::setFoundedYear, request.foundedYear());
+        PatchUtils.setIfNotNull(company::setPhone, request.phone());
     }
 
 }

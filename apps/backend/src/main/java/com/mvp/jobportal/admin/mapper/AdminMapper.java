@@ -1,7 +1,10 @@
 package com.mvp.jobportal.admin.mapper;
 
 import org.springframework.stereotype.Component;
+
+import com.mvp.jobportal.admin.dto.CompanyInfoResponse;
 import com.mvp.jobportal.admin.dto.UserInfoResponse;
+import com.mvp.jobportal.company.entity.Company;
 import com.mvp.jobportal.user.entity.User;
 import lombok.RequiredArgsConstructor;
 
@@ -22,6 +25,27 @@ public class AdminMapper {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .deleted(user.isDeleted())
+                .build();
+    }
+
+    public CompanyInfoResponse toResponse(Company company) {
+        if (company == null) {
+            return null;
+        }
+        return CompanyInfoResponse.builder()
+                .id(company.getId())
+                .name(company.getName())
+                .slug(company.getSlug())
+                .domain(company.getDomain())
+                .headline(company.getHeadline())
+                .industry(company.getIndustry())
+                .companySize(company.getCompanySize())
+                .foundedYear(company.getFoundedYear())
+                .phone(company.getPhone())
+                .status(company.getStatus())
+                .logo(company.getLogo())
+                .createdAt(company.getCreatedAt())
+                .updatedAt(company.getUpdatedAt())
                 .build();
     }
 }

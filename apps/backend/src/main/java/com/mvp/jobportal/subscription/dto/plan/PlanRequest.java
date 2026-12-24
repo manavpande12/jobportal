@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.mvp.jobportal.subscription.enums.BillingCycle;
-import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.user.enums.RoleType;
 
 import jakarta.validation.Valid;

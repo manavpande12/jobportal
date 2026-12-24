@@ -1,9 +1,6 @@
 package com.mvp.jobportal.company.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 
 public record UpdateCompanyRequest(
 
@@ -17,7 +14,11 @@ public record UpdateCompanyRequest(
 
         @Min(value = 1, message = "Company size must be at least 1") @Max(value = 1000000, message = "Company size is too large") Integer companySize,
 
-        @Min(value = 1800, message = "Founded year is invalid") @Max(value = 2100, message = "Founded year is invalid") Integer foundedYear
+        @Min(value = 1800, message = "Founded year is invalid") @Max(value = 2100, message = "Founded year is invalid") Integer foundedYear,
+
+        @Size(max = 500, message = "Logo URL cannot exceed 500 characters") @Pattern(regexp = "^https?://.+$", message = "Invalid logo URL") String logo,
+
+        @NotBlank(message = "Company phone number is required") @Pattern(regexp = "^\\+[1-9]\\d{7,14}$", message = "Enter a valid international phone number with country code") String phone
 
 ) {
 }
