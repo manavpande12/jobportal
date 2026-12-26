@@ -4,13 +4,15 @@ import { Button } from "@/common/components/ui/button";
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { getColorFromText, hsl } from "@/common/constants/color";
 import { useGetPublicCompany } from "@/features/company/hooks/useCompany";
-import { BriefcaseBusiness } from "lucide-react";
+import { BriefcaseBusiness, Clock } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useGetJobById } from "../hooks/useJobs";
 import JobDetailDescription from "./JobDetailDescription";
 import JobDetailSidebar from "./JobDetailSidebar";
 
 export default function JobDetail({ id }: { id: string }) {
+  const router = useRouter();
   const { data, isLoading, isError } = useGetJobById(id);
   const { data: company } = useGetPublicCompany(data?.slug ?? "");
 
@@ -41,15 +43,31 @@ export default function JobDetail({ id }: { id: string }) {
 
   if (!data || isError) {
     return (
-      <div className="mx-auto flex min-h-[70vh] max-w-2xl flex-col items-center justify-center gap-3 p-6 text-center">
-        <BriefcaseBusiness className="size-10 text-muted-foreground" />
-        <h1 className="text-2xl font-bold">Job not found</h1>
-        <p className="text-sm text-muted-foreground">
-          This position may have been closed or removed.
-        </p>
-        <Button asChild className="mt-2 gradient-background text-white">
-          <Link href="/jobs">Browse All Jobs</Link>
-        </Button>
+      <div className="mx-auto flex min-h-[75vh] max-w-lg flex-col items-center justify-center p-6 text-center">
+        <div className="flex w-full flex-col items-center gap-4 rounded-2xl border bg-background p-8 shadow-sm">
+          <div className="flex size-16 items-center justify-center rounded-2xl border border-warning/30 highlight-warning">
+            <Clock className="size-8" />
+          </div>
+          <div className="space-y-1.5">
+            <h1 className="text-xl font-bold text-foreground sm:text-2xl">
+              Job No Longer Available
+            </h1>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              This job posting is currently unavailable. The recruiter may have closed it or filled the position.
+            </p>
+          </div>
+          <div className="mt-2 flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            <Button type="button" variant="outline" onClick={() => router.back()}>
+              Go Back
+            </Button>
+            <Button asChild className="gradient-background gap-2 text-white">
+              <Link href="/jobs">
+                <BriefcaseBusiness className="size-4" />
+                Browse Open Jobs
+              </Link>
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }

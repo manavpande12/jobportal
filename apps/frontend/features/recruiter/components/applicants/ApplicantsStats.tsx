@@ -6,7 +6,7 @@ import {
   APPLICATION_STATUS_CONFIG,
   ApplicationStatus,
 } from "@/features/application/types/application.types";
-import { useGetJobSeekerApplicationStatusCount } from "@/features/application/hooks/useApplication";
+import { useGetRecruiterApplicationStatusCount } from "@/features/application/hooks/useApplication";
 
 const APPLICATION_STATS = [
   ApplicationStatus.APPLIED,
@@ -17,7 +17,7 @@ const APPLICATION_STATS = [
 ];
 
 export function ApplicantsStats() {
-  const { data: counts, isLoading } = useGetJobSeekerApplicationStatusCount();
+  const { data: counts, isLoading } = useGetRecruiterApplicationStatusCount();
 
   if (isLoading) {
     return (

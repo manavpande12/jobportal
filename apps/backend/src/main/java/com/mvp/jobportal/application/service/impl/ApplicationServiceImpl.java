@@ -28,6 +28,8 @@ import com.mvp.jobportal.jobpost.enums.JobPostStatus;
 import com.mvp.jobportal.jobpost.repository.JobPostRepository;
 import com.mvp.jobportal.jobseeker.entity.JobSeekerProfile;
 import com.mvp.jobportal.jobseeker.repository.JobSeekerProfileRepository;
+import com.mvp.jobportal.recruiter.entity.RecruiterProfile;
+import com.mvp.jobportal.recruiter.repository.RecruiterProfileRepository;
 import com.mvp.jobportal.user.entity.User;
 import com.mvp.jobportal.user.repository.UserRepository;
 
@@ -42,6 +44,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         private final ApplicationMapper applicationMapper;
         private final ApplicationRepository applicationRepository;
         private final JobSeekerProfileRepository jobSeekerProfileRepository;
+        private final RecruiterProfileRepository recruiterProfileRepository;
 
         @Override
         @Transactional
@@ -110,10 +113,36 @@ public class ApplicationServiceImpl implements ApplicationService {
         }
 
         @Override
+        public Map<ApplicationStatus, Long> getRecruiterApplicationStatusCount(UUID userId) {
+                RecruiterProfile rp = recruiterProfileRepository.findActiveUserById(userId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Recruiter profile not found."));
+                if (rp.getCompany() == null) {
+                        return Map.of();
+                }
+                UUID companyId = rp.getCompany().getId();
+                List<Object[]> rows = isCompanyAdmin(rp)
+                                ? applicationRepository.countByStatusForCompany(companyId)
+                                : applicationRepository.countByStatusForRecruiter(userId, companyId);
+                return rows.stream()
+                                .collect(Collectors.toMap(row -> (ApplicationStatus) row[0], row -> (Long) row[1]));
+        }
+
+        @Override
         public PageResponse<ApplicationResponse> getForRecruiter(UUID userId, ApplicationFilterRequest request,
                         Pageable pageable) {
+                RecruiterProfile rp = recruiterProfileRepository.findActiveUserById(userId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Recruiter profile not found."));
+                if (rp.getCompany() == null) {
+                        return PageResponse.of(Page.empty(pageable));
+                }
+                UUID companyId = rp.getCompany().getId();
+
+                Specification<Application> scopeSpec = isCompanyAdmin(rp)
+                                ? ApplicationSpecification.byCompany(companyId)
+                                : ApplicationSpecification.byRecruiter(userId, companyId);
+
                 Specification<Application> specification = Specification
-                                .where(ApplicationSpecification.byRecruiter(userId))
+                                .where(scopeSpec)
                                 .and(ApplicationSpecification.activeRelations());
 
                 if (request.search() != null && !request.search().isBlank()) {
@@ -127,6 +156,12 @@ public class ApplicationServiceImpl implements ApplicationService {
                 Page<ApplicationResponse> page = mapApplications(
                                 applicationRepository.findAll(specification, pageable));
                 return PageResponse.of(page);
+        }
+
+        private boolean isCompanyAdmin(RecruiterProfile rp) {
+                return rp.getCompany() != null
+                                && rp.getCompany().getCreatedBy() != null
+                                && rp.getCompany().getCreatedBy().getId().equals(rp.getUser().getId());
         }
 
         private Page<ApplicationResponse> mapApplications(Page<Application> applications) {

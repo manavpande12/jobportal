@@ -18,11 +18,12 @@ export default function JobPostView() {
     direction: SortDirection.DESC,
   });
   const [page, setPage] = useState(0);
+  const [size, setSize] = useState(8);
   const debouncedSearch = useDebounce(filter.search, 400);
 
   const { data, isLoading } = useGetJobPosts({
     page,
-    size: 5,
+    size,
     direction: filter.direction,
     sortBy: filter.sortBy,
     status: filter.status,
@@ -30,8 +31,13 @@ export default function JobPostView() {
     recruiterName: isCompanyAdmin ? filter.recruiterName || undefined : undefined,
   });
 
+  const handleSizeChange = (newSize: number) => {
+    setSize(newSize);
+    setPage(0);
+  };
+
   return (
-    <div>
+    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
       <JobPostFilter
         filter={filter}
         isCompanyAdmin={isCompanyAdmin}
@@ -40,15 +46,20 @@ export default function JobPostView() {
           setPage(0);
         }}
       />
-      <JobPostList data={data?.content ?? []} isLoading={isLoading} />
+      <div className="flex flex-1 flex-col">
+        <JobPostList data={data?.content ?? []} isLoading={isLoading} />
+      </div>
 
-      {data && (
+      <div className="mt-auto">
         <JobPostPagination
-          page={data.number}
-          totalPages={data.totalPages}
+          page={data?.number ?? page}
+          size={size}
+          totalPages={data?.totalPages ?? 1}
+          totalElements={data?.totalElements ?? 0}
           onPageChange={setPage}
+          onSizeChange={handleSizeChange}
         />
-      )}
+      </div>
     </div>
   );
 }

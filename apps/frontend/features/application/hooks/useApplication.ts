@@ -4,6 +4,7 @@ import {
   getJobSeekerApplications,
   getJobSeekerApplicationStatusCount,
   getRecruiterApplications,
+  getRecruiterApplicationStatusCount,
   hasApplied,
   updateApplicationStatus,
 } from "../services/application.service";
@@ -65,6 +66,12 @@ export const useUpdateApplicationStatus = () => {
       queryClient.invalidateQueries({
         queryKey: ["job-applications"],
       });
+      queryClient.invalidateQueries({
+        queryKey: ["recruiter-application-status-count"],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["my-application-status-count"],
+      });
     },
   });
 };
@@ -82,6 +89,14 @@ export const useGetJobSeekerApplicationStatusCount = () => {
   return useQuery({
     queryKey: ["my-application-status-count"],
     queryFn: getJobSeekerApplicationStatusCount,
+    staleTime: 1000 * 60 * 5,
+  });
+};
+
+export const useGetRecruiterApplicationStatusCount = () => {
+  return useQuery({
+    queryKey: ["recruiter-application-status-count"],
+    queryFn: getRecruiterApplicationStatusCount,
     staleTime: 1000 * 60 * 5,
   });
 };

@@ -82,6 +82,15 @@ public class ApplicationController {
         }
 
         @PreAuthorize("hasRole('RECRUITER')")
+        @GetMapping("/recruiter/status-count")
+        public ResponseEntity<ApiResponse<Map<ApplicationStatus, Long>>> getRecruiterApplicationStatusCount() {
+                UUID userId = SecurityUtils.getAuthenticatedUserId();
+                Map<ApplicationStatus, Long> counts = applicationService.getRecruiterApplicationStatusCount(userId);
+                return ResponseEntity
+                                .ok(ApiResponse.success("Application status counts fetched successfully.", counts));
+        }
+
+        @PreAuthorize("hasRole('RECRUITER')")
         @GetMapping("/recruiter")
         public ResponseEntity<ApiResponse<PageResponse<ApplicationResponse>>> getForRecruiter(
                         @ModelAttribute ApplicationFilterRequest request,

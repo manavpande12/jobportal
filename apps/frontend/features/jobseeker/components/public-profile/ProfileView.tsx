@@ -67,7 +67,7 @@ export default function ProfileView({ id }: Prop) {
         </div>
 
         <div className="relative px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
+          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="w-fit rounded-full border-4 border-background shadow-md">
                 <InitialsAvatar name={fullName} size="l" />
@@ -105,14 +105,14 @@ export default function ProfileView({ id }: Prop) {
                 className="flex-1 sm:flex-none"
               >
                 {hasResume ? (
-                  <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer">
+                  <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5">
                     <Download className="size-4" />
                     Resume
                   </Link>
                 ) : (
-                  <span>
+                  <span className="flex items-center gap-1.5">
                     <Download className="size-4" />
-                    No Resume
+                    Resume
                   </span>
                 )}
               </Button>
@@ -133,7 +133,7 @@ export default function ProfileView({ id }: Prop) {
             <SkillBadgeList
               emptyMessage="No skills added yet."
               skills={data.skills ?? []}
-              size="lg"
+              size="md"
             />
           </ProfileSection>
 

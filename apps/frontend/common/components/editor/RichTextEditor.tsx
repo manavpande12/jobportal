@@ -44,11 +44,14 @@ export default function RichTextEditor({ value, onChange, placeholder, disabled,
     if (!editor) return null;
 
     return (
-        <div className="flex min-w-0 flex-1 flex-col rounded-xl border bg-background overflow-hidden">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background">
             <RichTextToolbar editor={editor} />
             <EditorContent
                 editor={editor}
-                className={cn("overflow-y-auto", disabled && "pointer-events-none opacity-60")}
+                className={cn(
+                    "min-h-0 flex-1 overflow-y-auto scrollbar-none [&>.tiptap]:min-h-full",
+                    disabled && "pointer-events-none opacity-60"
+                )}
             />
         </div>
     );

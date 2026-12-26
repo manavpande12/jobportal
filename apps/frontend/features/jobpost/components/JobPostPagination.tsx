@@ -1,52 +1,106 @@
 "use client";
 
 import {
-    Pagination,
-    PaginationContent,
-    PaginationItem,
-    PaginationLink,
-    PaginationNext,
-    PaginationPrevious,
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
 } from "@/common/components/ui/pagination";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/common/components/ui/select";
+
+const PAGE_SIZES = [8, 12, 20, 40];
 
 type Props = {
-    page: number;
-    totalPages: number;
-    onPageChange: (page: number) => void;
+  page: number;
+  size: number;
+  totalPages: number;
+  totalElements: number;
+  onPageChange: (page: number) => void;
+  onSizeChange: (size: number) => void;
 };
 
-export default function JobPostPagination({ page, totalPages, onPageChange, }: Props) {
-    if (totalPages <= 1) return null;
+export default function JobPostPagination({
+  page,
+  size,
+  totalPages,
+  totalElements,
+  onPageChange,
+  onSizeChange,
+}: Props) {
+  const safeTotalPages = Math.max(totalPages, 1);
+  const start = totalElements === 0 ? 0 : page * size + 1;
+  const end = Math.min((page + 1) * size, totalElements);
 
-    return (
-        <Pagination className="my-2">
-            <PaginationContent>
-                <PaginationItem>
-                    <PaginationPrevious
-                        onClick={() => page > 0 && onPageChange(page - 1)}
-                    />
-                </PaginationItem>
+  return (
+    <div className="flex flex-col items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3 sm:flex-row sm:px-5 sm:py-4">
+      <p className="shrink-0 text-xs text-muted-foreground sm:text-sm">
+        Showing <span className="font-medium text-foreground">{start}</span> to{" "}
+        <span className="font-medium text-foreground">{end}</span> of{" "}
+        <span className="font-medium text-foreground">{totalElements}</span> job posts
+      </p>
 
-                {Array.from({ length: totalPages }).map((_, index) => (
-                    <PaginationItem key={index}>
-                        <PaginationLink
-                            isActive={page === index}
-                            onClick={() => onPageChange(index)}
-                        >
-                            {index + 1}
-                        </PaginationLink>
-                    </PaginationItem>
-                ))}
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Per page</span>
+          <Select value={String(size)} onValueChange={(value) => onSizeChange(Number(value))}>
+            <SelectTrigger className="h-9 w-18">
+              <SelectValue />
+            </SelectTrigger>
 
-                <PaginationItem>
-                    <PaginationNext
-                        onClick={() =>
-                            page < totalPages - 1 &&
-                            onPageChange(page + 1)
-                        }
-                    />
-                </PaginationItem>
-            </PaginationContent>
+            <SelectContent>
+              {PAGE_SIZES.map((value) => (
+                <SelectItem key={value} value={String(value)}>
+                  {value}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <Pagination className="mx-0 w-auto">
+          <PaginationContent className="gap-1">
+            <PaginationItem>
+              <PaginationPrevious
+                aria-label="Previous page"
+                onClick={() => page > 0 && onPageChange(page - 1)}
+                className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
+              />
+            </PaginationItem>
+
+            {Array.from({ length: safeTotalPages }).map((_, index) => (
+              <PaginationItem key={index}>
+                <PaginationLink
+                  isActive={page === index}
+                  onClick={() => onPageChange(index)}
+                  className={
+                    page === index
+                      ? "size-9 cursor-pointer rounded-md bg-primary p-0 text-primary-foreground"
+                      : "size-9 cursor-pointer rounded-md p-0"
+                  }
+                >
+                  {index + 1}
+                </PaginationLink>
+              </PaginationItem>
+            ))}
+
+            <PaginationItem>
+              <PaginationNext
+                aria-label="Next page"
+                onClick={() => page < safeTotalPages - 1 && onPageChange(page + 1)}
+                className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
+              />
+            </PaginationItem>
+          </PaginationContent>
         </Pagination>
-    );
+      </div>
+    </div>
+  );
 }

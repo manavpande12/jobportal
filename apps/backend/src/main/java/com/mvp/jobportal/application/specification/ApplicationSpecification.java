@@ -16,9 +16,15 @@ public final class ApplicationSpecification {
         return (root, query, cb) -> cb.equal(root.get("user").get("id"), userId);
     }
 
-    public static Specification<Application> byRecruiter(UUID userId) {
+    public static Specification<Application> byRecruiter(UUID userId, UUID companyId) {
+        return (root, query, cb) -> cb.and(
+                cb.equal(root.get("jobPost").get("createdBy").get("id"), userId),
+                cb.equal(root.get("jobPost").get("company").get("id"), companyId));
+    }
+
+    public static Specification<Application> byCompany(UUID companyId) {
         return (root, query, cb) -> cb.equal(
-                root.get("jobPost").get("createdBy").get("id"), userId);
+                root.get("jobPost").get("company").get("id"), companyId);
     }
 
     public static Specification<Application> status(ApplicationStatus status) {

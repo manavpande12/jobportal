@@ -7,9 +7,10 @@ export const useGetJobById = (id?: string) => {
     queryKey: ["jobs", id],
     queryFn: async () => {
       const res = await getJobById(id!);
-      return res.data;
+      return res?.data ?? null;
     },
     enabled: !!id,
+    retry: false,
     staleTime: 1000 * 60 * 5,
   });
 };

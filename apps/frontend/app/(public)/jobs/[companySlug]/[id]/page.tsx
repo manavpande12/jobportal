@@ -13,7 +13,15 @@ type Prop = {
 export async function generateMetadata({ params }: Prop): Promise<Metadata> {
   const { companySlug, id } = await params;
   const response = await getJobById(id);
-  const job = response.data;
+  const job = response?.data;
+
+  if (!job) {
+    return {
+      title: "Job No Longer Available | JobPortal",
+      description: "This job posting is currently unavailable or has been closed.",
+    };
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
   const title = `${job.title} at ${job.companyName}`;
   const description = `Explore this ${job.title} opportunity at ${job.companyName}.`;

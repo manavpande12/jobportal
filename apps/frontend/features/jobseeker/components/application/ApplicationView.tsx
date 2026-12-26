@@ -22,21 +22,24 @@ const SORT_OPTIONS = {
 
 export default function ApplicationView() {
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(8);
   const [filter, setFilter] = useState<ApplicationFilterState>({
     search: "",
     status: "ALL",
     sort: "NEWEST",
   });
   const debouncedSearch = useDebounce(filter.search, 500);
+
   const handleFilterChange = (key: keyof ApplicationFilterState, value: string) => {
     setPage(0);
     setFilter((prev) => ({ ...prev, [key]: value }));
   };
+
   const handleClear = () => {
     setPage(0);
     setFilter({ search: "", status: "ALL", sort: "NEWEST" });
   };
+
   const handleSizeChange = (value: number) => {
     setSize(value);
     setPage(0);
@@ -45,26 +48,28 @@ export default function ApplicationView() {
   const { data: applications, isLoading } = useGetJobSeekerApplications({
     page,
     size,
-    sort: SORT_OPTIONS[filter.sort as keyof typeof SORT_OPTIONS],
+    sort: SORT_OPTIONS[filter.sort],
     search: debouncedSearch || undefined,
-    status: filter.status === "ALL" ? undefined : (filter.status as ApplicationStatus),
+    status: filter.status === "ALL" ? undefined : filter.status,
   });
 
   return (
-    <div className="space-y-2">
+    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
       <ApplicationStats />
-
       <ApplicationFilter filter={filter} onFilterChange={handleFilterChange} onClear={handleClear} />
-
-      <ApplicationList data={applications?.content ?? []} loading={isLoading} />
-      <ApplicationPagination
-        page={page}
-        totalPages={applications?.totalPages ?? 0}
-        totalElements={applications?.totalElements ?? 0}
-        size={size}
-        onPageChange={setPage}
-        onSizeChange={handleSizeChange}
-      />
+      <div className="flex flex-1 flex-col">
+        <ApplicationList data={applications?.content ?? []} loading={isLoading} />
+      </div>
+      <div className="mt-auto">
+        <ApplicationPagination
+          page={page}
+          totalPages={applications?.totalPages ?? 0}
+          totalElements={applications?.totalElements ?? 0}
+          size={size}
+          onPageChange={setPage}
+          onSizeChange={handleSizeChange}
+        />
+      </div>
     </div>
   );
 }

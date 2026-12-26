@@ -42,3 +42,8 @@ export const getJobSeekerApplicationStatusCount = async () => {
   const res = await api.get<ApiResponse<ApplicationStatusCount>>("/applications/jobseeker/status-count");
   return res.data.data;
 };
+
+export const getRecruiterApplicationStatusCount = async () => {
+  const res = await api.get<ApiResponse<ApplicationStatusCount>>("/applications/recruiter/status-count");
+  return res.data.data;
+};

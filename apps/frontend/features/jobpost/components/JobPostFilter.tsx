@@ -47,7 +47,7 @@ export default function JobPostFilter({ filter, setFilter, isCompanyAdmin = fals
   ];
 
   return (
-    <div className="mt-6 flex flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <div className="flex gap-3 justify-between flex-wrap items-center">
         {/* Status Tabs */}
         <div className="flex bg-muted/30 border rounded-md overflow-x-auto scrollbar-none">
@@ -99,7 +99,7 @@ export default function JobPostFilter({ filter, setFilter, isCompanyAdmin = fals
             className="gradient-background grow! sm:grow-0 text-white"
           >
             <Plus className="size-4!" />
-            <span>Create Job Post</span>
+            <span>Create</span>
           </Button>
         </div>
       </div>

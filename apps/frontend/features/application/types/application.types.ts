@@ -36,6 +36,9 @@ export type ApplicationResponse = {
   jobseeker: JobSeekerResponse;
   status: ApplicationStatus;
   appliedAt: string;
+  matchedSkillsCount: number;
+  totalRequiredSkills: number;
+  skillMatchPercentage: number;
 };
 
 export type UpdateApplicationStatusRequest = {
@@ -71,36 +74,41 @@ export type ApplicationStatusConfig = {
 export const APPLICATION_STATUS_CONFIG: Record<ApplicationStatus, ApplicationStatusConfig> = {
   [ApplicationStatus.APPLIED]: {
     label: "APPLIED",
-    className: "bg-slate-100 text-slate-700 dark:bg-slate-800/60 dark:text-slate-200",
-    color: { h: 215, s: 16, l: 47 },
+    className:
+      "bg-slate-50 text-slate-600 border-slate-200 dark:bg-slate-900/50 dark:text-slate-300 dark:border-slate-700/60",
+    color: { h: 215, s: 14, l: 48 },
     icon: FileText,
   },
 
   [ApplicationStatus.UNDER_REVIEW]: {
     label: "UNDER REVIEW",
-    className: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
-    color: { h: 221, s: 83, l: 53 },
+    className:
+      "bg-blue-50/70 text-blue-700/90 border-blue-200/80 dark:bg-blue-950/30 dark:text-blue-300 dark:border-blue-800/50",
+    color: { h: 217, s: 42, l: 48 },
     icon: Clock3,
   },
 
   [ApplicationStatus.SHORTLISTED]: {
     label: "SHORTLISTED",
-    className: "bg-green-100 text-green-700 dark:bg-green-950/40 dark:text-green-400",
-    color: { h: 142, s: 71, l: 45 },
+    className:
+      "bg-emerald-50/70 text-emerald-700/90 border-emerald-200/80 dark:bg-emerald-950/30 dark:text-emerald-300 dark:border-emerald-800/50",
+    color: { h: 158, s: 32, l: 42 },
     icon: UserRoundCheck,
   },
 
   [ApplicationStatus.REJECTED]: {
     label: "REJECTED",
-    className: "bg-red-100 text-red-700 dark:bg-red-950/40 dark:text-red-400",
-    color: { h: 0, s: 84, l: 60 },
+    className:
+      "bg-rose-50/70 text-rose-700/90 border-rose-200/80 dark:bg-rose-950/30 dark:text-rose-300 dark:border-rose-800/50",
+    color: { h: 355, s: 42, l: 52 },
     icon: XCircle,
   },
 
   [ApplicationStatus.HIRED]: {
     label: "HIRED",
-    className: "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400",
-    color: { h: 271, s: 81, l: 56 },
+    className:
+      "bg-indigo-50/70 text-indigo-700/90 border-indigo-200/80 dark:bg-indigo-950/30 dark:text-indigo-300 dark:border-indigo-800/50",
+    color: { h: 245, s: 36, l: 52 },
     icon: CheckCircle2,
   },
 };

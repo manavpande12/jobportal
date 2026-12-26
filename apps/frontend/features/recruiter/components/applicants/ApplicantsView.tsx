@@ -6,6 +6,8 @@ import { useState } from "react";
 import { ApplicantsFilter } from "./ApplicantsFilter";
 import { ApplicantsList } from "./ApplicantsList";
 import ApplicantsPagination from "./ApplicantsPagination";
+import { ApplicantsStats } from "./ApplicantsStats";
+
 export type ApplicationFilterState = {
   search: string;
   status: ApplicationStatus | "ALL";
@@ -16,23 +18,27 @@ const SORT_OPTIONS = {
   NEWEST: "appliedAt,desc",
   OLDEST: "appliedAt,asc",
 } as const;
+
 export default function ApplicantsView() {
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(5);
+  const [size, setSize] = useState(8);
   const [filter, setFilter] = useState<ApplicationFilterState>({
     search: "",
     status: "ALL",
     sort: "NEWEST",
   });
   const debouncedSearch = useDebounce(filter.search, 500);
+
   const handleFilterChange = (key: keyof ApplicationFilterState, value: string) => {
     setPage(0);
     setFilter((prev) => ({ ...prev, [key]: value }));
   };
+
   const handleClear = () => {
     setPage(0);
     setFilter({ search: "", status: "ALL", sort: "NEWEST" });
   };
+
   const handleSizeChange = (value: number) => {
     setSize(value);
     setPage(0);
@@ -41,22 +47,28 @@ export default function ApplicantsView() {
   const { data: applications, isLoading } = useGetRecruiterApplications({
     page,
     size,
-    sort: SORT_OPTIONS[filter.sort as keyof typeof SORT_OPTIONS],
+    sort: SORT_OPTIONS[filter.sort],
     search: debouncedSearch || undefined,
-    status: filter.status === "ALL" ? undefined : (filter.status as ApplicationStatus),
+    status: filter.status === "ALL" ? undefined : filter.status,
   });
+
   return (
-    <div className="space-y-2">
+    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
+      <ApplicantsStats />
       <ApplicantsFilter filter={filter} onFilterChange={handleFilterChange} onClear={handleClear} />
-      <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
-      <ApplicantsPagination
-        page={page}
-        totalPages={applications?.totalPages ?? 0}
-        totalElements={applications?.totalElements ?? 0}
-        size={size}
-        onPageChange={setPage}
-        onSizeChange={handleSizeChange}
-      />
+      <div className="flex flex-1 flex-col">
+        <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
+      </div>
+      <div className="mt-auto">
+        <ApplicantsPagination
+          page={page}
+          totalPages={applications?.totalPages ?? 0}
+          totalElements={applications?.totalElements ?? 0}
+          size={size}
+          onPageChange={setPage}
+          onSizeChange={handleSizeChange}
+        />
+      </div>
     </div>
   );
 }

@@ -26,4 +26,6 @@ public interface ApplicationService {
 
     Map<ApplicationStatus, Long> getJobSeekerApplicationStatusCount(UUID userId);
 
+    Map<ApplicationStatus, Long> getRecruiterApplicationStatusCount(UUID userId);
+
 }

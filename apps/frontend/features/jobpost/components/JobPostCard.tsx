@@ -1,7 +1,8 @@
 "use client";
-import { CalendarDays, Eye, MoreVertical, Pencil, Trash2, User } from "lucide-react";
-import { format } from "date-fns";
+
+import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
+import { Card, CardContent } from "@/common/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,169 +11,199 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/common/components/ui/dropdown-menu";
+import { Separator } from "@/common/components/ui/separator";
+import { getColorFromStatus, hsl } from "@/common/constants/color";
+import { renderJobIcon } from "@/common/constants/icon";
+import { getPlainText } from "@/common/utils/html";
+import { format } from "date-fns";
+import {
+  ArrowRight,
+  CalendarDays,
+  Eye,
+  MoreVertical,
+  Pencil,
+  Trash2,
+  User,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { JobPostResponse } from "../types/jobpost.types";
 import JobPostDialog from "./JobPostDialog";
 import JobPostStatusActions from "./JobPostStatusActions";
-import { JobPostResponse } from "../types/jobpost.types";
-import { useIsMobile } from "@/common/hooks/useMobile";
-import { getPlainText } from "@/common/utils/html";
-import { renderJobIcon } from "@/common/constants/icon";
-import { getColorFromStatus, hsl } from "@/common/constants/color";
+
 type Prop = {
   data: JobPostResponse;
 };
+
 export default function JobPostCard({ data }: Prop) {
-  const isMobile = useIsMobile();
   const router = useRouter();
-  const scount = isMobile ? 2 : 6;
   const clr = getColorFromStatus(data.status);
-  const boxClr = { backgroundColor: hsl(clr, 0.05), borderColor: hsl(clr, 0.1), color: hsl(clr) };
+  const boxClr = {
+    backgroundColor: hsl(clr, 0.08),
+    borderColor: hsl(clr, 0.2),
+    color: hsl(clr),
+  };
+  const skills = data.skills ?? [];
 
   const dateInfo = (() => {
     switch (data.status) {
       case "ACTIVE":
-        return {
-          label1: "Published",
-          value1: data.publishedOn,
-          label2: "Modified",
-          value2: data.updatedAt,
-        };
-
+        return { label: "Published", value: data.publishedOn };
       case "DRAFT":
-        return {
-          label1: "Drafted",
-          value1: data.draftedOn,
-          label2: "Modified",
-          value2: data.updatedAt,
-        };
-
+        return { label: "Drafted", value: data.draftedOn };
       case "CLOSED":
-        return {
-          label1: "Closed",
-          value1: data.closedOn,
-          label2: "Modified",
-          value2: data.updatedAt,
-        };
-
+        return { label: "Closed", value: data.closedOn };
       default:
-        return {
-          label1: "Created",
-          value1: data.createdAt,
-          label2: "Modified",
-          value2: data.updatedAt,
-        };
+        return { label: "Created", value: data.createdAt };
     }
   })();
 
+  const statusBadgeClass =
+    data.status === "ACTIVE"
+      ? "highlight-success"
+      : data.status === "DRAFT"
+        ? "highlight-warning"
+        : "highlight-destructive";
+
   return (
-    <div className="relative flex flex-col gap-4 rounded-xl border bg-background shadow-sm transition-all hover:shadow-md sm:flex-row overflow-hidden">
-      {/* Left */}
-      <div className="flex items-start gap-4 flex-1 p-3 sm:p-6">
-        <div style={boxClr} className="flex size-21 shrink-0 items-center justify-center rounded-xl border sm:size-24">
-          {renderJobIcon(data.title, { className: "h-8 w-8 sm:h-10 sm:w-10" })}
+    <Card className="group relative flex h-full flex-col overflow-hidden border bg-background p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg">
+      {/* Subtle Radial Glow */}
+      <div
+        style={{
+          background: `radial-gradient(circle, ${hsl(clr, 0.2)} 0%, transparent 65%)`,
+        }}
+        className="pointer-events-none absolute -bottom-16 -right-12 size-44 rounded-full blur-3xl"
+      />
+
+      {/* Decorative Watermark Icon */}
+      {renderJobIcon(data.title, {
+        style: { color: hsl(clr, 0.07) },
+        className:
+          "pointer-events-none absolute -bottom-4 -right-4 size-24 transition-transform duration-300 group-hover:scale-110 sm:size-28",
+      })}
+
+      <CardContent className="relative z-10 flex h-full min-w-0 flex-col gap-2.5 p-3 sm:gap-3 sm:p-4">
+        {/* Top Row: Status + Actions Dropdown */}
+        <div className="flex items-center justify-between gap-2">
+          <Badge variant="outline" className={`w-fit border text-[10px] font-semibold ${statusBadgeClass}`}>
+            <span
+              style={{ backgroundColor: hsl(clr) }}
+              className="size-1.5 shrink-0 rounded-full"
+            />
+            {data.status}
+          </Badge>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" className="size-7 shrink-0 text-muted-foreground hover:text-foreground">
+                <MoreVertical className="size-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48 text-sm!">
+              <DropdownMenuLabel className="text-xs text-muted-foreground">Actions</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => router.push(`/recruiter/job-posts/${data.id}`)}>
+                <Eye className="size-4" />
+                View Details
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push(`/recruiter/applicants/${data.id}`)}>
+                <Users className="size-4" />
+                View Applicants
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push(`/recruiter/job-posts/${data.id}/edit`)}>
+                <Pencil className="size-4" />
+                Edit Post
+              </DropdownMenuItem>
+              <JobPostStatusActions id={data.id} status={data.status} />
+              <DropdownMenuSeparator />
+              <JobPostDialog
+                id={data.id}
+                trigger={
+                  <DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}>
+                    <Trash2 className="size-4" />
+                    Delete Post
+                  </DropdownMenuItem>
+                }
+                action="DELETE"
+              />
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span style={{ backgroundColor: hsl(clr) }} className="size-2 rounded-full shrink-0" />
-            <span style={{ color: hsl(clr) }} className="text-xs font-semibold uppercase tracking-[0.18em]">
-              {data.status}
-            </span>
+
+        {/* Icon + Title + Recruiter */}
+        <Link href={`/recruiter/job-posts/${data.id}`} className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div
+            style={boxClr}
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl border shadow-xs sm:size-11"
+          >
+            {renderJobIcon(data.title, { className: "size-4 sm:size-5" })}
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="line-clamp-1 text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:line-clamp-2 sm:text-base">
+              {data.title}
+            </h2>
             {data.createdBy && (
-              <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
-                <User className="size-3 shrink-0" />
-                {data.createdBy}
+              <p className="inline-flex items-center gap-1 truncate text-[10px] text-muted-foreground sm:text-xs">
+                <User className="size-2.5 shrink-0 sm:size-3" />
+                <span className="truncate">{data.createdBy}</span>
+              </p>
+            )}
+          </div>
+        </Link>
+
+        {/* Description Preview */}
+        <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground sm:text-xs sm:leading-relaxed">
+          {getPlainText(data.description)}
+        </p>
+
+        {/* Skills: 2 on mobile, up to 4 on desktop */}
+        {skills.length > 0 && (
+          <div className="flex flex-wrap gap-1 sm:gap-1.5">
+            {skills.slice(0, 4).map((s, idx) => (
+              <span
+                key={s.id}
+                style={boxClr}
+                className={`max-w-full truncate rounded-md border px-1.5 py-0.5 text-[10px] font-semibold sm:px-2 sm:text-[11px] ${
+                  idx >= 2 ? "hidden sm:inline-flex" : "inline-flex"
+                }`}
+              >
+                {s.name}
+              </span>
+            ))}
+            {skills.length > 2 && (
+              <span className="inline-flex sm:hidden rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+                +{skills.length - 2}
+              </span>
+            )}
+            {skills.length > 4 && (
+              <span className="hidden sm:inline-flex rounded-md bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                +{skills.length - 4}
               </span>
             )}
           </div>
-          <h1 className="truncate text-xl font-bold sm:text-2xl">{data.title}</h1>
-          <div className="flex w-full gap-2 overflow-x-auto scrollbar-none pb-1">
-            {data.skills.slice(0, scount).map((s) => (
-              <div key={s.id} style={boxClr} className="shrink-0 rounded-xl px-3 py-1 text-center text-xs font-bold whitespace-nowrap sm:text-sm">
-                {s.name}
-              </div>
-            ))}
-            {data.skills.length > scount && (
-              <div style={boxClr} className="shrink-0 rounded-xl px-3 py-1 text-center text-xs font-bold whitespace-nowrap sm:text-sm">
-                +{data.skills.length - scount} more
-              </div>
-            )}
-          </div>
-          <p className="leading-4 line-clamp-2 text-sm text-muted-foreground font-semibold">{getPlainText(data.description)}</p>
+        )}
+
+        <Separator className="mt-auto" />
+
+        {/* Footer: Status Date + View Link */}
+        <div className="flex items-center justify-between gap-2 text-[10px] text-muted-foreground sm:text-xs">
+          <span className="inline-flex min-w-0 items-center gap-1 truncate">
+            <CalendarDays className="size-3 shrink-0" />
+            <span className="hidden sm:inline">{dateInfo.label}</span>
+            <span className="font-semibold text-foreground">
+              {dateInfo.value ? format(new Date(dateInfo.value), "dd MMM yy") : "—"}
+            </span>
+          </span>
+          <Link
+            href={`/recruiter/job-posts/${data.id}`}
+            className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-foreground transition-colors hover:text-primary"
+          >
+            <span className="hidden sm:inline">View</span>
+            <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" />
+          </Link>
         </div>
-      </div>
-
-      {/* Right */}
-      <div className="flex items-center justify-between gap-4 border-t pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0 lg:min-w-65 p-3 sm:p-6">
-        {/* Dates */}
-        <div className="flex flex-col gap-2 text-sm">
-          <div className="flex items-center gap-3">
-            <div style={boxClr} className="flex h-10 w-10 items-center justify-center rounded-lg border">
-              <CalendarDays className="h-5 w-5" />
-            </div>
-
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">{dateInfo.label1}</p>
-
-              <p className="font-semibold">{dateInfo.value1 ? format(new Date(dateInfo.value1), "dd MMM yyyy • hh:mm a") : "-"}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div style={boxClr} className="flex h-10 w-10 items-center justify-center rounded-lg border">
-              <CalendarDays className="h-5 w-5" />
-            </div>
-
-            <div>
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">{dateInfo.label2}</p>
-
-              <p className="font-semibold">{dateInfo.value2 ? format(new Date(dateInfo.value2), "dd MMM yyyy • hh:mm a") : "-"}</p>
-            </div>
-          </div>
-        </div>
-        {/* Action */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="icon" className="shrink-0">
-              <MoreVertical className="h-5 w-5" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48 text-sm!">
-            <DropdownMenuLabel className="text-muted-foreground text-sm">Actions</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push(`/recruiter/job-posts/${data.id}`)}>
-              <Eye className="size-4" />
-              View Details
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push(`/recruiter/job-posts/${data.id}/edit`)}>
-              <Pencil className="size-4" />
-              Edit Post
-            </DropdownMenuItem>
-            <JobPostStatusActions id={data.id} status={data.status} />
-            <DropdownMenuSeparator />
-            <JobPostDialog
-              id={data.id}
-              trigger={
-                <DropdownMenuItem variant="destructive" onSelect={(e) => e.preventDefault()}>
-                  <Trash2 className="size-4" />
-                  Delete Post
-                </DropdownMenuItem>
-              }
-              action="DELETE"
-            />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-      {renderJobIcon(data.title, {
-        style: { color: hsl(clr, 0.05), filter: "blur(1px)" },
-        className: "absolute -bottom-10 -right-10 h-52 w-52 pointer-events-none",
-      })}
-
-      <div
-        style={{
-          background: `radial-gradient(circle, ${clr}40 0%, transparent 50%)`,
-        }}
-        className="absolute -bottom-32 -right-20 size-96 rounded-full blur-3xl pointer-events-none"
-      />
-    </div>
+      </CardContent>
+    </Card>
   );
 }

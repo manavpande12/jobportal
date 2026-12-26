@@ -13,5 +13,8 @@ public record ApplicationResponse(
                 JobPostResponse jobPost,
                 JobSeekerResponse jobseeker,
                 ApplicationStatus status,
-                LocalDateTime appliedAt) {
+                LocalDateTime appliedAt,
+                int matchedSkillsCount,
+                int totalRequiredSkills,
+                int skillMatchPercentage) {
 }

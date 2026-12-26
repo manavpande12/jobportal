@@ -44,4 +44,25 @@ public interface ApplicationRepository extends JpaRepository<Application, UUID>,
           GROUP BY a.status
       """)
   List<Object[]> countByStatus(UUID userId);
+
+  @Query("""
+          SELECT a.status, COUNT(a)
+          FROM Application a
+          WHERE a.jobPost.createdBy.id = :recruiterId
+            AND a.jobPost.company.id = :companyId
+            AND a.user.deleted = false
+            AND a.jobPost.deleted = false
+          GROUP BY a.status
+      """)
+  List<Object[]> countByStatusForRecruiter(UUID recruiterId, UUID companyId);
+
+  @Query("""
+          SELECT a.status, COUNT(a)
+          FROM Application a
+          WHERE a.jobPost.company.id = :companyId
+            AND a.user.deleted = false
+            AND a.jobPost.deleted = false
+          GROUP BY a.status
+      """)
+  List<Object[]> countByStatusForCompany(UUID companyId);
 }
