@@ -15,8 +15,6 @@ public record JobSeekerProfileResponse(
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
         String resumeUrl,
-        Integer yearsOfExperience,
         String headline,
-        String aboutMe,
         List<SkillResponse> skills) {
 }

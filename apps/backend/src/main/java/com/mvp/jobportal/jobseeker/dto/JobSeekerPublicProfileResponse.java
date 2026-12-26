@@ -12,9 +12,7 @@ public record JobSeekerPublicProfileResponse(
         String firstName,
         String lastName,
         String resumeUrl,
-        Integer yearsOfExperience,
         String headline,
-        String aboutMe,
         List<SkillResponse> skills) {
 
 }

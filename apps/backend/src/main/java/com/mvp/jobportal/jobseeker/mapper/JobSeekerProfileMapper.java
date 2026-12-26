@@ -31,9 +31,7 @@ public class JobSeekerProfileMapper {
                 .createdAt(jobSeekerProfile.getUser().getCreatedAt())
                 .updatedAt(jobSeekerProfile.getUpdatedAt())
                 .resumeUrl(jobSeekerProfile.getResumeUrl())
-                .yearsOfExperience(jobSeekerProfile.getYearsOfExperience())
                 .headline(jobSeekerProfile.getHeadline())
-                .aboutMe(jobSeekerProfile.getAboutMe())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
                 .build();
     }
@@ -44,9 +42,7 @@ public class JobSeekerProfileMapper {
                 .firstName(jobSeekerProfile.getUser().getFirstName())
                 .lastName(jobSeekerProfile.getUser().getLastName())
                 .resumeUrl(jobSeekerProfile.getResumeUrl())
-                .yearsOfExperience(jobSeekerProfile.getYearsOfExperience())
                 .headline(jobSeekerProfile.getHeadline())
-                .aboutMe(jobSeekerProfile.getAboutMe())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
                 .build();
     }
@@ -59,9 +55,7 @@ public class JobSeekerProfileMapper {
 
     public void patchEntity(JobSeekerProfile jobSeekerProfile, UpdateJobSeekerProfileRequest request) {
         PatchUtils.setIfNotNull(jobSeekerProfile::setResumeUrl, request.resumeUrl());
-        PatchUtils.setIfNotNull(jobSeekerProfile::setYearsOfExperience, request.yearsOfExperience());
         PatchUtils.setIfNotNull(jobSeekerProfile::setHeadline, request.headline());
-        PatchUtils.setIfNotNull(jobSeekerProfile::setAboutMe, request.aboutMe());
         if (request.skills() != null) {
             Set<Skill> skills = new HashSet<>(skillService.getValidatedSkills(request.skills()));
             jobSeekerProfile.setSkills(skills);

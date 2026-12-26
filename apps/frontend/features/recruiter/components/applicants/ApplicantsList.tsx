@@ -66,7 +66,7 @@ export function ApplicantsList({ data, loading }: Prop) {
                   </span>
                   <div className="flex gap-2 items-center text-muted-foreground text-xs">
                     <BriefcaseBusiness className="size-4" />
-                    <span>{application.jobseeker.yearsOfExperience != null ? `${application.jobseeker.yearsOfExperience}+ yrs exp` : "Fresher"}</span>
+                    <span>{application.jobseeker.headline || "Candidate"}</span>
                   </div>
                 </div>
               </div>

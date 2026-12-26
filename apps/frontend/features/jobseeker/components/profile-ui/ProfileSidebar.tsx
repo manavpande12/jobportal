@@ -1,86 +1,125 @@
 "use client";
-import { Briefcase, ExternalLink, File, Mail, Pen, User2Icon } from "lucide-react";
-import Link from "next/link";
-import { Button } from "@/common/components/ui/button";
+
 import InfoItem from "@/common/components/info-item";
+import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
+import { Button } from "@/common/components/ui/button";
+import { Separator } from "@/common/components/ui/separator";
 import { useGetUser } from "@/common/hooks/useUser";
+import { format } from "date-fns";
+import { Calendar, ExternalLink, Mail, Pen, Sparkles, User2Icon } from "lucide-react";
+import Link from "next/link";
 import { JobSeekerProfileResponse } from "../../types/jobseeker.types";
 
-const ProfileSidebar = ({ data, onEdit }: { data: JobSeekerProfileResponse; onEdit: () => void; }) => {
-    const { data: user } = useGetUser();
-    return (
-        <div className="flex-1 bg-background rounded-xl flex flex-col py-6 transition-all duration-300 hover:shadow-lg">
-            <div className="flex flex-col items-center px-6">
-                <div className="rounded-full highlight-brand p-12 mt-6 mb-8 shadow">
-                    <User2Icon className="w-16 h-16 fill-secondary stroke-none" />
-                </div>
+const ProfileSidebar = ({
+  data,
+  onEdit,
+}: {
+  data: JobSeekerProfileResponse;
+  onEdit: () => void;
+}) => {
+  const { data: user } = useGetUser();
 
-                <h1 className="text-2xl text-center font-bold">
-                    {data.firstName ?? "No"} {data.lastName ?? "Name"}
-                </h1>
-
-
-                <span className="text-sm sm:text-lg text-muted-foreground text-center font-semibold max-w-88">
-                    {data.headline ?? "~"}
-                </span>
-
-                <div className="w-full px-8">
-
-                    <div className="h-0.5 bg-card mt-4 mb-8 w-full" />
-                </div>
-            </div>
-            <div className="flex flex-col gap-6 px-6">
-
-                <InfoItem
-                    Icon={Mail}
-                    title="Email"
-                    value={data.email}
-                />
-
-                <InfoItem
-                    Icon={Briefcase}
-                    title="Experience"
-                    value={`${data.yearsOfExperience ?? 0} Years`}
-                />
-
-                <InfoItem
-                    Icon={File}
-                    title="Resume"
-                    value={
-                        <Link
-                            href={data.resumeUrl ?? "#"}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-primary underline"
-                        >
-                            Download
-                        </Link>
-                    }
-                />
-
-                <div className="flex flex-col gap-2">
-                    {user?.id && (
-                        <Button asChild variant="outline" className="h-10! w-full gap-2 font-semibold">
-                            <Link href={`/profile/${user.id}`}>
-                                <ExternalLink className="size-4" />
-                                <span>Public Profile</span>
-                            </Link>
-                        </Button>
-                    )}
-
-                    <Button
-                        onClick={onEdit}
-                        className="gradient-background font-semibold text-lg text-white hover:text-white gap-4 h-10!"
-                        variant="outline"
-                    >
-                        <Pen className="w-5! h-5!" />
-                        <span>Edit Profile</span>
-                    </Button>
-                </div>
-
-            </div>
+  return (
+    <div className="flex h-full flex-col gap-4">
+      {/* Compact Profile Card (~50% height) */}
+      <div className="relative flex flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="relative h-14 w-full bg-linear-to-br from-primary/20 via-primary/10 to-secondary/10">
+          <div className="pointer-events-none absolute -top-8 -right-8 size-24 rounded-full bg-primary/20 blur-2xl" />
         </div>
-    );
-}
+
+        <div className="relative -mt-12 flex flex-col items-center px-4 text-center">
+          <div className="flex size-24 items-center justify-center rounded-full border-4 border-background bg-card shadow-md ring-1 ring-border/50">
+            <div className="flex size-full items-center justify-center rounded-full highlight-brand">
+              <User2Icon className="size-11 fill-primary stroke-none" />
+            </div>
+          </div>
+
+          <h1 className="mt-2.5 text-lg font-bold leading-tight text-foreground">
+            {data.firstName ?? "No"} {data.lastName ?? "Name"}
+          </h1>
+
+          <span className="mt-0.5 line-clamp-1 text-xs font-medium text-muted-foreground">
+            {data.headline || "Job Seeker"}
+          </span>
+        </div>
+
+        <div className="px-4 py-3">
+          <Separator />
+        </div>
+
+        <div className="flex flex-col gap-2 px-4">
+          <div className="min-w-0 rounded-lg border bg-card/50 px-2.5 py-2">
+            <InfoItem
+              Icon={Mail}
+              title="Email"
+              size="sm"
+              value={
+                <span className="block truncate text-xs" title={data.email}>
+                  {data.email}
+                </span>
+              }
+            />
+          </div>
+          <div className="min-w-0 rounded-lg border bg-card/50 px-2.5 py-2">
+            <InfoItem
+              Icon={Calendar}
+              title="Joined"
+              size="sm"
+              value={
+                <span className="text-xs">
+                  {data.createdAt && format(new Date(data.createdAt), "dd MMM yyyy")}
+                </span>
+              }
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 p-4 pt-3">
+          {user?.id && (
+            <Button asChild variant="outline" size="sm" className="h-9 gap-1.5 text-xs font-semibold">
+              <Link href={`/profile/${user.id}`}>
+                <ExternalLink className="size-3.5" />
+                <span>Public</span>
+              </Link>
+            </Button>
+          )}
+
+          <Button
+            onClick={onEdit}
+            size="sm"
+            className={`h-9 gap-1.5 gradient-background text-xs font-semibold text-white shadow-sm hover:opacity-95 hover:text-white ${
+              user?.id ? "" : "col-span-2"
+            }`}
+            variant="outline"
+          >
+            <Pen className="size-3.5" />
+            <span>Edit Profile</span>
+          </Button>
+        </div>
+      </div>
+
+      {/* Prominent Skills Card (~50% height) */}
+      <div className="flex flex-1 flex-col gap-3 rounded-xl border bg-background p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+        <div className="flex items-center gap-2">
+          <div className="flex size-8 items-center justify-center rounded-lg highlight-brand">
+            <Sparkles className="size-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-bold leading-tight">Skills ({data.skills?.length ?? 0})</h2>
+            <p className="text-[11px] text-muted-foreground">Core strengths &amp; expertise</p>
+          </div>
+        </div>
+        <Separator />
+        <div className="flex-1 overflow-y-auto">
+          <SkillBadgeList
+            skills={data.skills ?? []}
+            emptyMessage="No skills added yet. Click Edit Profile to add your top skills."
+            size="sm"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
 
 export default ProfileSidebar;

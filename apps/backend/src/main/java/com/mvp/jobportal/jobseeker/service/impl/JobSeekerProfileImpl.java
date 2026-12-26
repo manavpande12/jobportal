@@ -39,9 +39,7 @@ public class JobSeekerProfileImpl implements JobSeekerProfileService {
 
         if (request.firstName() == null && request.lastName() == null &&
                 request.resumeUrl() == null &&
-                request.yearsOfExperience() == null &&
                 request.headline() == null &&
-                request.aboutMe() == null &&
                 request.skills() == null) {
             throw new IllegalArgumentException("At least one field must be provided for update");
         }

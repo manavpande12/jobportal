@@ -33,13 +33,8 @@ public class JobSeekerProfile {
     @Column(length = 500)
     private String resumeUrl;
 
-    private Integer yearsOfExperience;
-
     @Column(length = 255)
     private String headline;
-
-    @Column(length = 1000)
-    private String aboutMe;
 
     @Builder.Default
     @ManyToMany(fetch = FetchType.LAZY)

@@ -1,15 +1,7 @@
 "use client";
 
 import { getColorFromText, hsl } from "@/common/constants/color";
-import {
-  BriefcaseBusiness,
-  Download,
-  FileText,
-  Mail,
-  Share2,
-  Sparkles,
-  UserRound,
-} from "lucide-react";
+import { Download, FileText, Mail, Share2, Sparkles, UserRound } from "lucide-react";
 import { useGetJobSeekerPublicProfile } from "../../hooks/useJobSeekerProfile";
 import UserNotFound from "@/features/shared/components/UserNotFound";
 import InitialsAvatar from "@/common/components/initials-avatar";
@@ -36,8 +28,8 @@ export default function ProfileView({ id }: Prop) {
       <div className="mx-auto w-full max-w-5xl space-y-5">
         <Skeleton className="h-64 rounded-2xl bg-background" />
         <div className="grid gap-5 lg:grid-cols-3">
-          <Skeleton className="h-56 rounded-2xl bg-background lg:col-span-2" />
           <Skeleton className="h-56 rounded-2xl bg-background" />
+          <Skeleton className="h-56 rounded-2xl bg-background lg:col-span-2" />
         </div>
       </div>
     );
@@ -48,7 +40,6 @@ export default function ProfileView({ id }: Prop) {
   const fullName = `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim();
   const hslClr = hsl(getColorFromText(fullName));
   const hasSkills = Boolean(data.skills?.length);
-  const hasAbout = Boolean(data.aboutMe?.trim());
   const hasResume = Boolean(data.resumeUrl);
 
   const handleShare = async () => {
@@ -83,12 +74,15 @@ export default function ProfileView({ id }: Prop) {
               </div>
               <div className="space-y-1.5 pb-1">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{fullName || "~"}</h1>
-                <p className="text-sm text-muted-foreground sm:text-base">{data.headline || "Job Seeker"}</p>
-                <Badge variant="outline" className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold">
-                  <BriefcaseBusiness className="size-3.5" />
-                  {data.yearsOfExperience != null
-                    ? `${data.yearsOfExperience}+ Years Experience`
-                    : "Fresher"}
+                <p className="text-sm text-muted-foreground sm:text-base">
+                  {data.headline || "Job Seeker"}
+                </p>
+                <Badge
+                  variant="outline"
+                  className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold"
+                >
+                  <UserRound className="size-3.5" />
+                  Candidate
                 </Badge>
               </div>
             </div>
@@ -104,7 +98,12 @@ export default function ProfileView({ id }: Prop) {
                 </Link>
               </Button>
 
-              <Button asChild={hasResume} variant="outline" disabled={!hasResume} className="flex-1 sm:flex-none">
+              <Button
+                asChild={hasResume}
+                variant="outline"
+                disabled={!hasResume}
+                className="flex-1 sm:flex-none"
+              >
                 {hasResume ? (
                   <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer">
                     <Download className="size-4" />
@@ -127,47 +126,8 @@ export default function ProfileView({ id }: Prop) {
         </div>
       </section>
 
-      {/* Quick Snapshot Strip */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border bg-background p-4 shadow-sm">
-          <InfoItem
-            Icon={BriefcaseBusiness}
-            title="Experience"
-            size="sm"
-            rounded="square"
-            value={data.yearsOfExperience != null ? `${data.yearsOfExperience}+ Years` : "Fresher"}
-          />
-        </div>
-        <div className="rounded-xl border bg-background p-4 shadow-sm">
-          <InfoItem
-            Icon={Sparkles}
-            title="Skills"
-            size="sm"
-            rounded="square"
-            value={`${data.skills?.length ?? 0} listed`}
-          />
-        </div>
-        <div className="rounded-xl border bg-background p-4 shadow-sm">
-          <InfoItem
-            Icon={FileText}
-            title="Resume"
-            size="sm"
-            rounded="square"
-            value={hasResume ? "Available" : "Not uploaded"}
-          />
-        </div>
-      </div>
-
       {/* Main Content Grid */}
       <div className="grid gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <ProfileSection title="About Me" icon={UserRound} empty={!hasAbout}>
-            <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
-              {data.aboutMe}
-            </p>
-          </ProfileSection>
-        </div>
-
         <div className="flex flex-col gap-5">
           <ProfileSection title="Skills & Expertise" icon={Sparkles} empty={!hasSkills}>
             <SkillBadgeList
@@ -193,6 +153,41 @@ export default function ProfileView({ id }: Prop) {
             />
           </section>
         </div>
+
+        <section className="flex flex-col overflow-hidden rounded-2xl border bg-background shadow-sm lg:col-span-2">
+          <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex size-9 items-center justify-center rounded-lg highlight-brand">
+                <FileText className="size-4" />
+              </div>
+              <h2 className="text-base font-bold">Resume</h2>
+            </div>
+            {hasResume && (
+              <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
+                <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer">
+                  <Download className="size-3.5" />
+                  Download
+                </Link>
+              </Button>
+            )}
+          </div>
+
+          {hasResume ? (
+            <iframe
+              src={data.resumeUrl!}
+              title={`${fullName} Resume`}
+              className="h-125 w-full flex-1 border-0 bg-card/40"
+            />
+          ) : (
+            <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
+              <FileText className="size-10 text-muted-foreground" />
+              <p className="text-sm font-semibold text-foreground">No resume uploaded yet</p>
+              <p className="text-xs text-muted-foreground">
+                This candidate hasn&apos;t attached a PDF resume.
+              </p>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -60,7 +60,6 @@ public class ApplicationMapper {
                 .email(user.getEmail())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
-                .yearsOfExperience(profile != null ? profile.getYearsOfExperience() : null)
                 .headline(profile != null ? profile.getHeadline() : null)
                 .skills(skillMapper.toResponseList(profile != null ? profile.getSkills() : null))
                 .build();

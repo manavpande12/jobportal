@@ -24,7 +24,6 @@ export type JobSeekerResponse = {
   firstName: string;
   lastName: string;
   email: string;
-  yearsOfExperience: number | null;
   skills: Skills[] | null;
   headline: string | null;
 };

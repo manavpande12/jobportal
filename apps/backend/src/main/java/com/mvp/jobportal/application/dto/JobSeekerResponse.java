@@ -13,7 +13,6 @@ public record JobSeekerResponse(
                 String firstName,
                 String lastName,
                 String headline,
-                Integer yearsOfExperience,
                 List<SkillResponse> skills,
                 String email) {
 }
