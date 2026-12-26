@@ -17,9 +17,9 @@ public record CompanyInfoResponse(
         String domain,
         Integer companySize,
         Integer foundedYear,
-        String phone,
-        String logo,
         CompanyStatus status,
+        long recruiterCount,
+        boolean deleted,
         LocalDateTime createdAt,
         LocalDateTime updatedAt) {
 }

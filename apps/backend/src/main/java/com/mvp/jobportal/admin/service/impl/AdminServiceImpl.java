@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.mvp.jobportal.admin.dto.CompanyDeletionRequest;
 import com.mvp.jobportal.admin.dto.CompanyFilterRequest;
 import com.mvp.jobportal.admin.dto.CompanyInfoResponse;
+import com.mvp.jobportal.admin.dto.CompanyStatResponse;
 import com.mvp.jobportal.admin.dto.UserDeletionRequest;
 import com.mvp.jobportal.admin.dto.UserFilterRequest;
 import com.mvp.jobportal.admin.dto.UserInfoResponse;
@@ -20,10 +21,14 @@ import com.mvp.jobportal.admin.service.AdminService;
 import com.mvp.jobportal.common.dto.PageResponse;
 import com.mvp.jobportal.common.exception.BadRequestException;
 import com.mvp.jobportal.common.exception.ResourceNotFoundException;
+import com.mvp.jobportal.company.dto.CompanyRecruiterResponse;
 import com.mvp.jobportal.company.entity.Company;
 import com.mvp.jobportal.company.enums.CompanyStatus;
 import com.mvp.jobportal.company.repository.CompanyRepository;
 import com.mvp.jobportal.company.specification.CompanySpecification;
+import com.mvp.jobportal.recruiter.entity.RecruiterProfile;
+import com.mvp.jobportal.recruiter.enums.RecruiterStatus;
+import com.mvp.jobportal.recruiter.repository.RecruiterProfileRepository;
 import com.mvp.jobportal.user.entity.User;
 import com.mvp.jobportal.user.enums.RoleType;
 import com.mvp.jobportal.user.repository.UserRepository;
@@ -38,6 +43,7 @@ public class AdminServiceImpl implements AdminService {
         private final UserRepository userRepository;
         private final AdminMapper adminMapper;
         private final CompanyRepository companyRepository;
+        private final RecruiterProfileRepository recruiterProfileRepository;
 
         @Override
         public PageResponse<UserInfoResponse> getAllUsers(Pageable pageable, UserFilterRequest request) {
@@ -93,8 +99,74 @@ public class AdminServiceImpl implements AdminService {
         public PageResponse<CompanyInfoResponse> getAllCompany(Pageable pageable, CompanyFilterRequest request) {
                 Page<CompanyInfoResponse> page = companyRepository
                                 .findAll(CompanySpecification.filter(request), pageable)
-                                .map(adminMapper::toResponse);
+                                .map(company -> adminMapper.toResponse(
+                                                company,
+                                                recruiterProfileRepository.countByCompanyIdAndUserDeletedFalse(
+                                                                company.getId())));
                 return PageResponse.of(page);
+        }
+
+        @Override
+        public CompanyStatResponse getCompanyStats() {
+                List<Company> companies = companyRepository.findAll();
+
+                return CompanyStatResponse.builder()
+                                .totalCompanies(companies.stream().filter(c -> !c.isDeleted()).count())
+                                .activeCompanies(companies.stream()
+                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.ACTIVE)
+                                                .count())
+                                .pendingCompanies(companies.stream()
+                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.PENDING)
+                                                .count())
+                                .rejectedCompanies(companies.stream()
+                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.REJECTED)
+                                                .count())
+                                .suspendedCompanies(companies.stream()
+                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.SUSPENDED)
+                                                .count())
+                                .deletedCompanies(companies.stream().filter(Company::isDeleted).count())
+                                .build();
+        }
+
+        @Override
+        public List<CompanyRecruiterResponse> getCompanyRecruiters(UUID companyId) {
+                Company company = companyRepository.findById(companyId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Company not found."));
+
+                return recruiterProfileRepository.findActiveRecruitersByCompanyId(company.getId())
+                                .stream()
+                                .map(rp -> CompanyRecruiterResponse.builder()
+                                                .userId(rp.getUser().getId())
+                                                .firstName(rp.getUser().getFirstName())
+                                                .lastName(rp.getUser().getLastName())
+                                                .email(rp.getUser().getEmail())
+                                                .designation(rp.getDesignation())
+                                                .status(rp.getStatus())
+                                                .companyAdmin(company.getCreatedBy() != null
+                                                                && company.getCreatedBy().getId()
+                                                                                .equals(rp.getUser().getId()))
+                                                .build())
+                                .toList();
+        }
+
+        @Transactional
+        @Override
+        public void makeCompanyAdmin(UUID companyId, UUID recruiterUserId) {
+                Company company = companyRepository.findById(companyId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Company not found."));
+
+                RecruiterProfile target = recruiterProfileRepository.findActiveUserById(recruiterUserId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Recruiter profile not found."));
+
+                if (target.getCompany() == null || !target.getCompany().getId().equals(company.getId())) {
+                        throw new BadRequestException("Recruiter does not belong to this company.");
+                }
+
+                company.setCreatedBy(target.getUser());
+                companyRepository.save(company);
+
+                target.setStatus(RecruiterStatus.ACTIVE);
+                recruiterProfileRepository.save(target);
         }
 
         @Transactional
@@ -110,6 +182,7 @@ public class AdminServiceImpl implements AdminService {
                 companyRepository.save(company);
         }
 
+        @Transactional
         @Override
         public void updateCompanyDeletionStatus(UUID id, CompanyDeletionRequest request) {
                 Company company = companyRepository.findById(id)

@@ -24,16 +24,15 @@ export const PROTECTED_ROUTES: Record<RoleType, TabsTypes[]> = {
   [RoleType.ADMIN]: [
     { label: "Dashboard", path: "/admin", icon: Home },
     { label: "Manage Users", path: "/admin/users", icon: Users },
-    { label: "Manage Plans", path: "/admin/plans", icon: Layers },
     { label: "Manage Companies", path: "/admin/companies", icon: Building },
+    { label: "Manage Plans", path: "/admin/plans", icon: Layers },
     { label: "Settings", path: "/admin/settings", icon: Bolt },
   ],
 
   [RoleType.RECRUITER]: [
     { label: "Dashboard", path: "/recruiter", icon: Home },
-    { label: "My Jobs", path: "/recruiter/job-posts", icon: BriefcaseBusiness },
+    { label: "Jobs", path: "/recruiter/job-posts", icon: BriefcaseBusiness },
     { label: "Post a Job", path: "/recruiter/job-posts/create", icon: CirclePlus, hide: true },
-    { label: "Browse Jobs", path: "/jobs", icon: Search },
     { label: "Applicants", path: "/recruiter/applicants", icon: Users },
     { label: "Settings", path: "/recruiter/settings", icon: Settings },
   ],

@@ -6,6 +6,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import com.mvp.jobportal.company.entity.Company;
+import com.mvp.jobportal.recruiter.enums.RecruiterStatus;
 import com.mvp.jobportal.user.entity.User;
 
 import java.time.LocalDateTime;
@@ -34,6 +35,11 @@ public class RecruiterProfile {
 
     @Column(length = 50)
     private String designation;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    @Builder.Default
+    private RecruiterStatus status = RecruiterStatus.NONE;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

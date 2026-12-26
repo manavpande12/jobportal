@@ -17,18 +17,18 @@ export default function InfoItem({ Icon, title, value, rounded = "full", color =
     const isLarge = size === "lg";
 
     return (
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 items-center gap-4">
             <div
                 style={{ backgroundColor: hsl(color, 0.05), borderColor: hsl(color, 0.1), color: hsl(color), }}
                 className={`
-                    flex items-center justify-center border
+                    flex shrink-0 items-center justify-center border
                     ${rounded === "full" ? "rounded-full" : "rounded-xl"}
                     ${isLarge ? "size-14" : "size-10"}
                 `}
             >
                 <Icon className={isLarge ? "size-6" : ""} />
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
                 <p
                     className={
                         isLarge

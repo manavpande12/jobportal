@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Min;
 
 public record JobPostFilterRequest(
         JobPostStatus status,
+        String search,
+        String recruiterName,
         @Min(0) int page,
         @Min(1) @Max(100) int size,
         String sortBy,

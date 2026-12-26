@@ -1,27 +1,23 @@
 "use client";
 import { AlertTriangle, Loader2 } from "lucide-react";
-import { useSidebar } from "../provider/SidebarProvider";
-import { useIsMobile } from "../hooks/useMobile";
 import { useGetUser } from "../hooks/useUser";
 
 const UserAvatar = () => {
-    const { setOpen } = useSidebar();
-    const isMobile = useIsMobile();
-    const { data, isLoading, isError } = useGetUser();
-    return (
-        <div onClick={() => {
-            if (isMobile) setOpen((prev) => !prev);
-        }} className="flex justify-center items-center rounded-full p-2.5 size-12 gradient-background">
+  const { data, isLoading, isError } = useGetUser();
 
-            {
-                !data || isLoading
-                    ? <Loader2 className="animate-spin w-4 h-4 text-white" />
-                    : isError
-                        ? <AlertTriangle />
-                        : <span className="text-white font-semibold text-sm">{(data.firstName.charAt(0) + data.lastName.charAt(0)).toUpperCase()}</span>
-            }
-        </div>
-    );
-}
+  return (
+    <div className="flex size-9 shrink-0 items-center justify-center rounded-full gradient-background sm:size-10">
+      {!data || isLoading ? (
+        <Loader2 className="size-4 animate-spin text-white" />
+      ) : isError ? (
+        <AlertTriangle className="size-4 text-white" />
+      ) : (
+        <span className="text-xs font-semibold text-white sm:text-sm">
+          {(data.firstName.charAt(0) + data.lastName.charAt(0)).toUpperCase()}
+        </span>
+      )}
+    </div>
+  );
+};
 
 export default UserAvatar;

@@ -1,3 +1,6 @@
+export type CompanyStatus = "PENDING" | "ACTIVE" | "REJECTED" | "SUSPENDED";
+export type RecruiterStatus = "NONE" | "ON_HOLD" | "ACTIVE";
+
 export type UpdateCompanyRequest = {
     name?: string;
     headline?: string;
@@ -17,7 +20,7 @@ export type CreateCompanyRequest = {
 }
 
 export type CompanyResponse = {
-    id: string,
+    id: string;
     name: string;
     slug: string;
     headline: string;
@@ -25,6 +28,32 @@ export type CompanyResponse = {
     domain: string;
     companySize: number;
     foundedYear: number;
+    status: CompanyStatus;
+    recruiterStatus?: RecruiterStatus | null;
+    companyAdmin: boolean;
     createdAt: string;
     updatedAt: string;
+}
+
+export type CompanyRecruiterResponse = {
+    userId: string;
+    firstName: string;
+    lastName: string;
+    email: string;
+    designation: string | null;
+    status: RecruiterStatus;
+    companyAdmin: boolean;
+}
+
+export type CompanyPublicResponse = {
+    id: string;
+    name: string;
+    slug: string;
+    headline: string;
+    industry: string;
+    domain: string;
+    companySize: number;
+    foundedYear: number;
+    status: CompanyStatus;
+    createdAt: string;
 }

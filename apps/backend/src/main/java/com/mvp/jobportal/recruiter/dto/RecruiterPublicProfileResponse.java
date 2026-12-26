@@ -10,6 +10,13 @@ public record RecruiterPublicProfileResponse(
         String email,
         String firstName,
         String lastName,
-        String designation) {
+        String designation,
+        String companyName,
+        String companySlug,
+        String companyHeadline,
+        String companyIndustry,
+        String companyDomain,
+        Integer companySize,
+        Integer companyFoundedYear) {
 
 }

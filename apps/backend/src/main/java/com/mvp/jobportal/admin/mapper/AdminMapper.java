@@ -29,6 +29,10 @@ public class AdminMapper {
     }
 
     public CompanyInfoResponse toResponse(Company company) {
+        return toResponse(company, 0L);
+    }
+
+    public CompanyInfoResponse toResponse(Company company, long recruiterCount) {
         if (company == null) {
             return null;
         }
@@ -41,9 +45,9 @@ public class AdminMapper {
                 .industry(company.getIndustry())
                 .companySize(company.getCompanySize())
                 .foundedYear(company.getFoundedYear())
-                .phone(company.getPhone())
                 .status(company.getStatus())
-                .logo(company.getLogo())
+                .recruiterCount(recruiterCount)
+                .deleted(company.isDeleted())
                 .createdAt(company.getCreatedAt())
                 .updatedAt(company.getUpdatedAt())
                 .build();

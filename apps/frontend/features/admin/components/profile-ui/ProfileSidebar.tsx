@@ -1,28 +1,73 @@
-import { Calendar, Clock, Mail, User2Icon } from "lucide-react";
+import { Calendar, Clock, Mail, ShieldCheck, User2Icon } from "lucide-react";
+import { Badge } from "@/common/components/ui/badge";
+import { Separator } from "@/common/components/ui/separator";
 import InfoItem from "@/common/components/info-item";
 import { UserResponse } from "@/common/types/user.types";
 import { format } from "date-fns";
 
 const ProfileSidebar = ({ data }: { data: UserResponse }) => {
   return (
-    <div className="flex-1 bg-background rounded-xl flex flex-col py-6 transition-all duration-300 hover:shadow-lg">
-      <div className="flex flex-col items-center px-6">
-        <div className="rounded-full highlight-brand p-12 mt-6 mb-8 shadow">
-          <User2Icon className="w-16 h-16 fill-secondary stroke-none" />
+    <div className="relative flex h-full flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
+      {/* Subtle Top Glossy Accent Banner */}
+      <div className="relative h-24 w-full bg-linear-to-br from-primary/20 via-primary/10 to-secondary/10">
+        <div className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-primary/20 blur-2xl" />
+      </div>
+
+      {/* Avatar + Identity */}
+      <div className="relative -mt-12 flex flex-col items-center px-5 text-center">
+        <div className="flex size-24 items-center justify-center rounded-full border-4 border-background bg-card shadow-md ring-1 ring-border/50">
+          <div className="flex size-full items-center justify-center rounded-full highlight-brand">
+            <User2Icon className="size-11 fill-primary stroke-none" />
+          </div>
         </div>
 
-        <h1 className="text-2xl text-center font-bold">
+        <h1 className="mt-3 text-xl font-bold leading-tight text-foreground">
           {data.firstName ?? "No"} {data.lastName ?? "Name"}
         </h1>
 
-        <div className="w-full px-8">
-          <div className="h-0.5 bg-card mt-4 mb-8 w-full" />
-        </div>
+        <Badge
+          variant="outline"
+          className="mt-3 gap-1.5 px-3 py-0.5 text-[11px] font-semibold highlight-brand border"
+        >
+          <ShieldCheck className="size-3" />
+          Platform Admin
+        </Badge>
       </div>
-      <div className="flex flex-col gap-6 px-6">
-        <InfoItem Icon={Mail} title="Email" value={data.email} />
-        <InfoItem Icon={Calendar} title="Created At" value={data.createdAt && format(new Date(data.createdAt), "dd MMM yyyy hh:mm a")} />
-        <InfoItem Icon={Clock} title="Last Updated" value={data.updatedAt && format(new Date(data.updatedAt), "dd MMM yyyy hh:mm a")} />
+
+      <div className="px-5 py-4">
+        <Separator />
+      </div>
+
+      {/* Info Items */}
+      <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
+        <div className="min-w-0 rounded-xl border bg-card/50 p-3">
+          <InfoItem
+            Icon={Mail}
+            title="Email"
+            size="sm"
+            value={
+              <span className="block truncate" title={data.email}>
+                {data.email}
+              </span>
+            }
+          />
+        </div>
+        <div className="min-w-0 rounded-xl border bg-card/50 p-3">
+          <InfoItem
+            Icon={Calendar}
+            title="Joined"
+            size="sm"
+            value={data.createdAt && format(new Date(data.createdAt), "dd MMM yyyy")}
+          />
+        </div>
+        <div className="min-w-0 rounded-xl border bg-card/50 p-3">
+          <InfoItem
+            Icon={Clock}
+            title="Updated"
+            size="sm"
+            value={data.updatedAt && format(new Date(data.updatedAt), "dd MMM yyyy")}
+          />
+        </div>
       </div>
     </div>
   );

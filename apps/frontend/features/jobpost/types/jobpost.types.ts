@@ -42,6 +42,8 @@ export type JobPostResponse = {
 
 export type JobPostFilterRequest = {
     status?: string;
+    search?: string;
+    recruiterName?: string;
     page?: number;
     size?: number;
     sortBy?: string;

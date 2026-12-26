@@ -1,5 +1,5 @@
 "use client";
-import { CalendarDays, Eye, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { CalendarDays, Eye, MoreVertical, Pencil, Trash2, User } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/common/components/ui/button";
 import {
@@ -72,11 +72,17 @@ export default function JobPostCard({ data }: Prop) {
           {renderJobIcon(data.title, { className: "h-8 w-8 sm:h-10 sm:w-10" })}
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span style={{ backgroundColor: hsl(clr) }} className="size-2 rounded-full shrink-0" />
             <span style={{ color: hsl(clr) }} className="text-xs font-semibold uppercase tracking-[0.18em]">
               {data.status}
             </span>
+            {data.createdBy && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+                <User className="size-3 shrink-0" />
+                {data.createdBy}
+              </span>
+            )}
           </div>
           <h1 className="truncate text-xl font-bold sm:text-2xl">{data.title}</h1>
           <div className="flex w-full gap-2 overflow-x-auto scrollbar-none pb-1">

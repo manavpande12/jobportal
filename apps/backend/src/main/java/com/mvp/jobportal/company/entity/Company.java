@@ -50,12 +50,6 @@ public class Company {
 
         private Integer foundedYear;
 
-        @Column(length = 20)
-        private String phone;
-
-        @Column(length = 500)
-        private String logo;
-
         @Enumerated(EnumType.STRING)
         @Column(nullable = false, length = 20)
         @Builder.Default

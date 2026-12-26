@@ -1,12 +1,13 @@
-import { Briefcase, File, Mail, Pen, User2Icon } from "lucide-react";
+"use client";
+import { Briefcase, ExternalLink, File, Mail, Pen, User2Icon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/common/components/ui/button";
 import InfoItem from "@/common/components/info-item";
+import { useGetUser } from "@/common/hooks/useUser";
 import { JobSeekerProfileResponse } from "../../types/jobseeker.types";
 
-
-
 const ProfileSidebar = ({ data, onEdit }: { data: JobSeekerProfileResponse; onEdit: () => void; }) => {
+    const { data: user } = useGetUser();
     return (
         <div className="flex-1 bg-background rounded-xl flex flex-col py-6 transition-all duration-300 hover:shadow-lg">
             <div className="flex flex-col items-center px-6">
@@ -57,14 +58,25 @@ const ProfileSidebar = ({ data, onEdit }: { data: JobSeekerProfileResponse; onEd
                     }
                 />
 
-                <Button
-                    onClick={onEdit}
-                    className="gradient-background font-semibold text-lg text-white hover:text-white gap-4 h-10!"
-                    variant="outline"
-                >
-                    <Pen className="w-5! h-5!" />
-                    <span>Edit Profile</span>
-                </Button>
+                <div className="flex flex-col gap-2">
+                    {user?.id && (
+                        <Button asChild variant="outline" className="h-10! w-full gap-2 font-semibold">
+                            <Link href={`/profile/${user.id}`}>
+                                <ExternalLink className="size-4" />
+                                <span>Public Profile</span>
+                            </Link>
+                        </Button>
+                    )}
+
+                    <Button
+                        onClick={onEdit}
+                        className="gradient-background font-semibold text-lg text-white hover:text-white gap-4 h-10!"
+                        variant="outline"
+                    >
+                        <Pen className="w-5! h-5!" />
+                        <span>Edit Profile</span>
+                    </Button>
+                </div>
 
             </div>
         </div>

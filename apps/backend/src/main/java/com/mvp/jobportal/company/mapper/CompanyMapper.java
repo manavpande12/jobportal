@@ -7,15 +7,23 @@ import com.mvp.jobportal.company.dto.CompanyResponse;
 import com.mvp.jobportal.company.dto.CreateCompanyRequest;
 import com.mvp.jobportal.company.dto.UpdateCompanyRequest;
 import com.mvp.jobportal.company.entity.Company;
+import com.mvp.jobportal.recruiter.entity.RecruiterProfile;
 import com.mvp.jobportal.user.entity.User;
 
 @Component
 public class CompanyMapper {
 
     public CompanyResponse toResponse(Company company) {
+        return toResponse(company, null);
+    }
+
+    public CompanyResponse toResponse(Company company, RecruiterProfile recruiterProfile) {
         if (company == null) {
             return null;
         }
+        boolean isCompanyAdmin = recruiterProfile != null
+                && company.getCreatedBy() != null
+                && company.getCreatedBy().getId().equals(recruiterProfile.getUser().getId());
         return CompanyResponse.builder()
                 .id(company.getId())
                 .name(company.getName())
@@ -25,15 +33,15 @@ public class CompanyMapper {
                 .industry(company.getIndustry())
                 .companySize(company.getCompanySize())
                 .foundedYear(company.getFoundedYear())
-                .phone(company.getPhone())
                 .status(company.getStatus())
-                .logo(company.getLogo())
+                .recruiterStatus(recruiterProfile != null ? recruiterProfile.getStatus() : null)
+                .companyAdmin(isCompanyAdmin)
                 .createdAt(company.getCreatedAt())
                 .updatedAt(company.getUpdatedAt())
                 .build();
     }
 
-    public Company toEntity(CreateCompanyRequest request, User createdBy, String slug, String logoUrl) {
+    public Company toEntity(CreateCompanyRequest request, User createdBy, String slug) {
         return Company.builder()
                 .name(request.name())
                 .createdBy(createdBy)
@@ -43,8 +51,6 @@ public class CompanyMapper {
                 .industry(request.industry())
                 .companySize(request.companySize())
                 .foundedYear(request.foundedYear())
-                .phone(request.phone())
-                .logo(logoUrl)
                 .build();
     }
 
@@ -55,7 +61,6 @@ public class CompanyMapper {
         PatchUtils.setIfNotNull(company::setDomain, request.domain());
         PatchUtils.setIfNotNull(company::setCompanySize, request.companySize());
         PatchUtils.setIfNotNull(company::setFoundedYear, request.foundedYear());
-        PatchUtils.setIfNotNull(company::setPhone, request.phone());
     }
 
 }

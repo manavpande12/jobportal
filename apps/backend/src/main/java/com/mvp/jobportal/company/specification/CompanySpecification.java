@@ -15,6 +15,10 @@ public class CompanySpecification {
                 predicate = cb.and(predicate, cb.equal(root.get("status"), request.status()));
             }
 
+            if (request.deleted() != null) {
+                predicate = cb.and(predicate, cb.equal(root.get("deleted"), request.deleted()));
+            }
+
             if (request.search() != null && !request.search().isBlank()) {
                 String search = "%" + request.search().trim().toLowerCase() + "%";
                 Predicate name = cb.like(cb.lower(root.get("name")), search);

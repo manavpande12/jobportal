@@ -28,6 +28,11 @@ public class RecruiterProfileMapper {
                 .createdAt(recruiterProfile.getUser().getCreatedAt())
                 .updatedAt(recruiterProfile.getUpdatedAt())
                 .designation(recruiterProfile.getDesignation())
+                .status(recruiterProfile.getStatus())
+                .companyAdmin(recruiterProfile.getCompany() != null
+                        && recruiterProfile.getCompany().getCreatedBy() != null
+                        && recruiterProfile.getCompany().getCreatedBy().getId()
+                                .equals(recruiterProfile.getUser().getId()))
                 .build();
     }
 
@@ -35,16 +40,23 @@ public class RecruiterProfileMapper {
         if (recruiterProfile == null) {
             return null;
         }
+        var company = recruiterProfile.getCompany() != null && !recruiterProfile.getCompany().isDeleted()
+                ? recruiterProfile.getCompany()
+                : null;
         return RecruiterPublicProfileResponse.builder()
                 .id(recruiterProfile.getUser().getId())
-                .companyId(
-                        recruiterProfile.getCompany() != null
-                                ? recruiterProfile.getCompany().getId()
-                                : null)
+                .companyId(company != null ? company.getId() : null)
                 .email(recruiterProfile.getUser().getEmail())
                 .firstName(recruiterProfile.getUser().getFirstName())
                 .lastName(recruiterProfile.getUser().getLastName())
                 .designation(recruiterProfile.getDesignation())
+                .companyName(company != null ? company.getName() : null)
+                .companySlug(company != null ? company.getSlug() : null)
+                .companyHeadline(company != null ? company.getHeadline() : null)
+                .companyIndustry(company != null ? company.getIndustry() : null)
+                .companyDomain(company != null ? company.getDomain() : null)
+                .companySize(company != null ? company.getCompanySize() : null)
+                .companyFoundedYear(company != null ? company.getFoundedYear() : null)
                 .build();
     }
 

@@ -1,7 +1,3 @@
-import { getJobById } from "@/features/jobs/services/jobs.service";
-import { Metadata } from "next";
-import { ScriptProps } from "next/script";
-
 type ShareOptions = {
   title: string;
   text: string;
@@ -10,16 +6,22 @@ type ShareOptions = {
   avatarColor?: string;
 };
 
-export async function shareContent({ title, text, url, initials, avatarColor = "#6366f1" }: ShareOptions) {
-  try {
-    const shareData: ShareData = { title, text, url };
+export async function shareContent({
+  title,
+  text,
+  url,
+  initials,
+  avatarColor = "#6366f1",
+}: ShareOptions): Promise<"shared" | "copied" | "cancelled" | "failed"> {
+  const baseData: ShareData = { title, text, url };
+  const shareData: ShareData = { ...baseData };
 
-    // Generate a circular initials avatar
-    if (initials && typeof document !== "undefined") {
+  // Optionally attach a circular initials avatar file if the browser supports file sharing
+  if (initials && typeof document !== "undefined" && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
       const canvas = document.createElement("canvas");
       canvas.width = 256;
       canvas.height = 256;
-
       const ctx = canvas.getContext("2d");
 
       if (ctx) {
@@ -35,42 +37,76 @@ export async function shareContent({ title, text, url, initials, avatarColor = "
         ctx.fillText(initials, 128, 128);
 
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-
         if (blob) {
-          const file = new File([blob], "profile-avatar.png", {
-            type: "image/png",
-          });
-
+          const file = new File([blob], "profile-avatar.png", { type: "image/png" });
           if (navigator.canShare?.({ files: [file] })) {
             shareData.files = [file];
           }
         }
       }
+    } catch {
+      // Ignore canvas/avatar generation errors and fall back to sharing without file
     }
+  }
 
-    if (navigator.share) {
+  // 1. Try native share (with optional file)
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
       await navigator.share(shareData);
       return "shared";
-    }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") {
+        return "cancelled";
+      }
 
-    await navigator.clipboard.writeText(url);
-    return "copied";
-  } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") {
-      return "cancelled";
+      // 2. Retry native share without files (many browsers reject files + url together)
+      if (shareData.files) {
+        try {
+          await navigator.share(baseData);
+          return "shared";
+        } catch (retryError) {
+          if (retryError instanceof Error && retryError.name === "AbortError") {
+            return "cancelled";
+          }
+        }
+      }
     }
-
-    return "failed";
   }
+
+  // 3. Fallback to copying link to clipboard (works on both HTTPS and plain HTTP LAN)
+  const copied = await copyLink(url);
+  return copied ? "copied" : "failed";
 }
 
-export async function copyLink(url: string) {
+export async function copyLink(url: string): Promise<boolean> {
   try {
-    await navigator.clipboard.writeText(url);
-    return true;
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      return true;
+    }
+  } catch {
+    // Fall through to execCommand fallback
+  }
+
+  try {
+    if (typeof document !== "undefined") {
+      const textarea = document.createElement("textarea");
+      textarea.value = url;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      textarea.style.pointerEvents = "none";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const success = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return success;
+    }
   } catch {
     return false;
   }
+
+  return false;
 }
 
 export const getSocialShareUrl = (platform: string, url: string, title: string) => {

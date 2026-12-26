@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.mvp.jobportal.recruiter.entity.RecruiterProfile;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -21,7 +22,18 @@ public interface RecruiterProfileRepository extends JpaRepository<RecruiterProfi
                         """)
         Optional<RecruiterProfile> findActiveUserById(@Param("userId") UUID userId);
 
+        @Query("""
+                            SELECT rp
+                            FROM RecruiterProfile rp
+                            JOIN FETCH rp.user
+                            WHERE rp.company.id = :companyId
+                              AND rp.user.deleted = false
+                        """)
+        List<RecruiterProfile> findActiveRecruitersByCompanyId(@Param("companyId") UUID companyId);
+
         boolean existsByUserId(UUID userId);
+
+        long countByCompanyIdAndUserDeletedFalse(UUID companyId);
 
         Page<RecruiterProfile> findByCompanyId(UUID companyId, Pageable pageable);
 }

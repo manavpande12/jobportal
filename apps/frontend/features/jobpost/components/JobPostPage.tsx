@@ -3,13 +3,14 @@
 import RichTextViewer from "@/common/components/editor/RichTextViewer";
 import { Button } from "@/common/components/ui/button";
 import { Skeleton } from "@/common/components/ui/skeleton";
-import { Building, Calendar, Clock } from "lucide-react";
+import { Building, Calendar, Clock, User } from "lucide-react";
 import { useRouter } from "next/navigation"
 import { MoreVertical, Pencil, Trash2 } from "lucide-react";;
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/common/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import { useGetJobPostById } from "../hooks/useJobPost";
 import { getColorFromStatus, hsl } from "@/common/constants/color";
+import JobPostStatusActions from "./JobPostStatusActions";
 
 
 type Prop = {
@@ -57,6 +58,8 @@ export default function JobPostPage({ id }: Prop) {
                             <Pencil className="size-4" />
                             Edit Post
                         </DropdownMenuItem>
+                        <JobPostStatusActions id={data.id} status={data.status} />
+                        <DropdownMenuSeparator />
                         <DropdownMenuItem variant="destructive">
                             <Trash2 className="size-4" />
                             Delete Post
@@ -75,6 +78,13 @@ export default function JobPostPage({ id }: Prop) {
                         <Building className="size-4 shrink-0" />
                         <span className="text-foreground">{data.companyName}</span>
                     </div>
+
+                    {data.createdBy && (
+                        <div className="flex shrink-0 gap-2 items-center text-sm">
+                            <User className="size-4 shrink-0" />
+                            <span className="text-foreground">{data.createdBy}</span>
+                        </div>
+                    )}
 
                     <div className="flex shrink-0 gap-2 items-center text-sm">
                         <Calendar className="size-4 shrink-0" />

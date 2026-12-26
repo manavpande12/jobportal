@@ -1,16 +1,27 @@
 "use client";
 
 import { getColorFromText, hsl } from "@/common/constants/color";
-import { BriefcaseBusiness, Download, Mail, UserRound, Sparkles, Share2 } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  Download,
+  FileText,
+  Mail,
+  Share2,
+  Sparkles,
+  UserRound,
+} from "lucide-react";
 import { useGetJobSeekerPublicProfile } from "../../hooks/useJobSeekerProfile";
 import UserNotFound from "@/features/shared/components/UserNotFound";
 import InitialsAvatar from "@/common/components/initials-avatar";
+import InfoItem from "@/common/components/info-item";
 import ProfileSection from "@/common/components/profile-section";
-import { Skeleton } from "@/common/components/ui/skeleton";
+import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
+import { Separator } from "@/common/components/ui/separator";
+import { Skeleton } from "@/common/components/ui/skeleton";
 import Link from "next/link";
 import { toast } from "sonner";
-import { shareContent } from "@/common/utils/share";
+import { copyLink } from "@/common/utils/share";
 import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
 
 type Prop = {
@@ -20,40 +31,13 @@ type Prop = {
 export default function ProfileView({ id }: Prop) {
   const { data, isLoading, isError } = useGetJobSeekerPublicProfile(id);
 
-  const handleShare = async () => {
-    const result = await shareContent({
-      title: `${fullName} | Profile`,
-      text: `Check out ${fullName}'s profile`,
-      url: window.location.href,
-      initials: fullName
-        .split(" ")
-        .map((name) => name[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase(),
-      avatarColor: hslClr,
-    });
-
-    switch (result) {
-      case "shared":
-        toast.success("Profile shared successfully!");
-        break;
-      case "copied":
-        toast.success("Profile link copied!");
-        break;
-      case "failed":
-        toast.error("Unable to share profile");
-        break;
-    }
-  };
-
   if (isLoading) {
     return (
-      <div className="mx-auto w-full space-y-5">
+      <div className="mx-auto w-full max-w-5xl space-y-5">
         <Skeleton className="h-64 rounded-2xl bg-background" />
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Skeleton className="h-48 rounded-2xl bg-background" />
-          <Skeleton className="h-48 rounded-2xl bg-background" />
+        <div className="grid gap-5 lg:grid-cols-3">
+          <Skeleton className="h-56 rounded-2xl bg-background lg:col-span-2" />
+          <Skeleton className="h-56 rounded-2xl bg-background" />
         </div>
       </div>
     );
@@ -63,45 +47,77 @@ export default function ProfileView({ id }: Prop) {
 
   const fullName = `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim();
   const hslClr = hsl(getColorFromText(fullName));
-  const hasSkills = !!data.skills?.length;
-  const hasAbout = !!data.aboutMe?.trim();
+  const hasSkills = Boolean(data.skills?.length);
+  const hasAbout = Boolean(data.aboutMe?.trim());
+  const hasResume = Boolean(data.resumeUrl);
+
+  const handleShare = async () => {
+    const copied = await copyLink(window.location.href);
+    if (copied) {
+      toast.success("Link copied to your clipboard.");
+    } else {
+      toast.error("Unable to copy link.");
+    }
+  };
+
   return (
-    <div className="mx-auto w-full space-y-5 flex-1">
+    <div className="mx-auto w-full max-w-5xl flex-1 space-y-5">
       {/* Header */}
-      <section className="relative overflow-hidden rounded-2xl border bg-background">
-        <div className="relative h-36 sm:h-48 bg-linear-to-r from-primary/15 via-primary/5 to-background">
-          <div className="absolute -right-10 -top-24 size-64 rounded-full blur-3xl opacity-30" style={{ backgroundColor: hslClr }} />
-          <div className="absolute -bottom-24 left-1/3 size-56 rounded-full blur-3xl opacity-20" style={{ backgroundColor: hslClr }} />
+      <section className="relative overflow-hidden rounded-2xl border bg-background shadow-sm">
+        <div className="relative h-36 bg-linear-to-r from-primary/15 via-primary/5 to-background sm:h-44">
+          <div
+            className="absolute -right-10 -top-24 size-64 rounded-full opacity-30 blur-3xl"
+            style={{ backgroundColor: hslClr }}
+          />
+          <div
+            className="absolute -bottom-24 left-1/3 size-56 rounded-full opacity-20 blur-3xl"
+            style={{ backgroundColor: hslClr }}
+          />
         </div>
 
         <div className="relative px-5 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <InitialsAvatar name={fullName} size="l" />
-              <div className="space-y-1 pb-1">
+              <div className="w-fit rounded-full border-4 border-background shadow-md">
+                <InitialsAvatar name={fullName} size="l" />
+              </div>
+              <div className="space-y-1.5 pb-1">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{fullName || "~"}</h1>
-                <p className="text-sm leading-6 text-muted-foreground sm:text-base">{data.headline || "~"}</p>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
+                <p className="text-sm text-muted-foreground sm:text-base">{data.headline || "Job Seeker"}</p>
+                <Badge variant="outline" className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold">
                   <BriefcaseBusiness className="size-3.5" />
-                  {data.yearsOfExperience != null ? `${data.yearsOfExperience}+ Years Experience` : "Fresher"}
-                </span>
+                  {data.yearsOfExperience != null
+                    ? `${data.yearsOfExperience}+ Years Experience`
+                    : "Fresher"}
+                </Badge>
               </div>
             </div>
 
             <div className="flex flex-wrap gap-2 sm:pb-1">
-              <Button asChild className="flex-1 sm:flex-none text-white">
-                <Link href={data.email ? `mailto:${data.email}` : "#"} onClick={(e) => !data.email && e.preventDefault()}>
+              <Button asChild className="flex-1 gradient-background text-white sm:flex-none">
+                <Link
+                  href={data.email ? `mailto:${data.email}` : "#"}
+                  onClick={(e) => !data.email && e.preventDefault()}
+                >
                   <Mail className="size-4" />
                   Contact
                 </Link>
               </Button>
 
-              <Button asChild variant="outline" className="flex-1 sm:flex-none">
-                <Link href={data.resumeUrl || "#"} target="_blank" rel="noopener noreferrer" onClick={(e) => !data.resumeUrl && e.preventDefault()}>
-                  <Download className="size-4" />
-                  Resume
-                </Link>
+              <Button asChild={hasResume} variant="outline" disabled={!hasResume} className="flex-1 sm:flex-none">
+                {hasResume ? (
+                  <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer">
+                    <Download className="size-4" />
+                    Resume
+                  </Link>
+                ) : (
+                  <span>
+                    <Download className="size-4" />
+                    No Resume
+                  </span>
+                )}
               </Button>
+
               <Button variant="outline" onClick={handleShare} className="flex-1 sm:flex-none">
                 <Share2 className="size-4" />
                 Share
@@ -111,14 +127,72 @@ export default function ProfileView({ id }: Prop) {
         </div>
       </section>
 
-      {/* Profile Details */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <ProfileSection title="About Me" icon={UserRound} empty={!hasAbout}>
-          <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">{data.aboutMe}</p>
-        </ProfileSection>
-        <ProfileSection title="Skills & Expertise" icon={Sparkles} empty={!hasSkills}>
-          <SkillBadgeList emptyMessage="No skills added yet." skills={data.skills ?? []} size="lg" />
-        </ProfileSection>
+      {/* Quick Snapshot Strip */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="rounded-xl border bg-background p-4 shadow-sm">
+          <InfoItem
+            Icon={BriefcaseBusiness}
+            title="Experience"
+            size="sm"
+            rounded="square"
+            value={data.yearsOfExperience != null ? `${data.yearsOfExperience}+ Years` : "Fresher"}
+          />
+        </div>
+        <div className="rounded-xl border bg-background p-4 shadow-sm">
+          <InfoItem
+            Icon={Sparkles}
+            title="Skills"
+            size="sm"
+            rounded="square"
+            value={`${data.skills?.length ?? 0} listed`}
+          />
+        </div>
+        <div className="rounded-xl border bg-background p-4 shadow-sm">
+          <InfoItem
+            Icon={FileText}
+            title="Resume"
+            size="sm"
+            rounded="square"
+            value={hasResume ? "Available" : "Not uploaded"}
+          />
+        </div>
+      </div>
+
+      {/* Main Content Grid */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <ProfileSection title="About Me" icon={UserRound} empty={!hasAbout}>
+            <p className="whitespace-pre-line text-sm leading-7 text-muted-foreground">
+              {data.aboutMe}
+            </p>
+          </ProfileSection>
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <ProfileSection title="Skills & Expertise" icon={Sparkles} empty={!hasSkills}>
+            <SkillBadgeList
+              emptyMessage="No skills added yet."
+              skills={data.skills ?? []}
+              size="lg"
+            />
+          </ProfileSection>
+
+          <section className="flex flex-col gap-3 rounded-2xl border bg-background p-5 shadow-sm">
+            <h2 className="text-base font-bold">Contact Details</h2>
+            <Separator />
+            <InfoItem
+              Icon={Mail}
+              title="Email"
+              size="sm"
+              rounded="square"
+              value={
+                <span className="block truncate" title={data.email}>
+                  {data.email}
+                </span>
+              }
+            />
+          </section>
+        </div>
       </div>
     </div>
   );

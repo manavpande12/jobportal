@@ -7,6 +7,7 @@ import lombok.Builder;
 @Builder
 public record CompanyFilterRequest(
         String search,
-        CompanyStatus status) {
+        CompanyStatus status,
+        Boolean deleted) {
 
 }

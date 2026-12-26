@@ -1,61 +1,109 @@
 "use client";
-import { Button } from "@/common/components/ui/button";
-import { File, LucideIcon, Plus, Users, Zap } from "lucide-react";
+
+import { useGetCompany } from "@/features/company/hooks/useCompany";
+import { ArrowRight, BriefcaseBusiness, Lock, LucideIcon, Plus, Users, Zap } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 type ActionBtnType = {
   label: string;
   desc: string;
   Icon: LucideIcon;
+  disabled?: boolean;
+  disabledHint?: string;
   onClick: () => void;
 };
 
 export default function ActionBtnSection() {
   const router = useRouter();
-  const ActionBtns: ActionBtnType[] = [
+  const { data: company } = useGetCompany();
+
+  const canPostJobs =
+    Boolean(company) &&
+    company?.status === "ACTIVE" &&
+    company?.recruiterStatus !== "ON_HOLD";
+
+  const postDisabledHint = !company
+    ? "Add or join a company first"
+    : company.recruiterStatus === "ON_HOLD"
+      ? "Waiting for admin approval"
+      : company.status !== "ACTIVE"
+        ? `Company is ${company.status}`
+        : undefined;
+
+  const actions: ActionBtnType[] = [
     {
-      label: "Post A New Job",
+      label: "Post a Job",
       desc: "Create a new job opening",
       Icon: Plus,
+      disabled: !canPostJobs,
+      disabledHint: postDisabledHint,
       onClick: () => router.push("/recruiter/job-posts/create"),
     },
     {
-      label: "View Job Post",
-      desc: "Manage your job posts",
-      Icon: File,
+      label: "Manage Jobs",
+      desc: company?.companyAdmin ? "View all company jobs" : "View and manage your jobs",
+      Icon: BriefcaseBusiness,
       onClick: () => router.push("/recruiter/job-posts"),
     },
     {
-      label: "View Applicants",
-      desc: "Browse all Applicants",
+      label: "Applicants",
+      desc: "Review incoming applications",
       Icon: Users,
       onClick: () => router.push("/recruiter/applicants"),
     },
   ];
+
   return (
-    <div className="h-full flex-1 bg-background rounded-xl flex flex-col py-4 px-3 xl:px-6 transition-all duration-300 hover:shadow-lg">
-      <div className="flex items-center gap-4">
-        <div className="flex justify-center items-center rounded-full highlight-brand p-4">
-          <Zap className="w-6 h-6" />
+    <div className="flex flex-1 flex-col justify-between gap-4 rounded-xl border bg-background p-5 shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <div className="flex items-center gap-2.5">
+        <div className="flex size-9 items-center justify-center rounded-lg highlight-brand">
+          <Zap className="size-4" />
         </div>
-        <h1 className="text-2xl font-bold">Quick Actions</h1>
+        <div>
+          <h2 className="text-lg font-bold leading-tight">Quick Actions</h2>
+          <p className="text-xs text-muted-foreground">Jump straight into your hiring workflow</p>
+        </div>
       </div>
-      <div className="flex flex-row gap-4 items-center mt-4 overflow-x-auto scrollbar-none snap-x snap-mandatory scroll-smooth">
-        {ActionBtns.map((el) => (
-          <Button
-            onClick={el.onClick}
-            key={el.label}
-            variant="outline"
-            className="snap-start px-4! py-4! shrink-0 h-18! rounded-xl! flex items-center justify-between gap-2"
+
+      <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-3">
+        {actions.map((action) => (
+          <button
+            key={action.label}
+            type="button"
+            disabled={action.disabled}
+            onClick={action.onClick}
+            className="group relative flex min-h-36 flex-col justify-between gap-4 overflow-hidden rounded-xl border border-primary/15 bg-linear-to-br from-primary/10 via-card/70 to-background p-5 text-left backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:border-primary/15 disabled:hover:shadow-none cursor-pointer"
           >
-            <div className="highlight-brand rounded-xl p-3">
-              <el.Icon className="text-primary w-6! h-6!" />
+            {/* Subtle Glossy Highlight + Glow */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary/40 to-transparent" />
+            <div className="pointer-events-none absolute -bottom-16 -right-12 size-40 rounded-full bg-primary/15 blur-3xl transition-opacity duration-300 group-hover:opacity-100" />
+
+            {/* Large Decorative Watermark Icon */}
+            <action.Icon
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-5 -right-5 size-32 text-primary/10 transition-all duration-300 group-hover:scale-110 group-hover:text-primary/15"
+            />
+
+            <div className="relative z-10 flex w-full items-center justify-between">
+              <div className="flex size-12 items-center justify-center rounded-xl border border-primary/20 bg-background/80 shadow-sm backdrop-blur-md">
+                {action.disabled ? (
+                  <Lock className="size-5 text-muted-foreground" />
+                ) : (
+                  <action.Icon className="size-6 text-primary" />
+                )}
+              </div>
+              {!action.disabled && (
+                <ArrowRight className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-1 group-hover:text-primary" />
+              )}
             </div>
-            <div className="flex flex-col items-start">
-              <span className="text-primary text-lg font-semibold">{el.label}</span>
-              <span className="text-muted-foreground text-sm font-medium">{el.desc}</span>
+
+            <div className="relative z-10 space-y-1">
+              <p className="text-base font-bold text-foreground">{action.label}</p>
+              <p className="text-xs font-medium text-muted-foreground">
+                {action.disabled ? action.disabledHint : action.desc}
+              </p>
             </div>
-          </Button>
+          </button>
         ))}
       </div>
     </div>
