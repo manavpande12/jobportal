@@ -53,7 +53,7 @@ const LoginUser = ({ onNext }: { onNext: () => void }) => {
             disabled={isPending}
             autoFocus
             placeholder="Email"
-            autoComplete="email"
+            autoComplete="username"
             {...register("email")}
             className="w-full border border-black/20 text-foreground h-12 rounded-lg py-3 pl-12 pr-3 focus:outline-none focus:ring-2 focus:ring-secondary! "
           />

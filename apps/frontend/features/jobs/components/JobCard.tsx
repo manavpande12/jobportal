@@ -48,7 +48,7 @@ export default function JobCard({ data }: Prop) {
               </p>
               <p className="inline-flex items-center gap-1 text-[10px] text-muted-foreground sm:text-[11px]">
                 <CalendarDays className="size-2.5 shrink-0 sm:size-3" />
-                {data.publishedOn ? format(new Date(data.publishedOn), "dd MMM yy") : "Recently"}
+                {data.publishedOn ? format(new Date(data.publishedOn), "dd MMM yyyy") : "Recently"}
               </p>
             </div>
           </div>

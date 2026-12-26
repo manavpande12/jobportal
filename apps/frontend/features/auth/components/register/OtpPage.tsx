@@ -17,7 +17,7 @@ type OtpPageProp = {
 
 const OtpPage = ({ onNext, onChange }: OtpPageProp) => {
   const [otp, setOtp] = useState<Array<string>>(new Array(6).fill(""));
-  const [timeLeft, setTimeLeft] = useState<number>(30); //30 sec
+  const [timeLeft, setTimeLeft] = useState<number>(300); // 5 min
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const verifyOtpMutation = useVerifyOtp();
   const sendOtpMutation = useSendOtp();
@@ -115,7 +115,7 @@ const OtpPage = ({ onNext, onChange }: OtpPageProp) => {
       return;
     }
     try {
-      const subject = "Your verification code for account password reset.";
+      const subject = "Your verification code for account registration.";
       const data = { email, subject };
       const res = await sendOtpMutation.mutateAsync(data);
       toast.success(res.message ?? "Check your email for OTP.");

@@ -3,8 +3,8 @@
 import { Button } from "@/common/components/ui/button";
 import { Input } from "@/common/components/ui/input";
 import { FormatRoleLabel, RoleType } from "@/common/types/role.types";
-import { Briefcase, Eye, EyeClosed, InfoIcon, User, UserCheck } from "lucide-react";
-import { useState } from "react";
+import { Briefcase, CheckCircle2, Eye, EyeClosed, InfoIcon, Mail, User, UserCheck } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { UserFormFields, UserFormType } from "@/common/types/user-form.types";
 import ButtonSpinner from "@/common/components/loading/ButtonSpinner";
@@ -21,7 +21,12 @@ type CreateUserProps = {
 
 const CreateUser = ({ onChange }: CreateUserProps) => {
   const [role, setRole] = useState<RoleType>(RoleType.JOB_SEEKER);
+  const [verifiedEmail, setVerifiedEmail] = useState<string>("");
   const [show, setShow] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    setVerifiedEmail(sessionStorage.getItem("register_email") ?? "");
+  }, []);
   const toggle = (key: keyof UserFormType) => {
     setShow((prev) => ({
       ...prev,
@@ -78,6 +83,21 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
 
       {/* FORM */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        {/* Read-only verified email so Google Password Manager saves email (not firstName) as username */}
+        <div className="relative">
+          <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <Input
+            type="email"
+            name="email"
+            value={verifiedEmail}
+            readOnly
+            autoComplete="username"
+            aria-label="Verified email"
+            className="w-full border border-black/20 bg-muted/40 text-muted-foreground h-12 rounded-lg py-3 pl-12 pr-10 cursor-not-allowed"
+          />
+          <CheckCircle2 className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-success" />
+        </div>
+
         {UserFormFields.map((field, i) => {
           const isPassword = field.type === "password";
           const isVisible = show[field.name];

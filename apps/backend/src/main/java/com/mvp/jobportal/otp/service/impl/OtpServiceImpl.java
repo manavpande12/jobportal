@@ -10,9 +10,10 @@ import com.mvp.jobportal.otp.entity.Otp;
 import com.mvp.jobportal.otp.repository.OtpRepository;
 import com.mvp.jobportal.otp.service.OtpService;
 
-import jakarta.transaction.Transactional;
-import lombok.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import lombok.RequiredArgsConstructor;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
@@ -31,6 +32,7 @@ public class OtpServiceImpl implements OtpService {
     }
 
     @Override
+    @Transactional
     public void generateAndSendOtp(SendOtpRequest request) {
         Otp otp = otpRepository.findByEmail(request.email()).orElse(null);
         String otpValue = generateOtp();
@@ -67,7 +69,7 @@ public class OtpServiceImpl implements OtpService {
     }
 
     @Override
-    @Transactional
+    @Transactional(noRollbackFor = BadRequestException.class)
     public void validateOtp(ValidateOtpRequest request) {
         Otp otp = otpRepository.findByEmail(request.email())
                 .orElseThrow(() -> new BadRequestException("Otp not found."));
@@ -99,7 +101,7 @@ public class OtpServiceImpl implements OtpService {
                 .findByEmail(request.email())
                 .orElseThrow(() -> new BadRequestException("Verify email again."));
 
-        if (!otp.isVerified()) {
+        if (otp.isUsed() || !otp.isVerified()) {
             throw new BadRequestException("Verify email again.");
         }
 
