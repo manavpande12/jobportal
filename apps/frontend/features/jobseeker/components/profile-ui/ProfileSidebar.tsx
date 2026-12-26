@@ -110,7 +110,7 @@ const ProfileSidebar = ({
           </div>
         </div>
         <Separator />
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto scrollbar-none">
           <SkillBadgeList
             skills={data.skills ?? []}
             emptyMessage="No skills added yet. Click Edit Profile to add your top skills."
