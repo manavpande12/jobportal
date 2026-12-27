@@ -95,6 +95,20 @@ public class ApplicationServiceImpl implements ApplicationService {
                         specification = specification.and(ApplicationSpecification.status(request.status()));
                 }
 
+                if (request.minSkillMatch() != null && request.minSkillMatch() > 0) {
+                        specification = specification
+                                        .and(ApplicationSpecification.minSkillMatch(request.minSkillMatch()));
+                }
+
+                if (Boolean.TRUE.equals(request.featuredOnly())) {
+                        specification = specification.and(ApplicationSpecification.featuredOnly());
+                }
+
+                if (request.appliedWithinDays() != null && request.appliedWithinDays() > 0) {
+                        LocalDateTime since = LocalDateTime.now().minusDays(request.appliedWithinDays());
+                        specification = specification.and(ApplicationSpecification.appliedSince(since));
+                }
+
                 Page<ApplicationResponse> page = mapApplications(
                                 applicationRepository.findAll(specification, pageable));
                 return PageResponse.of(page);
@@ -167,6 +181,20 @@ public class ApplicationServiceImpl implements ApplicationService {
 
                 if (request.status() != null) {
                         specification = specification.and(ApplicationSpecification.status(request.status()));
+                }
+
+                if (request.minSkillMatch() != null && request.minSkillMatch() > 0) {
+                        specification = specification
+                                        .and(ApplicationSpecification.minSkillMatch(request.minSkillMatch()));
+                }
+
+                if (Boolean.TRUE.equals(request.featuredOnly())) {
+                        specification = specification.and(ApplicationSpecification.featuredOnly());
+                }
+
+                if (request.appliedWithinDays() != null && request.appliedWithinDays() > 0) {
+                        LocalDateTime since = LocalDateTime.now().minusDays(request.appliedWithinDays());
+                        specification = specification.and(ApplicationSpecification.appliedSince(since));
                 }
 
                 Page<ApplicationResponse> page = mapApplications(

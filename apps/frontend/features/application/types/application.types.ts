@@ -59,6 +59,9 @@ export type RecruiterApplicationRequest = ApplicationPageRequest & ApplicationFi
 export type ApplicationFilterRequest = {
   search?: string;
   status?: ApplicationStatus;
+  minSkillMatch?: number;
+  featuredOnly?: boolean;
+  appliedWithinDays?: number;
 };
 
 type HslColor = {

@@ -4,5 +4,8 @@ import com.mvp.jobportal.application.enums.ApplicationStatus;
 
 public record ApplicationFilterRequest(
         String search,
-        ApplicationStatus status) {
+        ApplicationStatus status,
+        Integer minSkillMatch,
+        Boolean featuredOnly,
+        Integer appliedWithinDays) {
 }

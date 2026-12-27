@@ -1,8 +1,9 @@
 "use client";
+
+import { useState } from "react";
 import { useDebounce } from "@/common/hooks/useDebounce";
 import { useGetRecruiterApplications } from "@/features/application/hooks/useApplication";
 import { ApplicationStatus } from "@/features/application/types/application.types";
-import { useState } from "react";
 import { ApplicantsFilter } from "./ApplicantsFilter";
 import { ApplicantsList } from "./ApplicantsList";
 import ApplicantsPagination from "./ApplicantsPagination";
@@ -12,6 +13,18 @@ export type ApplicationFilterState = {
   search: string;
   status: ApplicationStatus | "ALL";
   sort: "NEWEST" | "OLDEST";
+  minSkillMatch: string;
+  appliedWithinDays: string;
+  featuredOnly: boolean;
+};
+
+const INITIAL_FILTER: ApplicationFilterState = {
+  search: "",
+  status: "ALL",
+  sort: "NEWEST",
+  minSkillMatch: "ALL",
+  appliedWithinDays: "ALL",
+  featuredOnly: false,
 };
 
 const SORT_OPTIONS = {
@@ -22,21 +35,20 @@ const SORT_OPTIONS = {
 export default function ApplicantsView() {
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(8);
-  const [filter, setFilter] = useState<ApplicationFilterState>({
-    search: "",
-    status: "ALL",
-    sort: "NEWEST",
-  });
+  const [filter, setFilter] = useState<ApplicationFilterState>(INITIAL_FILTER);
   const debouncedSearch = useDebounce(filter.search, 500);
 
-  const handleFilterChange = (key: keyof ApplicationFilterState, value: string) => {
+  const handleFilterChange = <K extends keyof ApplicationFilterState>(
+    key: K,
+    value: ApplicationFilterState[K]
+  ) => {
     setPage(0);
     setFilter((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleClear = () => {
     setPage(0);
-    setFilter({ search: "", status: "ALL", sort: "NEWEST" });
+    setFilter(INITIAL_FILTER);
   };
 
   const handleSizeChange = (value: number) => {
@@ -50,6 +62,9 @@ export default function ApplicantsView() {
     sort: SORT_OPTIONS[filter.sort],
     search: debouncedSearch || undefined,
     status: filter.status === "ALL" ? undefined : filter.status,
+    minSkillMatch: filter.minSkillMatch === "ALL" ? undefined : Number(filter.minSkillMatch),
+    appliedWithinDays: filter.appliedWithinDays === "ALL" ? undefined : Number(filter.appliedWithinDays),
+    featuredOnly: filter.featuredOnly || undefined,
   });
 
   return (
