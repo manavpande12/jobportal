@@ -1,5 +1,6 @@
 "use client";
 import { ChevronRight, Sidebar } from "lucide-react";
+import JobXpaLogo from "./jobxpa-logo";
 import { Button } from "./ui/button";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -43,7 +44,7 @@ const SideBar = ({ role }: { role: RoleType }) => {
             `}
             >
                 <div className="flex justify-between items-center pb-2">
-                    {open && <h1 className="gradient-text text-3xl font-black">JobXpa</h1>}
+                    {open && <JobXpaLogo />}
                     <Button variant="ghost" className="cursor-pointer hover:scale-95 duration-300" onClick={() => setOpen((prev) => !prev)}>
                         <Sidebar className="w-6! h-6! text-muted-foreground" />
                     </Button>

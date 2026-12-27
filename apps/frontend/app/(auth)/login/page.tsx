@@ -10,7 +10,7 @@ export default function LoginPageLayout() {
             {/*  RIGHT SIDE  */}
             <div className="hidden lg:flex w-1/2 relative overflow-hidden">
                 <Image
-                    src="/images/job.png"
+                    src="/auth/jobxpa-login.png"
                     alt="City Background"
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"

@@ -24,7 +24,7 @@ export default function RegisterPageLayout() {
             {/*  LEFT SIDE  */}
             <div className="hidden lg:flex w-1/2 relative overflow-hidden">
                 <Image
-                    src="/images/city.PNG"
+                    src="/auth/jobxpa-register-city.png"
                     alt="City Background"
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"

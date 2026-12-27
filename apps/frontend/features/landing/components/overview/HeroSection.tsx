@@ -75,7 +75,7 @@ const HeroSection = () => {
       <div className="flex flex-1 justify-center items-center 2xl:mt-0 mt-4">
         <div className="relative w-full sm:max-w-200 2xl:max-w-180 aspect-square sm:aspect-video 2xl:aspect-square rounded-4xl overflow-hidden animate-in slide-in-from-bottom duration-1000">
           <Image
-            src="/job-search-dashboard.png"
+            src="/landing/jobxpa-dashboard.png"
             alt="Job search platform dashboard showing job listings and career opportunities"
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"

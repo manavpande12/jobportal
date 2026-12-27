@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Prop): Promise<Metadata> {
   const title = `${job.title} at ${job.companyName}`;
   const description = `Explore this ${job.title} opportunity at ${job.companyName}.`;
   const pageUrl = `${baseUrl}/jobs/${companySlug}/${id}`;
-  const imageUrl = `${baseUrl}/images/job.png`;
+  const imageUrl = `${baseUrl}/auth/jobxpa-login.png`;
 
   return {
     title,

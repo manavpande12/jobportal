@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import JobXpaLogo from "@/common/components/jobxpa-logo";
 import { Button } from "@/common/components/ui/button";
 import { useGetUser } from "@/common/hooks/useUser";
 import { RoleType } from "@/common/types/role.types";
@@ -43,11 +44,8 @@ export default function PublicNavbar({ isTabs = true }: PublicNavbarProps) {
         )}
       >
         <div className="relative mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="shrink-0 gradient-text text-xl font-black tracking-tight sm:text-2xl"
-          >
-            JobXpa
+          <Link href="/" className="shrink-0" aria-label="JobXpa Home">
+            <JobXpaLogo />
           </Link>
 
           {isTabs && (

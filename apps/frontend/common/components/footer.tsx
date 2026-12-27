@@ -1,3 +1,5 @@
+import JobXpaLogo from "./jobxpa-logo";
+
 const Footer = () => {
     return (
         <footer className="border-t border-border/50 bg-background px-4 py-6">
@@ -5,9 +7,7 @@ const Footer = () => {
             <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-muted-foreground">
 
                 {/* Left: Brand */}
-                <h1 className="gradient-text text-lg sm:text-xl font-semibold tracking-tight">
-                    JobXpa
-                </h1>
+                <JobXpaLogo />
 
                 {/* Center: Links */}
                 <div className="flex flex-col justify-center items-center">
