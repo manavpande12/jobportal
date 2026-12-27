@@ -1,5 +1,6 @@
 "use client";
 
+import { FeaturedBadge } from "@/common/components/featured-badge";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent } from "@/common/components/ui/card";
@@ -39,7 +40,7 @@ export default function CompanyPublicJobsCarousel({ slug, companyName }: Props) 
             <p className="text-xs text-muted-foreground">
               {isLoading
                 ? "Loading active openings..."
-                : `${jobs?.length ?? 0} active ${jobs?.length === 1 ? "job" : "jobs"}`}
+                : `Top ${jobs?.length ?? 0} active ${jobs?.length === 1 ? "job" : "jobs"}`}
             </p>
           </div>
         </div>
@@ -71,12 +72,17 @@ export default function CompanyPublicJobsCarousel({ slug, companyName }: Props) 
                   <Card className="group flex h-full flex-col border bg-card/50 p-0 shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-card hover:shadow-md">
                     <CardContent className="flex h-full flex-col gap-3 p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <Badge
-                          variant="outline"
-                          className="highlight-success border text-[10px] font-semibold"
-                        >
-                          ACTIVE
-                        </Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge
+                            variant="outline"
+                            className="highlight-success border text-[10px] font-semibold"
+                          >
+                            ACTIVE
+                          </Badge>
+                          {job.earlyAccess && (
+                            <FeaturedBadge label="Early Access" className="px-2 py-0 text-[10px]" />
+                          )}
+                        </div>
                         {job.publishedOn && (
                           <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
                             <CalendarDays className="size-3" />

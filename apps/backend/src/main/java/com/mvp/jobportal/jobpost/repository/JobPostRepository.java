@@ -12,6 +12,7 @@ import org.springframework.data.repository.query.Param;
 import com.mvp.jobportal.jobpost.entity.JobPost;
 import com.mvp.jobportal.jobpost.enums.JobPostStatus;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -123,9 +124,26 @@ public interface JobPostRepository extends JpaRepository<JobPost, UUID>, JpaSpec
                   WHERE jp.company.id = :companyId
                   AND jp.status = com.mvp.jobportal.jobpost.enums.JobPostStatus.ACTIVE
                   AND jp.deleted = false
-                  ORDER BY jp.publishedOn DESC
+                  ORDER BY jp.publishedOn DESC NULLS LAST, jp.createdAt DESC
                   """)
-      List<JobPost> findActiveByCompanyId(@Param("companyId") UUID companyId);
+      List<JobPost> findTopActiveByCompanyId(
+                  @Param("companyId") UUID companyId,
+                  Pageable pageable);
+
+      @EntityGraph(attributePaths = { "company", "skills", "createdBy" })
+      @Query("""
+                  SELECT jp
+                  FROM JobPost jp
+                  WHERE jp.company.id = :companyId
+                  AND jp.status = com.mvp.jobportal.jobpost.enums.JobPostStatus.ACTIVE
+                  AND jp.deleted = false
+                  AND COALESCE(jp.publishedOn, jp.createdAt) <= :publishedBefore
+                  ORDER BY jp.publishedOn DESC NULLS LAST, jp.createdAt DESC
+                  """)
+      List<JobPost> findTopActiveByCompanyIdPublishedBefore(
+                  @Param("companyId") UUID companyId,
+                  @Param("publishedBefore") LocalDateTime publishedBefore,
+                  Pageable pageable);
 
       @EntityGraph(attributePaths = { "company", "skills", "createdBy" })
       Page<JobPost> findAll(Specification<JobPost> spec, Pageable pageable);
