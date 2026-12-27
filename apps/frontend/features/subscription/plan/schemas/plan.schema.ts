@@ -68,7 +68,7 @@ export const planSchema = z.object({
     .array(
       z.object({
         price: z.number().min(0, "Price cannot be negative"),
-
+        currency: z.enum(["USD", "INR"]),
         billingCycle: z.enum(BillingCycle),
       }),
     )
@@ -87,6 +87,12 @@ export const planDefaultValues: PlanFormData = {
   pricingOptions: [
     {
       price: 0,
+      currency: "INR",
+      billingCycle: BillingCycle.OneTime,
+    },
+    {
+      price: 0,
+      currency: "USD",
       billingCycle: BillingCycle.OneTime,
     },
   ],

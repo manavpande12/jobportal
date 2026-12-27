@@ -68,8 +68,9 @@ export default function PlanDialog({ id, open, onOpenChange, onCreate }: Prop) {
             featureValue: featureValue ?? null,
             displayOrder,
           })),
-        pricingOptions: plan.pricingOptions.map(({ price, billingCycle }) => ({
+        pricingOptions: plan.pricingOptions.map(({ price, currency, billingCycle }) => ({
           price,
+          currency: currency === "USD" ? "USD" : "INR",
           billingCycle,
         })),
       });

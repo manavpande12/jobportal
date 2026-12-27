@@ -5,9 +5,14 @@ export const formatSubscriptionDate = (date: string | null | undefined, fallback
   return format(new Date(date), "dd MMM yyyy");
 };
 
-export const formatUsdPrice = (amount: number) =>
-  new Intl.NumberFormat("en-US", {
+export const formatPrice = (amount: number, currency: string = "INR") => {
+  const code = currency?.toUpperCase() === "USD" ? "USD" : "INR";
+  const locale = code === "INR" ? "en-IN" : "en-US";
+  return new Intl.NumberFormat(locale, {
     style: "currency",
-    currency: "USD",
+    currency: code,
     maximumFractionDigits: 2,
   }).format(amount);
+};
+
+export const formatUsdPrice = (amount: number) => formatPrice(amount, "USD");

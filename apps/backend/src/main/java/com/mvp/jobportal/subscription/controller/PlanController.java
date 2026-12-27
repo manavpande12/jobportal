@@ -9,6 +9,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.mvp.jobportal.common.dto.ApiResponse;
+import com.mvp.jobportal.common.geo.CurrencyService;
 import com.mvp.jobportal.subscription.dto.plan.PlanRequest;
 import com.mvp.jobportal.subscription.dto.plan.PlanResponse;
 import com.mvp.jobportal.subscription.dto.plan.PlanStatusRequest;
@@ -16,6 +17,7 @@ import com.mvp.jobportal.subscription.service.PlanService;
 import com.mvp.jobportal.user.enums.RoleType;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +28,7 @@ import lombok.RequiredArgsConstructor;
 public class PlanController {
 
     private final PlanService planService;
+    private final CurrencyService currencyService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
@@ -68,8 +71,11 @@ public class PlanController {
     }
 
     @GetMapping("/available")
-    public ResponseEntity<ApiResponse<List<PlanResponse>>> getActivePlans(@RequestParam RoleType role) {
-        List<PlanResponse> plans = planService.getActivePlansByRole(role);
+    public ResponseEntity<ApiResponse<List<PlanResponse>>> getActivePlans(
+            @RequestParam RoleType role,
+            HttpServletRequest request) {
+        String currency = currencyService.resolveCurrencyCode(request);
+        List<PlanResponse> plans = planService.getActivePlansByRole(role, currency);
         return ResponseEntity.ok(ApiResponse.success("Available plans fetched successfully.", plans));
     }
 }

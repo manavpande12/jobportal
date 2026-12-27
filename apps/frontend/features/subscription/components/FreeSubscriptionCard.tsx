@@ -3,10 +3,13 @@ import { CheckCircle2, Sparkles } from "lucide-react";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/common/components/ui/card";
+import { useDetectedCurrency } from "@/common/hooks/useCurrency";
 import { useRouter } from "next/navigation";
 
 export default function FreeSubscriptionCard() {
   const router = useRouter();
+  const { data: currencyInfo } = useDetectedCurrency();
+  const symbol = currencyInfo?.symbol ?? "₹";
   return (
     <Card className="overflow-hidden bg-background!">
       <CardHeader className="flex flex-row items-start justify-between">
@@ -21,7 +24,7 @@ export default function FreeSubscriptionCard() {
 
       <CardContent className="space-y-5">
         <div>
-          <span className="text-3xl font-bold">$0</span>
+          <span className="text-3xl font-bold">{symbol}0</span>
           <span className="ml-2 text-sm text-muted-foreground">Forever</span>
         </div>
 

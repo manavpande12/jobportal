@@ -49,7 +49,9 @@ export const CheckoutClient = ({ planId, initialPricingId }: CheckoutClientProps
           Back to Pricing
         </Link>
         <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Complete Your Purchase</h1>
-        <p className="text-sm text-muted-foreground">Review your plan and complete payment securely in USD.</p>
+        <p className="text-sm text-muted-foreground">
+          Review your plan and complete payment securely in {flow.selectedPricing?.currency ?? "INR"}.
+        </p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 items-start">

@@ -52,6 +52,8 @@ public record PlanRequest(
 
                         @NotNull @DecimalMin("0.00") BigDecimal price,
 
+                        @Size(min = 3, max = 3) String currency,
+
                         @NotNull BillingCycle billingCycle
 
         ) {

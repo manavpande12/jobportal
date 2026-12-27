@@ -26,6 +26,7 @@ import com.mvp.jobportal.subscription.gateway.dto.GatewayOrderResponse;
 import com.mvp.jobportal.subscription.gateway.dto.GatewayVerificationRequest;
 import com.mvp.jobportal.subscription.gateway.dto.GatewayVerificationResponse;
 import com.mvp.jobportal.subscription.mapper.PaymentMapper;
+import com.mvp.jobportal.common.geo.CurrencyService;
 import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.repository.PaymentRepository;
 import com.mvp.jobportal.subscription.repository.UserSubscriptionRepository;
@@ -37,8 +38,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PaymentServiceImpl implements PaymentService {
-
-    private static final String SUPPORTED_CURRENCY = "USD";
 
     private final PaymentRepository paymentRepository;
     private final UserSubscriptionRepository userSubscriptionRepository;
@@ -69,8 +68,11 @@ public class PaymentServiceImpl implements PaymentService {
             throw new BadRequestException("Payment is not required for free subscriptions.");
         }
 
-        if (!SUPPORTED_CURRENCY.equalsIgnoreCase(subscription.getCurrency())) {
-            throw new BadRequestException("Only USD currency is supported for payments.");
+        String currency = subscription.getCurrency() != null
+                ? subscription.getCurrency().trim().toUpperCase()
+                : CurrencyService.INR;
+        if (!CurrencyService.SUPPORTED_CURRENCIES.contains(currency)) {
+            throw new BadRequestException("Only INR and USD currencies are supported for payments.");
         }
 
         boolean paymentExists = paymentRepository.existsBySubscription_IdAndStatus(subscription.getId(),
@@ -99,7 +101,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = Payment.builder()
                 .subscription(subscription)
                 .amount(subscription.getAmountPaid())
-                .currency(SUPPORTED_CURRENCY)
+                .currency(currency)
                 .paymentGateway(request.paymentGateway())
                 .status(PaymentStatus.INITIATED)
                 .build();

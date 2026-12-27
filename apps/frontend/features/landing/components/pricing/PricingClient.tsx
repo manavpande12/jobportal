@@ -13,7 +13,7 @@ import { Separator } from "@/common/components/ui/separator";
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { useGetUser } from "@/common/hooks/useUser";
 import { RoleType } from "@/common/types/role.types";
-import { formatUsdPrice } from "@/features/subscription/components/subscription.utils";
+import { formatPrice } from "@/features/subscription/components/subscription.utils";
 import { useGetActivePlans } from "@/features/subscription/plan/hooks/usePlan";
 
 export const PricingClient = () => {
@@ -102,8 +102,8 @@ export const PricingClient = () => {
                                 )}
                               </div>
                               <div className="mt-1.5 flex items-baseline gap-1">
-                                <span className="text-2xl font-bold">{formatUsdPrice(option.price)}</span>
-                                <span className="text-xs text-muted-foreground">USD</span>
+                                <span className="text-2xl font-bold">{formatPrice(option.price, option.currency)}</span>
+                                <span className="text-xs text-muted-foreground">{option.currency}</span>
                               </div>
                               <p className="mt-0.5 text-[11px] text-muted-foreground">
                                 {option.validityDays} days validity

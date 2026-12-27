@@ -102,11 +102,12 @@ public class PlanServiceImpl implements PlanService {
     }
 
     @Override
-    public List<PlanResponse> getActivePlansByRole(RoleType role) {
+    public List<PlanResponse> getActivePlansByRole(RoleType role, String currency) {
+        String targetCurrency = currency != null && "USD".equalsIgnoreCase(currency.trim()) ? "USD" : "INR";
         return planRepository
                 .findByRoleAndStatus(role, PlanStatus.ACTIVE)
                 .stream()
-                .map(planMapper::toResponse)
+                .map(plan -> planMapper.toResponseForCurrency(plan, targetCurrency))
                 .toList();
     }
 

@@ -43,8 +43,10 @@ public class PlanMapper {
         });
 
         request.pricingOptions().forEach(pricing -> {
+            String currency = normalizeCurrency(pricing.currency());
             PlanPricing planPricing = PlanPricing.builder()
                     .price(pricing.price())
+                    .currency(currency)
                     .validityDays(getValidityDays(pricing.billingCycle()))
                     .billingCycle(pricing.billingCycle())
                     .active(true)
@@ -81,10 +83,12 @@ public class PlanMapper {
         plan.getPricingOptions().forEach(pricing -> pricing.setActive(false));
         request.pricingOptions().forEach(requested -> {
             int validityDays = getValidityDays(requested.billingCycle());
+            String currency = normalizeCurrency(requested.currency());
 
             PlanPricing existing = plan.getPricingOptions()
                     .stream()
                     .filter(pricing -> pricing.getPrice().compareTo(requested.price()) == 0
+                            && currency.equalsIgnoreCase(pricing.getCurrency())
                             && pricing.getValidityDays() == validityDays
                             && pricing.getBillingCycle() == requested.billingCycle())
                     .findFirst()
@@ -96,6 +100,7 @@ public class PlanMapper {
                 PlanPricing newPricing = PlanPricing.builder()
                         .plan(plan)
                         .price(requested.price())
+                        .currency(currency)
                         .validityDays(validityDays)
                         .billingCycle(requested.billingCycle())
                         .active(true)
@@ -148,6 +153,44 @@ public class PlanMapper {
                         .billingCycle(pricing.getBillingCycle())
                         .build())
                 .toList();
+    }
+
+    public PlanResponse toResponseForCurrency(Plan plan, String currency) {
+        List<PlanResponse.PricingResponse> filtered = plan.getPricingOptions().stream()
+                .filter(PlanPricing::isActive)
+                .filter(pricing -> currency.equalsIgnoreCase(pricing.getCurrency()))
+                .map(pricing -> PlanResponse.PricingResponse.builder()
+                        .id(pricing.getId())
+                        .price(pricing.getPrice())
+                        .currency(pricing.getCurrency())
+                        .validityDays(pricing.getValidityDays())
+                        .billingCycle(pricing.getBillingCycle())
+                        .build())
+                .toList();
+
+        return PlanResponse.builder()
+                .id(plan.getId())
+                .name(plan.getName())
+                .code(plan.getCode())
+                .description(plan.getDescription())
+                .highlighted(plan.isHighlighted())
+                .badge(plan.getBadge())
+                .cta(plan.getCta())
+                .role(plan.getRole())
+                .status(plan.getStatus())
+                .features(toFeatureResponses(plan.getFeatures()))
+                .pricingOptions(filtered.isEmpty() ? toPricingResponses(plan.getPricingOptions()) : filtered)
+                .createdAt(plan.getCreatedAt())
+                .updatedAt(plan.getUpdatedAt())
+                .build();
+    }
+
+    private String normalizeCurrency(String currency) {
+        if (currency == null || currency.isBlank()) {
+            return "INR";
+        }
+        String upper = currency.trim().toUpperCase();
+        return "USD".equals(upper) ? "USD" : "INR";
     }
 
     private int getValidityDays(BillingCycle billingCycle) {

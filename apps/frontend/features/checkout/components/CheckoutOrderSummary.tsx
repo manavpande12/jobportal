@@ -3,7 +3,7 @@ import { Check, Sparkles } from "lucide-react";
 import { Badge } from "@/common/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/common/components/ui/card";
 import { Separator } from "@/common/components/ui/separator";
-import { formatUsdPrice } from "@/features/subscription/components/subscription.utils";
+import { formatPrice } from "@/features/subscription/components/subscription.utils";
 import { PlanResponse, PricingResponse } from "@/features/subscription/plan/types/plan.types";
 
 type Props = {
@@ -34,9 +34,9 @@ export function CheckoutOrderSummary({ plan, selectedPricing }: Props) {
           <div className="rounded-lg border bg-muted/40 p-4">
             <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Selected Billing</p>
             <div className="mt-1 flex items-baseline gap-1.5">
-              <span className="text-3xl font-bold">{formatUsdPrice(selectedPricing.price)}</span>
+              <span className="text-3xl font-bold">{formatPrice(selectedPricing.price, selectedPricing.currency)}</span>
               <span className="text-sm text-muted-foreground">
-                USD / {selectedPricing.billingCycle.replace("_", " ").toLowerCase()}
+                {selectedPricing.currency} / {selectedPricing.billingCycle.replace("_", " ").toLowerCase()}
               </span>
             </div>
             <p className="mt-1 text-xs text-muted-foreground">Valid for {selectedPricing.validityDays} days</p>

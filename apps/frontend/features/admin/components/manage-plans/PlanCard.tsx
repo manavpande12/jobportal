@@ -53,10 +53,15 @@ export default function PlanCard({ plan, onEdit }: Prop) {
           <Carousel className="w-full pt-2">
             <CarouselContent>
               {plan.pricingOptions.map((option) => (
-                <CarouselItem key={option.billingCycle} className="basis-auto">
+                <CarouselItem key={`${option.currency}-${option.billingCycle}`} className="basis-auto">
                   <div className="flex items-baseline gap-1 pl-1 select-none">
-                    <span className="text-4xl font-bold">${option.price}</span>
-                    <span className="whitespace-nowrap text-sm text-muted-foreground">/ {option.billingCycle.replace("_", " ").toLowerCase()}</span>
+                    <span className="text-4xl font-bold">
+                      {option.currency === "INR" ? "₹" : "$"}
+                      {option.price}
+                    </span>
+                    <span className="whitespace-nowrap text-sm text-muted-foreground">
+                      {option.currency} / {option.billingCycle.replace("_", " ").toLowerCase()}
+                    </span>
                   </div>
                 </CarouselItem>
               ))}

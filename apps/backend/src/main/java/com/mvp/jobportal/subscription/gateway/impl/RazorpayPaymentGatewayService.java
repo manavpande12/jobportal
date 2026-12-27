@@ -49,15 +49,16 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
             throw new BadRequestException("Payment amount must be greater than zero.");
         }
 
-        if (!"USD".equalsIgnoreCase(request.currency())) {
-            throw new BadRequestException("Only USD currency is supported.");
+        String currency = request.currency() != null ? request.currency().trim().toUpperCase() : "";
+        if (!"INR".equals(currency) && !"USD".equals(currency)) {
+            throw new BadRequestException("Only INR and USD currencies are supported.");
         }
 
         try {
-            long amountInCents = request.amount().movePointRight(2).longValueExact();
+            long amountInMinorUnits = request.amount().movePointRight(2).longValueExact();
             JSONObject orderRequest = new JSONObject();
-            orderRequest.put("amount", amountInCents);
-            orderRequest.put("currency", "USD");
+            orderRequest.put("amount", amountInMinorUnits);
+            orderRequest.put("currency", currency);
             orderRequest.put("receipt", request.paymentId().toString());
             JSONObject notes = new JSONObject();
             notes.put("payment_id", request.paymentId().toString());
@@ -114,7 +115,7 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
             String actualCurrency = razorpayPayment.get("currency");
             long actualAmount = ((Number) razorpayPayment.get("amount")).longValue();
 
-            // 3. Convert expected amount into cents
+            // 3. Convert expected amount into minor units (paise/cents)
             long expectedAmount = request.expectedAmount().movePointRight(2).longValueExact();
 
             // 4. Verify order association
@@ -161,7 +162,7 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
                         .build();
             }
 
-            // 8. Extract Razorpay gateway fee & tax (in cents) and compute net amount
+            // 8. Extract Razorpay gateway fee & tax (in minor units) and compute net amount
             BigDecimal gatewayFee = extractMinorUnitAmount(razorpayPayment, "fee");
             BigDecimal gatewayTax = extractMinorUnitAmount(razorpayPayment, "tax");
             BigDecimal netAmount = request.expectedAmount().subtract(gatewayFee);

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AlertCircle, CheckCircle2, CreditCard, Loader2, XCircle } from "lucide-react";
 
 import { Button } from "@/common/components/ui/button";
-import { formatUsdPrice } from "@/features/subscription/components/subscription.utils";
+import { formatPrice } from "@/features/subscription/components/subscription.utils";
 import { SubscriptionResponse } from "@/features/subscription/user-subscription/types/user-subscription.types";
 
 type Props = {
@@ -52,7 +52,7 @@ export function CheckoutAlerts({
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <p>
             Pending subscription for <span className="font-semibold">{pendingSubscription.planName}</span> (
-            {formatUsdPrice(pendingSubscription.amountPaid)}).
+            {formatPrice(pendingSubscription.amountPaid, pendingSubscription.currency)}).
           </p>
         </div>
         <div className="flex flex-wrap gap-2">

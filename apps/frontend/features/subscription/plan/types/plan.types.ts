@@ -22,6 +22,7 @@ export type FeatureRequest = {
 
 export type PricingRequest = {
   price: number;
+  currency?: string;
   billingCycle: BillingCycle;
 };
 

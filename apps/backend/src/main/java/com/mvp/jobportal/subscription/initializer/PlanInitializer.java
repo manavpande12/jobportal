@@ -52,7 +52,9 @@ public class PlanInitializer implements CommandLineRunner {
                 .features(List.of(
                         feature(1, "Access to public job posts (" + earlyHours + "h after posting)", null),
                         feature(2, "Unlimited job applications", null)))
-                .pricingOptions(List.of(price("0", BillingCycle.ONE_TIME)))
+                .pricingOptions(List.of(
+                        price("0", "USD", BillingCycle.ONE_TIME),
+                        price("0", "INR", BillingCycle.ONE_TIME)))
                 .build());
 
         syncPlan(PlanRequest.builder()
@@ -66,8 +68,10 @@ public class PlanInitializer implements CommandLineRunner {
                         feature(4, "Enhanced recruiter visibility", null),
                         feature(5, "Instant access to new job postings", FeatureKey.EARLY_JOB_ACCESS)))
                 .pricingOptions(List.of(
-                        price("9.99", BillingCycle.MONTHLY),
-                        price("99.00", BillingCycle.YEARLY)))
+                        price("199.00", "INR", BillingCycle.MONTHLY),
+                        price("1499.00", "INR", BillingCycle.YEARLY),
+                        price("4.99", "USD", BillingCycle.MONTHLY),
+                        price("39.00", "USD", BillingCycle.YEARLY)))
                 .build());
     }
 
@@ -80,8 +84,8 @@ public class PlanInitializer implements CommandLineRunner {
                 .build();
     }
 
-    private PricingRequest price(String amount, BillingCycle cycle) {
-        return PricingRequest.builder().price(new BigDecimal(amount)).billingCycle(cycle).build();
+    private PricingRequest price(String amount, String currency, BillingCycle cycle) {
+        return PricingRequest.builder().price(new BigDecimal(amount)).currency(currency).billingCycle(cycle).build();
     }
 
     private void syncPlan(PlanRequest req) {
@@ -127,6 +131,8 @@ public class PlanInitializer implements CommandLineRunner {
         List<PlanPricing> prices = p.getPricingOptions().stream().filter(PlanPricing::isActive).toList();
         if (prices.size() != r.pricingOptions().size()) return true;
         return r.pricingOptions().stream().anyMatch(tgt -> prices.stream()
-                .noneMatch(cur -> cur.getBillingCycle() == tgt.billingCycle() && cur.getPrice().compareTo(tgt.price()) == 0));
+                .noneMatch(cur -> cur.getBillingCycle() == tgt.billingCycle()
+                        && Objects.equals(cur.getCurrency(), tgt.currency())
+                        && cur.getPrice().compareTo(tgt.price()) == 0));
     }
 }

@@ -47,6 +47,7 @@ public class SecurityConfig {
                                                                 "/api/auth/**", "/api/otp/**", "/api/jobs/**",
                                                                 "/api/companies/public/**",
                                                                 "/api/plans/**",
+                                                                "/api/currency",
                                                                 "/api/skills/**",
                                                                 "/error",
                                                                 "/swagger-ui/**",

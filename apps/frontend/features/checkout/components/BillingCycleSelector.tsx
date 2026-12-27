@@ -1,7 +1,7 @@
 "use client";
 
 import { Label } from "@/common/components/ui/label";
-import { formatUsdPrice } from "@/features/subscription/components/subscription.utils";
+import { formatPrice } from "@/features/subscription/components/subscription.utils";
 import { PricingResponse } from "@/features/subscription/plan/types/plan.types";
 
 type Props = {
@@ -32,7 +32,7 @@ export function BillingCycleSelector({ options, selectedId, onSelect }: Props) {
                 <p className="font-medium capitalize">{option.billingCycle.replace("_", " ").toLowerCase()}</p>
                 <p className="text-xs text-muted-foreground">{option.validityDays} days validity</p>
               </div>
-              <span className="font-semibold">{formatUsdPrice(option.price)}</span>
+              <span className="font-semibold">{formatPrice(option.price, option.currency)}</span>
             </button>
           );
         })}

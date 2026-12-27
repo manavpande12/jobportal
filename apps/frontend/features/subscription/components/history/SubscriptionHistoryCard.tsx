@@ -12,7 +12,7 @@ import {
   SubscriptionStatusStyles,
 } from "../../user-subscription/types/user-subscription.types";
 import { PaymentHistoryDialog } from "../PaymentHistoryDialog";
-import { formatSubscriptionDate, formatUsdPrice } from "../subscription.utils";
+import { formatPrice, formatSubscriptionDate } from "../subscription.utils";
 
 type Props = {
   subscription: SubscriptionResponse;
@@ -43,7 +43,7 @@ export function SubscriptionHistoryCard({ subscription, isCancelling, onCancelPe
 
       <div className="flex items-baseline justify-between gap-2">
         <div className="flex items-baseline gap-1">
-          <span className="text-lg font-bold">{formatUsdPrice(subscription.amountPaid)}</span>
+          <span className="text-lg font-bold">{formatPrice(subscription.amountPaid, subscription.currency)}</span>
           <span className="text-[11px] text-muted-foreground">
             / {subscription.billingCycle.replace("_", " ").toLowerCase()}
           </span>

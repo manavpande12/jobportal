@@ -6,43 +6,46 @@ import clsx from "clsx";
 import { Label } from "@/common/components/ui/label";
 import { PaymentGateway } from "@/features/subscription/payment/types/payment.types";
 
-const PAYMENT_METHODS: Array<{
-  gateway: PaymentGateway;
-  name: string;
-  description: string;
-  enabled: boolean;
-}> = [
-  {
-    gateway: PaymentGateway.Razorpay,
-    name: "Razorpay",
-    description: "Card only",
-    enabled: true,
-  },
-  {
-    gateway: PaymentGateway.Stripe,
-    name: "Stripe",
-    description: "Coming soon",
-    enabled: false,
-  },
-  {
-    gateway: PaymentGateway.Paypal,
-    name: "PayPal",
-    description: "Coming soon",
-    enabled: false,
-  },
-];
-
 type Props = {
   selected: PaymentGateway;
   onSelect: (gateway: PaymentGateway) => void;
+  currency?: string;
 };
 
-export function PaymentMethodSelector({ selected, onSelect }: Props) {
+export function PaymentMethodSelector({ selected, onSelect, currency = "INR" }: Props) {
+  const isInr = currency.toUpperCase() === "INR";
+
+  const paymentMethods: Array<{
+    gateway: PaymentGateway;
+    name: string;
+    description: string;
+    enabled: boolean;
+  }> = [
+    {
+      gateway: PaymentGateway.Razorpay,
+      name: "Razorpay",
+      description: isInr ? "UPI, QR, Card, Netbanking" : "Card only",
+      enabled: true,
+    },
+    {
+      gateway: PaymentGateway.Stripe,
+      name: "Stripe",
+      description: "Coming soon",
+      enabled: false,
+    },
+    {
+      gateway: PaymentGateway.Paypal,
+      name: "PayPal",
+      description: "Coming soon",
+      enabled: false,
+    },
+  ];
+
   return (
     <div className="space-y-2.5">
       <Label>Payment Method</Label>
       <div className="grid grid-cols-3 gap-2">
-        {PAYMENT_METHODS.map(({ gateway, name, description, enabled }) => {
+        {paymentMethods.map(({ gateway, name, description, enabled }) => {
           const isSelected = enabled && selected === gateway;
           return (
             <button

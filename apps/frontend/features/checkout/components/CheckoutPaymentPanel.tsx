@@ -5,7 +5,7 @@ import { CreditCard, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/common/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/common/components/ui/card";
 import { Separator } from "@/common/components/ui/separator";
-import { formatUsdPrice } from "@/features/subscription/components/subscription.utils";
+import { formatPrice } from "@/features/subscription/components/subscription.utils";
 import { PaymentGateway } from "@/features/subscription/payment/types/payment.types";
 import { PlanResponse, PricingResponse } from "@/features/subscription/plan/types/plan.types";
 import { SubscriptionResponse } from "@/features/subscription/user-subscription/types/user-subscription.types";
@@ -45,13 +45,15 @@ export function CheckoutPaymentPanel({
   onCancelPending,
 }: Props) {
   const isFree = selectedPricing ? selectedPricing.price === 0 : false;
+  const currency = selectedPricing?.currency ?? "INR";
+  const isInr = currency.toUpperCase() === "INR";
   const hasExisting = Boolean(activeSubscription || pendingSubscription);
 
   return (
     <Card className="bg-background!">
       <CardHeader>
         <CardTitle className="text-lg">Payment Details</CardTitle>
-        <CardDescription>All subscriptions are billed in USD ($).</CardDescription>
+        <CardDescription>Encrypted checkout with server-side payment verification.</CardDescription>
       </CardHeader>
 
       <CardContent className="space-y-5">
@@ -74,18 +76,18 @@ export function CheckoutPaymentPanel({
               onSelect={onSelectPricing}
             />
 
-            {!isFree && <PaymentMethodSelector selected={selectedGateway} onSelect={onSelectGateway} />}
+            {!isFree && <PaymentMethodSelector selected={selectedGateway} onSelect={onSelectGateway} currency={currency} />}
 
             <Separator />
 
             <div className="space-y-2 text-sm">
               <div className="flex items-center justify-between text-muted-foreground">
                 <span>Currency</span>
-                <span className="font-medium text-foreground">USD ($)</span>
+                <span className="font-medium text-foreground">{isInr ? "INR (₹)" : "USD ($)"}</span>
               </div>
               <div className="flex items-center justify-between font-semibold text-base pt-1">
                 <span>Total Due Today</span>
-                <span>{selectedPricing ? formatUsdPrice(selectedPricing.price) : "-"}</span>
+                <span>{selectedPricing ? formatPrice(selectedPricing.price, currency) : "-"}</span>
               </div>
             </div>
 
@@ -100,17 +102,12 @@ export function CheckoutPaymentPanel({
               ) : (
                 <>
                   <CreditCard className="mr-2 size-4" />
-                  Pay {selectedPricing ? formatUsdPrice(selectedPricing.price) : ""} USD
+                  Pay {selectedPricing ? formatPrice(selectedPricing.price, currency) : ""} {currency}
                 </>
               )}
             </Button>
           </>
         )}
-
-        <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground pt-1">
-          <ShieldCheck className="size-3.5 text-primary" />
-          <span>Secured by Razorpay · Card payments only</span>
-        </div>
       </CardContent>
     </Card>
   );

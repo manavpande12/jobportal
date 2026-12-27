@@ -18,7 +18,7 @@ import {
 import { useCancelSubscription } from "../user-subscription/hooks/useUserSubscription";
 import { SubscriptionResponse } from "../user-subscription/types/user-subscription.types";
 import { PaymentHistoryDialog } from "./PaymentHistoryDialog";
-import { formatSubscriptionDate, formatUsdPrice } from "./subscription.utils";
+import { formatPrice, formatSubscriptionDate } from "./subscription.utils";
 
 type Props = {
   subscription: SubscriptionResponse;
@@ -61,7 +61,7 @@ export default function ActiveSubscriptionCard({ subscription }: Props) {
 
         <CardContent className="space-y-6">
           <div className="flex flex-wrap items-end gap-2">
-            <span className="text-3xl font-bold">{formatUsdPrice(subscription.amountPaid)}</span>
+            <span className="text-3xl font-bold">{formatPrice(subscription.amountPaid, subscription.currency)}</span>
             <span className="pb-1 text-sm text-muted-foreground">/ {subscription.billingCycle.toLowerCase()}</span>
           </div>
 

@@ -19,7 +19,7 @@ public interface PlanService {
 
     List<PlanResponse> getAllPlans();
 
-    List<PlanResponse> getActivePlansByRole(RoleType role);
+    List<PlanResponse> getActivePlansByRole(RoleType role, String currency);
 
     void updatePlanStatus(UUID id, PlanStatusRequest request);
 }

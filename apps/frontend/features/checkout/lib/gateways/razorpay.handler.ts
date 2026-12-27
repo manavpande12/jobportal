@@ -13,6 +13,8 @@ export const handleRazorpayCheckout: GatewayCheckoutHandler = async ({
     throw new Error("Unable to load Razorpay. Please try again.");
   }
 
+  const isInr = checkout.currency?.toUpperCase() === "INR";
+
   new window.Razorpay({
     key: checkout.gatewayKeyId,
     amount: Math.round(checkout.amount * 100),
@@ -21,8 +23,10 @@ export const handleRazorpayCheckout: GatewayCheckoutHandler = async ({
     description: `${planName} subscription`,
     order_id: checkout.gatewayOrderId,
     prefill,
-    method: { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false },
-    config: CARD_ONLY_CONFIG,
+    method: isInr
+      ? { card: true, upi: true, netbanking: true, wallet: true, emi: false, paylater: false }
+      : { card: true, upi: false, netbanking: false, wallet: false, emi: false, paylater: false },
+    ...(isInr ? {} : { config: CARD_ONLY_CONFIG }),
     handler: async (response) => {
       await onSuccess({
         paymentId: checkout.paymentId,

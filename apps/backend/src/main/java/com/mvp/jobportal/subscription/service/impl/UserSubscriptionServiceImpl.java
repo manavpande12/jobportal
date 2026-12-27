@@ -20,6 +20,7 @@ import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.subscription.enums.SubscriptionStatus;
 import com.mvp.jobportal.subscription.mapper.UserSubscriptionMapper;
 import com.mvp.jobportal.subscription.repository.PaymentRepository;
+import com.mvp.jobportal.common.geo.CurrencyService;
 import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.repository.PlanPricingRepository;
 import com.mvp.jobportal.subscription.repository.UserSubscriptionRepository;
@@ -33,8 +34,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class UserSubscriptionServiceImpl implements UserSubscriptionService {
-
-    private static final String SUPPORTED_CURRENCY = "USD";
 
     private final UserSubscriptionRepository userSubscriptionRepository;
     private final PlanPricingRepository planPricingRepository;
@@ -65,8 +64,9 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
         if (pricing.getPlan().getStatus() != PlanStatus.ACTIVE) {
             throw new BadRequestException("Selected plan is inactive.");
         }
-        if (pricing.getCurrency() != null && !SUPPORTED_CURRENCY.equalsIgnoreCase(pricing.getCurrency())) {
-            throw new BadRequestException("Only USD currency is supported for subscriptions.");
+        String currency = pricing.getCurrency() != null ? pricing.getCurrency().trim().toUpperCase() : CurrencyService.INR;
+        if (!CurrencyService.SUPPORTED_CURRENCIES.contains(currency)) {
+            throw new BadRequestException("Only INR and USD currencies are supported for subscriptions.");
         }
 
         LocalDateTime now = LocalDateTime.now();
@@ -77,7 +77,7 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
                 .plan(pricing.getPlan())
                 .pricing(pricing)
                 .amountPaid(pricing.getPrice())
-                .currency(SUPPORTED_CURRENCY)
+                .currency(currency)
                 .status(isFreePlan ? SubscriptionStatus.ACTIVE : SubscriptionStatus.PENDING)
                 .startDate(isFreePlan ? now : null)
                 .endDate(null)

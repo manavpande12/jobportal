@@ -1,0 +1,154 @@
+package com.mvp.jobportal.common.geo;
+
+import java.net.InetAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
+@Service
+public class CurrencyService {
+
+    public static final String INR = "INR";
+    public static final String USD = "USD";
+    public static final Set<String> SUPPORTED_CURRENCIES = Set.of(INR, USD);
+    private static final Duration CACHE_TTL = Duration.ofHours(24);
+
+    private final String defaultCountry;
+    private final HttpClient httpClient;
+    private final Map<String, CachedCountry> ipCache = new ConcurrentHashMap<>();
+
+    public CurrencyService(@Value("${app.geo.default-country:IN}") String defaultCountry) {
+        this.defaultCountry = normalizeCountry(defaultCountry, "IN");
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(2))
+                .build();
+    }
+
+    public CurrencyInfoResponse resolveCurrency(HttpServletRequest request) {
+        String countryCode = resolveCountryCode(request);
+        String currency = "IN".equals(countryCode) ? INR : USD;
+        String symbol = INR.equals(currency) ? "₹" : "$";
+        return CurrencyInfoResponse.builder()
+                .currency(currency)
+                .countryCode(countryCode)
+                .symbol(symbol)
+                .build();
+    }
+
+    public String resolveCurrencyCode(HttpServletRequest request) {
+        return resolveCurrency(request).currency();
+    }
+
+    public boolean isSupportedCurrency(String currency) {
+        return currency != null && SUPPORTED_CURRENCIES.contains(currency.trim().toUpperCase());
+    }
+
+    private String resolveCountryCode(HttpServletRequest request) {
+        if (request == null) {
+            return defaultCountry;
+        }
+
+        // 1. Prefer trusted CDN / proxy country headers (zero latency)
+        String headerCountry = firstNonBlank(
+                request.getHeader("CF-IPCountry"),
+                request.getHeader("X-Country-Code"),
+                request.getHeader("X-Vercel-IP-Country"));
+        if (headerCountry != null && !"XX".equalsIgnoreCase(headerCountry) && !"T1".equalsIgnoreCase(headerCountry)) {
+            return normalizeCountry(headerCountry, defaultCountry);
+        }
+
+        // 2. Extract client IP
+        String ip = extractClientIp(request);
+        if (ip == null || isPrivateOrLocal(ip)) {
+            return defaultCountry;
+        }
+
+        // 3. Cached public IP lookup
+        CachedCountry cached = ipCache.get(ip);
+        if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+            return cached.countryCode();
+        }
+
+        String lookedUp = lookupCountryByIp(ip);
+        ipCache.put(ip, new CachedCountry(lookedUp, Instant.now().plus(CACHE_TTL)));
+        return lookedUp;
+    }
+
+    private String lookupCountryByIp(String ip) {
+        try {
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://ipapi.co/" + ip + "/country/"))
+                    .timeout(Duration.ofSeconds(2))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200 && response.body() != null) {
+                String code = response.body().trim().toUpperCase();
+                if (code.matches("^[A-Z]{2}$")) {
+                    return code;
+                }
+            }
+        } catch (Exception ex) {
+            log.debug("IP geo lookup failed for {}: {}", ip, ex.getMessage());
+        }
+        return defaultCountry;
+    }
+
+    private String extractClientIp(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            return forwarded.split(",")[0].trim();
+        }
+        String realIp = request.getHeader("X-Real-IP");
+        if (realIp != null && !realIp.isBlank()) {
+            return realIp.trim();
+        }
+        return request.getRemoteAddr();
+    }
+
+    private boolean isPrivateOrLocal(String ip) {
+        try {
+            if ("0:0:0:0:0:0:0:1".equals(ip) || "::1".equals(ip) || "127.0.0.1".equals(ip)) {
+                return true;
+            }
+            InetAddress addr = InetAddress.getByName(ip);
+            return addr.isAnyLocalAddress()
+                    || addr.isLoopbackAddress()
+                    || addr.isLinkLocalAddress()
+                    || addr.isSiteLocalAddress();
+        } catch (Exception ex) {
+            return true;
+        }
+    }
+
+    private String normalizeCountry(String value, String fallback) {
+        if (value == null) return fallback;
+        String upper = value.trim().toUpperCase();
+        return upper.matches("^[A-Z]{2}$") ? upper : fallback;
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String v : values) {
+            if (v != null && !v.isBlank()) {
+                return v.trim();
+            }
+        }
+        return null;
+    }
+
+    private record CachedCountry(String countryCode, Instant expiresAt) {
+    }
+}

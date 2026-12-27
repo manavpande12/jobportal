@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { useGetPayment } from "../payment/hooks/usePayment";
 import { PaymentStatus } from "../payment/types/payment.types";
-import { formatSubscriptionDate, formatUsdPrice } from "./subscription.utils";
+import { formatPrice, formatSubscriptionDate } from "./subscription.utils";
 
 const PAYMENT_STATUS_STYLES: Record<PaymentStatus, string> = {
   [PaymentStatus.Initiated]: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
@@ -62,7 +62,7 @@ export function PaymentHistoryDialog({ subscriptionId, planName, triggerLabel = 
             {payments.map((payment) => (
               <div key={payment.id} className="rounded-lg border p-3.5 text-sm space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold">{formatUsdPrice(payment.amount)} USD</span>
+                  <span className="font-semibold">{formatPrice(payment.amount, payment.currency)} {payment.currency}</span>
                   <Badge variant="secondary" className={PAYMENT_STATUS_STYLES[payment.status]}>
                     {payment.status}
                   </Badge>
