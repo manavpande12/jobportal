@@ -13,6 +13,9 @@ public record GatewayVerificationResponse(
                 String gatewayOrderId,
                 String gatewayTransactionId,
                 BigDecimal amount,
+                BigDecimal gatewayFee,
+                BigDecimal gatewayTax,
+                BigDecimal netAmount,
                 String currency,
                 String failureReason) {
 }

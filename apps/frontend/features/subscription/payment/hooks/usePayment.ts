@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getPayment, initiatePayment } from "../service/payment.service";
+import { getPayment, initiatePayment, verifyPayment } from "../service/payment.service";
 
 export const useInitiatePayment = () => {
   const queryClient = useQueryClient();
@@ -11,14 +11,25 @@ export const useInitiatePayment = () => {
   });
 };
 
-export const useGetPayment = (paymentId?: string) => {
+export const useVerifyPayment = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: verifyPayment,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["payments"] });
+      queryClient.invalidateQueries({ queryKey: ["user-subscription"] });
+    },
+  });
+};
+
+export const useGetPayment = (subscriptionId?: string) => {
   return useQuery({
-    queryKey: ["payments"],
+    queryKey: ["payments", subscriptionId],
     queryFn: async () => {
-      const res = await getPayment(paymentId!);
+      const res = await getPayment(subscriptionId!);
       return res.data;
     },
-    enabled: !!paymentId,
+    enabled: !!subscriptionId,
     staleTime: 1000 * 60 * 5,
   });
 };

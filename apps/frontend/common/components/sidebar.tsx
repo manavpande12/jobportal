@@ -1,26 +1,18 @@
 "use client";
-import { ChevronRight, Moon, Sidebar, Sun } from "lucide-react";
+import { ChevronRight, Sidebar } from "lucide-react";
 import { Button } from "./ui/button";
 import { usePathname, useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import { useEffect } from "react";
 import { RoleType } from "@/common/types/role.types";
 import { GET_ROUTE_TABS, TabsTypes } from "@/common/config/routes";
 import { useSidebar } from "../provider/SidebarProvider";
 import { useIsMobile } from "../hooks/useMobile";
 
-const themeOptions = [
-    { key: "dark", icon: Moon },
-    { key: "light", icon: Sun },
-] as const;
-
 const SideBar = ({ role }: { role: RoleType }) => {
     const data: TabsTypes[] = GET_ROUTE_TABS(role)
-    const { resolvedTheme, setTheme } = useTheme();
     const pathname = usePathname();
     const router = useRouter();
     const { open, setOpen, mounted } = useSidebar();
-    const isDark = mounted && resolvedTheme === "dark";
     const isMobile = useIsMobile();
     const isSidebarVisible = isMobile ? open : true;
     const isCollapsed = !isMobile && !open;
@@ -56,7 +48,7 @@ const SideBar = ({ role }: { role: RoleType }) => {
                         <Sidebar className="w-6! h-6! text-muted-foreground" />
                     </Button>
                 </div>
-                <div className="mt-6 flex flex-col flex-1 justify-between">
+                <div className="mt-6 flex flex-col flex-1">
                     {/* Main Route */}
                     <div className="flex flex-col gap-y-2.5 text-sm font-medium">
                         {data.map((item, idx) => {
@@ -72,27 +64,6 @@ const SideBar = ({ role }: { role: RoleType }) => {
                             )
                         })}
                     </div>
-                    {/* Theme Toggle */}
-                    <div className={`w-full bg-card flex gap-2 rounded-xl p-1 shadow ${isMobile ? "mb-10" : ""}`}>
-                        {open && themeOptions.map((item) => {
-                            const Icon = item.icon;
-                            const active = isDark ? item.key === "dark" : item.key === "light";
-                            return (
-                                <div key={item.key} onClick={() => setTheme(item.key)} className={`flex-1 flex justify-center items-center rounded-xl p-1.5 cursor-pointer transition-transform duration-300 ${active ? "bg-background" : "bg-card"} hover:scale-95`}>
-                                    <Icon className={`w-5 h-5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
-                                </div>
-                            );
-                        })}
-                        {!open && (<div
-                            onClick={() => setTheme(isDark ? "light" : "dark")}
-                            className="w-full flex justify-center items-center rounded-xl p-2 cursor-pointer transition-transform duration-300 hover:scale-95"
-                        >
-                            {isDark && <Sun className="w-6 h-6 text-foreground" />}
-                            {!isDark && <Moon className="w-6 h-6 text-foreground" />}
-
-                        </div>)}
-                    </div>
-
                 </div>
 
             </aside>

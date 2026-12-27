@@ -49,7 +49,5 @@ public class UserSubscription {
     @Enumerated(EnumType.STRING)
     private SubscriptionStatus status;
 
-    private boolean autoRenew;
-
     private LocalDateTime createdAt;
 }

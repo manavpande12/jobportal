@@ -24,7 +24,6 @@ public class UserSubscriptionMapper {
                 .validityDays(pricing.getValidityDays())
                 .billingCycle(pricing.getBillingCycle())
                 .status(subscription.getStatus())
-                .autoRenew(subscription.isAutoRenew())
                 .startDate(subscription.getStartDate())
                 .endDate(subscription.getEndDate())
                 .createdAt(subscription.getCreatedAt())

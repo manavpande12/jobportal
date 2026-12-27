@@ -15,6 +15,7 @@ import com.mvp.jobportal.subscription.dto.payment.PaymentResponse;
 import com.mvp.jobportal.subscription.dto.payment.PaymentVerificationRequest;
 import com.mvp.jobportal.subscription.entity.Payment;
 import com.mvp.jobportal.subscription.entity.UserSubscription;
+import com.mvp.jobportal.subscription.enums.BillingCycle;
 import com.mvp.jobportal.subscription.enums.PaymentStatus;
 import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.subscription.enums.SubscriptionStatus;
@@ -35,6 +36,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class PaymentServiceImpl implements PaymentService {
+
+    private static final String SUPPORTED_CURRENCY = "USD";
 
     private final PaymentRepository paymentRepository;
     private final UserSubscriptionRepository userSubscriptionRepository;
@@ -58,6 +61,14 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (subscription.getPlan().getStatus() != PlanStatus.ACTIVE) {
             throw new BadRequestException("Selected plan is no longer active.");
+        }
+
+        if (subscription.getAmountPaid() == null || subscription.getAmountPaid().signum() <= 0) {
+            throw new BadRequestException("Payment is not required for free subscriptions.");
+        }
+
+        if (!SUPPORTED_CURRENCY.equalsIgnoreCase(subscription.getCurrency())) {
+            throw new BadRequestException("Only USD currency is supported for payments.");
         }
 
         boolean paymentExists = paymentRepository.existsBySubscription_IdAndStatus(subscription.getId(),
@@ -86,7 +97,7 @@ public class PaymentServiceImpl implements PaymentService {
         Payment payment = Payment.builder()
                 .subscription(subscription)
                 .amount(subscription.getAmountPaid())
-                .currency(subscription.getCurrency())
+                .currency(SUPPORTED_CURRENCY)
                 .paymentGateway(request.paymentGateway())
                 .status(PaymentStatus.INITIATED)
                 .build();
@@ -167,16 +178,39 @@ public class PaymentServiceImpl implements PaymentService {
         if (verification.paymentStatus() == PaymentStatus.FAILED) {
             payment.setStatus(PaymentStatus.FAILED);
             payment.setGatewayTransactionId(verification.gatewayTransactionId());
+            payment.setFailureReason(verification.failureReason());
+            payment.getSubscription().setStatus(SubscriptionStatus.FAILED);
             return paymentMapper.toResponse(payment);
         }
 
         if (verification.paymentStatus() == PaymentStatus.SUCCESS) {
+            LocalDateTime now = LocalDateTime.now();
             payment.setStatus(PaymentStatus.SUCCESS);
             payment.setGatewayTransactionId(verification.gatewayTransactionId());
-            payment.setPaidAt(LocalDateTime.now());
-            payment.getSubscription().setStatus(SubscriptionStatus.ACTIVE);
+            payment.setGatewayFee(verification.gatewayFee());
+            payment.setGatewayTax(verification.gatewayTax());
+            payment.setNetAmount(verification.netAmount());
+            payment.setPaidAt(now);
+
+            UserSubscription subscription = payment.getSubscription();
+            subscription.setStatus(SubscriptionStatus.ACTIVE);
+            subscription.setStartDate(now);
+            subscription.setEndDate(calculateEndDate(now, subscription.getPricing().getBillingCycle(),
+                    subscription.getPricing().getValidityDays()));
         }
 
         return paymentMapper.toResponse(payment);
+    }
+
+    private LocalDateTime calculateEndDate(LocalDateTime startDate, BillingCycle billingCycle, Integer validityDays) {
+        if (billingCycle == null) {
+            return startDate.plusDays(validityDays != null ? validityDays : 30);
+        }
+        return switch (billingCycle) {
+            case MONTHLY -> startDate.plusMonths(1);
+            case QUARTERLY -> startDate.plusMonths(3);
+            case YEARLY -> startDate.plusYears(1);
+            case ONE_TIME -> startDate.plusDays(validityDays != null ? validityDays : 30);
+        };
     }
 }

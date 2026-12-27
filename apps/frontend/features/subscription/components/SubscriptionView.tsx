@@ -9,6 +9,7 @@ import SubscriptionHistory from "./SubscriptionHistory";
 export default function SubscriptionView() {
   const { data: subscriptions = [], isLoading } = useGetSubscription();
   const activeSubscription = subscriptions.find((subscription) => subscription.status === SubscriptionStatus.Active);
+  const pendingSubscription = subscriptions.find((subscription) => subscription.status === SubscriptionStatus.Pending);
   const previousSubscriptions = subscriptions.filter((subscription) => subscription.status !== SubscriptionStatus.Active);
 
   if (isLoading) {
@@ -23,7 +24,14 @@ export default function SubscriptionView() {
 
   return (
     <div className="space-y-8">
-      <section>{activeSubscription ? <ActiveSubscriptionCard subscription={activeSubscription} /> : <FreeSubscriptionCard />}</section>
+      <section className="space-y-4">
+        {activeSubscription ? <ActiveSubscriptionCard subscription={activeSubscription} /> : <FreeSubscriptionCard />}
+        {pendingSubscription && (
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+            You have a pending subscription for <span className="font-semibold">{pendingSubscription.planName}</span>. Complete payment or cancel it below before starting a new plan.
+          </div>
+        )}
+      </section>
       <SubscriptionHistory subscriptions={previousSubscriptions} />
     </div>
   );

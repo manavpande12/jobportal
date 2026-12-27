@@ -100,11 +100,11 @@ public class PlanInitializer implements CommandLineRunner {
                                     .build()))
                     .pricingOptions(List.of(
                             PricingRequest.builder()
-                                    .price(new BigDecimal("149"))
+                                    .price(new BigDecimal("9.99"))
                                     .billingCycle(BillingCycle.MONTHLY)
                                     .build(),
                             PricingRequest.builder()
-                                    .price(new BigDecimal("1199"))
+                                    .price(new BigDecimal("99.00"))
                                     .billingCycle(BillingCycle.YEARLY)
                                     .build()))
                     .build();

@@ -1,9 +1,9 @@
 "use client";
 
+import ProfileMenu from "@/common/components/profile-menu";
 import RouteTitle from "@/common/components/route-title";
 import { Button } from "@/common/components/ui/button";
 import { Skeleton } from "@/common/components/ui/skeleton";
-import UserAvatar from "@/common/components/user-avatar";
 import { useGetUser } from "@/common/hooks/useUser";
 import { useIsMobile } from "@/common/hooks/useMobile";
 import { cn } from "@/common/lib/utils";
@@ -85,7 +85,7 @@ export default function DashboardNav({ role, rootPath }: DashboardNavProps) {
         {isLoading ? (
           <Skeleton className="size-9 rounded-full sm:size-10" />
         ) : (
-          isAuthorized && <UserAvatar />
+          isAuthorized && <ProfileMenu role={role} />
         )}
       </div>
     </header>

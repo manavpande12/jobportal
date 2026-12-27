@@ -35,6 +35,15 @@ public class Payment {
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount;
 
+    @Column(precision = 12, scale = 2)
+    private BigDecimal gatewayFee;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal gatewayTax;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal netAmount;
+
     @Column(nullable = false, length = 3)
     private String currency;
 

@@ -13,6 +13,7 @@ import com.mvp.jobportal.common.util.SecurityUtils;
 import com.mvp.jobportal.subscription.dto.payment.PaymentCheckoutResponse;
 import com.mvp.jobportal.subscription.dto.payment.PaymentRequest;
 import com.mvp.jobportal.subscription.dto.payment.PaymentResponse;
+import com.mvp.jobportal.subscription.dto.payment.PaymentVerificationRequest;
 import com.mvp.jobportal.subscription.service.PaymentService;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,6 +37,15 @@ public class PaymentController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Payment initiated successfully.", response));
+    }
+
+    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
+    @PostMapping("/verify")
+    public ResponseEntity<ApiResponse<PaymentResponse>> verifyPayment(
+            @Valid @RequestBody PaymentVerificationRequest request) {
+        UUID userId = SecurityUtils.getAuthenticatedUserId();
+        PaymentResponse response = paymentService.verifyPayment(userId, request);
+        return ResponseEntity.ok(ApiResponse.success("Payment verified successfully.", response));
     }
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")

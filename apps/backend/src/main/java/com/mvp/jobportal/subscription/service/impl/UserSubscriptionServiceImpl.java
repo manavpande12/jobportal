@@ -1,6 +1,7 @@
 
 package com.mvp.jobportal.subscription.service.impl;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -14,9 +15,11 @@ import com.mvp.jobportal.subscription.dto.subscription.SubscriptionRequest;
 import com.mvp.jobportal.subscription.dto.subscription.SubscriptionResponse;
 import com.mvp.jobportal.subscription.entity.PlanPricing;
 import com.mvp.jobportal.subscription.entity.UserSubscription;
+import com.mvp.jobportal.subscription.enums.PaymentStatus;
 import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.subscription.enums.SubscriptionStatus;
 import com.mvp.jobportal.subscription.mapper.UserSubscriptionMapper;
+import com.mvp.jobportal.subscription.repository.PaymentRepository;
 import com.mvp.jobportal.subscription.repository.PlanPricingRepository;
 import com.mvp.jobportal.subscription.repository.UserSubscriptionRepository;
 import com.mvp.jobportal.subscription.service.UserSubscriptionService;
@@ -30,14 +33,17 @@ import lombok.RequiredArgsConstructor;
 @Transactional(readOnly = true)
 public class UserSubscriptionServiceImpl implements UserSubscriptionService {
 
+    private static final String SUPPORTED_CURRENCY = "USD";
+
     private final UserSubscriptionRepository userSubscriptionRepository;
     private final PlanPricingRepository planPricingRepository;
+    private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
     private final UserSubscriptionMapper userSubscriptionMapper;
 
     @Override
     @Transactional
-    public void createSubscription(UUID userId, SubscriptionRequest request) {
+    public SubscriptionResponse createSubscription(UUID userId, SubscriptionRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
@@ -57,25 +63,75 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
         if (pricing.getPlan().getStatus() != PlanStatus.ACTIVE) {
             throw new BadRequestException("Selected plan is inactive.");
         }
+        if (pricing.getCurrency() != null && !SUPPORTED_CURRENCY.equalsIgnoreCase(pricing.getCurrency())) {
+            throw new BadRequestException("Only USD currency is supported for subscriptions.");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        boolean isFreePlan = pricing.getPrice() == null || pricing.getPrice().signum() == 0;
+
         UserSubscription subscription = UserSubscription.builder()
                 .user(user)
                 .plan(pricing.getPlan())
                 .pricing(pricing)
                 .amountPaid(pricing.getPrice())
-                .currency(pricing.getCurrency())
-                .status(SubscriptionStatus.PENDING)
-                .autoRenew(request.autoRenew())
+                .currency(SUPPORTED_CURRENCY)
+                .status(isFreePlan ? SubscriptionStatus.ACTIVE : SubscriptionStatus.PENDING)
+                .startDate(isFreePlan ? now : null)
+                .endDate(null)
+                .createdAt(now)
                 .build();
 
-        userSubscriptionRepository.save(subscription);
+        UserSubscription saved = userSubscriptionRepository.save(subscription);
+        return userSubscriptionMapper.toResponse(saved);
     }
 
     @Override
+    @Transactional
     public List<SubscriptionResponse> getMySubscriptions(UUID userId) {
-        return userSubscriptionRepository
-                .findByUser_IdOrderByCreatedAtDesc(userId)
-                .stream()
+        LocalDateTime now = LocalDateTime.now();
+        List<UserSubscription> subscriptions = userSubscriptionRepository
+                .findByUser_IdOrderByCreatedAtDesc(userId);
+
+        for (UserSubscription subscription : subscriptions) {
+            if (subscription.getStatus() == SubscriptionStatus.ACTIVE
+                    && subscription.getEndDate() != null
+                    && subscription.getEndDate().isBefore(now)) {
+                subscription.setStatus(SubscriptionStatus.EXPIRED);
+            }
+        }
+
+        return subscriptions.stream()
                 .map(userSubscriptionMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public SubscriptionResponse cancelSubscription(UUID userId, UUID subscriptionId) {
+        UserSubscription subscription = userSubscriptionRepository
+                .findByIdAndUser_Id(subscriptionId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Subscription not found."));
+
+        if (subscription.getStatus() != SubscriptionStatus.PENDING
+                && subscription.getStatus() != SubscriptionStatus.ACTIVE) {
+            throw new BadRequestException("Only pending or active subscriptions can be cancelled.");
+        }
+
+        boolean wasPending = subscription.getStatus() == SubscriptionStatus.PENDING;
+        subscription.setStatus(SubscriptionStatus.CANCELLED);
+
+        if (wasPending) {
+            paymentRepository
+                    .findFirstBySubscription_IdAndStatusOrderByCreatedAtDesc(
+                            subscription.getId(),
+                            PaymentStatus.INITIATED)
+                    .ifPresent(payment -> {
+                        payment.setStatus(PaymentStatus.FAILED);
+                        payment.setFailureReason("Subscription cancelled by user.");
+                    });
+        }
+
+        return userSubscriptionMapper.toResponse(subscription);
     }
 }

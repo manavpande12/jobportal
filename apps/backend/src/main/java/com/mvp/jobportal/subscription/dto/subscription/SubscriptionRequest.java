@@ -9,9 +9,7 @@ import lombok.Builder;
 @Builder
 public record SubscriptionRequest(
 
-                @NotNull UUID pricingId,
-
-                boolean autoRenew
+                @NotNull UUID pricingId
 
 ) {
 }

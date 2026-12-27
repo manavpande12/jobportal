@@ -1,6 +1,8 @@
 
 package com.mvp.jobportal.subscription.gateway.impl;
 
+import java.math.BigDecimal;
+
 import org.json.JSONObject;
 import org.springframework.stereotype.Service;
 
@@ -47,15 +49,15 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
             throw new BadRequestException("Payment amount must be greater than zero.");
         }
 
-        if (!"INR".equalsIgnoreCase(request.currency())) {
-            throw new BadRequestException("Razorpay integration currently supports INR only.");
+        if (!"USD".equalsIgnoreCase(request.currency())) {
+            throw new BadRequestException("Only USD currency is supported.");
         }
 
         try {
-            long amountInPaise = request.amount().movePointRight(2).longValueExact();
+            long amountInCents = request.amount().movePointRight(2).longValueExact();
             JSONObject orderRequest = new JSONObject();
-            orderRequest.put("amount", amountInPaise);
-            orderRequest.put("currency", request.currency().toUpperCase());
+            orderRequest.put("amount", amountInCents);
+            orderRequest.put("currency", "USD");
             orderRequest.put("receipt", request.paymentId().toString());
             JSONObject notes = new JSONObject();
             notes.put("payment_id", request.paymentId().toString());
@@ -112,7 +114,7 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
             String actualCurrency = razorpayPayment.get("currency");
             long actualAmount = ((Number) razorpayPayment.get("amount")).longValue();
 
-            // 3. Convert expected amount into paise
+            // 3. Convert expected amount into cents
             long expectedAmount = request.expectedAmount().movePointRight(2).longValueExact();
 
             // 4. Verify order association
@@ -159,12 +161,21 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
                         .build();
             }
 
-            // 8. All checks passed
+            // 8. Extract Razorpay gateway fee & tax (in cents) and compute net amount
+            BigDecimal gatewayFee = extractMinorUnitAmount(razorpayPayment, "fee");
+            BigDecimal gatewayTax = extractMinorUnitAmount(razorpayPayment, "tax");
+            BigDecimal netAmount = request.expectedAmount().subtract(gatewayFee);
+
+            // 9. All checks passed
             return GatewayVerificationResponse.builder()
                     .verified(true)
+                    .paymentStatus(PaymentStatus.SUCCESS)
                     .gatewayOrderId(actualOrderId)
                     .gatewayTransactionId(request.gatewayTransactionId())
                     .amount(request.expectedAmount())
+                    .gatewayFee(gatewayFee)
+                    .gatewayTax(gatewayTax)
+                    .netAmount(netAmount)
                     .currency(actualCurrency)
                     .build();
 
@@ -173,6 +184,17 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
         } catch (ArithmeticException ex) {
             throw new BadRequestException("Invalid expected payment amount.");
         }
+    }
+
+    private BigDecimal extractMinorUnitAmount(Payment razorpayPayment, String field) {
+        Object value = razorpayPayment.get(field);
+        if (value == null || JSONObject.NULL.equals(value)) {
+            return BigDecimal.ZERO;
+        }
+        if (value instanceof Number number) {
+            return BigDecimal.valueOf(number.longValue()).movePointLeft(2);
+        }
+        return BigDecimal.ZERO;
     }
 
 }

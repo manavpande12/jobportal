@@ -17,8 +17,8 @@ export const PROTECTED_ROUTES: Record<RoleType, TabsTypes[]> = {
     { label: "Dashboard", path: "/job-seeker", icon: Home },
     { label: "Find Jobs", path: "/jobs", icon: Search },
     { label: "Applications", path: "/job-seeker/applications", icon: FileCheck },
-    { label: "Subscriptions", path: "/job-seeker/subscriptions", icon: CreditCard },
-    { label: "Settings", path: "/job-seeker/settings", icon: Settings },
+    { label: "Subscriptions", path: "/job-seeker/subscriptions", icon: CreditCard, hide: true },
+    { label: "Settings", path: "/job-seeker/settings", icon: Settings, hide: true },
   ],
 
   [RoleType.ADMIN]: [
@@ -26,15 +26,15 @@ export const PROTECTED_ROUTES: Record<RoleType, TabsTypes[]> = {
     { label: "Manage Users", path: "/admin/users", icon: Users },
     { label: "Manage Companies", path: "/admin/companies", icon: Building },
     { label: "Manage Plans", path: "/admin/plans", icon: Layers },
-    { label: "Settings", path: "/admin/settings", icon: Bolt },
+    { label: "Settings", path: "/admin/settings", icon: Bolt, hide: true },
   ],
 
   [RoleType.RECRUITER]: [
     { label: "Dashboard", path: "/recruiter", icon: Home },
-    { label: "Jobs", path: "/recruiter/job-posts", icon: BriefcaseBusiness },
+    { label: "Manage Jobs", path: "/recruiter/job-posts", icon: BriefcaseBusiness },
     { label: "Post a Job", path: "/recruiter/job-posts/create", icon: CirclePlus, hide: true },
     { label: "Applicants", path: "/recruiter/applicants", icon: Users },
-    { label: "Settings", path: "/recruiter/settings", icon: Settings },
+    { label: "Settings", path: "/recruiter/settings", icon: Settings, hide: true },
   ],
 };
 

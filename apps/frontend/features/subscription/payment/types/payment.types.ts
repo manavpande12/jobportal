@@ -20,6 +20,9 @@ export type PaymentResponse = {
   id: string;
   subscriptionId: string;
   amount: number;
+  gatewayFee?: number | null;
+  gatewayTax?: number | null;
+  netAmount?: number | null;
   currency: string;
   gatewayTransactionId: string;
   gatewayOrderId: string;
@@ -36,4 +39,11 @@ export type PaymentCheckoutResponse = {
   gatewayKeyId: string;
   amount: number;
   currency: string;
+};
+
+export type PaymentVerificationRequest = {
+  paymentId: string;
+  gatewayOrderId: string;
+  gatewayTransactionId: string;
+  signature: string;
 };

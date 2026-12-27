@@ -9,7 +9,9 @@ import com.mvp.jobportal.subscription.dto.subscription.SubscriptionResponse;
 
 public interface UserSubscriptionService {
 
-    void createSubscription(UUID userId, SubscriptionRequest request);
+    SubscriptionResponse createSubscription(UUID userId, SubscriptionRequest request);
 
     List<SubscriptionResponse> getMySubscriptions(UUID userId);
+
+    SubscriptionResponse cancelSubscription(UUID userId, UUID subscriptionId);
 }

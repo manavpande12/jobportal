@@ -28,10 +28,11 @@ public class UserSubscriptionController {
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
     @PostMapping
-    public ResponseEntity<ApiResponse<?>> createSubscription(@Valid @RequestBody SubscriptionRequest request) {
+    public ResponseEntity<ApiResponse<SubscriptionResponse>> createSubscription(
+            @Valid @RequestBody SubscriptionRequest request) {
         UUID userId = SecurityUtils.getAuthenticatedUserId();
-        userSubscriptionService.createSubscription(userId, request);
-        return ResponseEntity.ok(ApiResponse.success("Subscription created successfully. Proceed to payment.", null));
+        SubscriptionResponse subscription = userSubscriptionService.createSubscription(userId, request);
+        return ResponseEntity.ok(ApiResponse.success("Subscription created successfully.", subscription));
     }
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
@@ -40,5 +41,14 @@ public class UserSubscriptionController {
         UUID userId = SecurityUtils.getAuthenticatedUserId();
         List<SubscriptionResponse> subscriptions = userSubscriptionService.getMySubscriptions(userId);
         return ResponseEntity.ok(ApiResponse.success("Subscriptions fetched successfully.", subscriptions));
+    }
+
+    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
+    @PostMapping("/{subscriptionId}/cancel")
+    public ResponseEntity<ApiResponse<SubscriptionResponse>> cancelSubscription(
+            @PathVariable UUID subscriptionId) {
+        UUID userId = SecurityUtils.getAuthenticatedUserId();
+        SubscriptionResponse subscription = userSubscriptionService.cancelSubscription(userId, subscriptionId);
+        return ResponseEntity.ok(ApiResponse.success("Subscription cancelled successfully.", subscription));
     }
 }

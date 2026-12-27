@@ -21,7 +21,7 @@ export default function FreeSubscriptionCard() {
 
       <CardContent className="space-y-5">
         <div>
-          <span className="text-3xl font-bold">₹0</span>
+          <span className="text-3xl font-bold">$0</span>
           <span className="ml-2 text-sm text-muted-foreground">Forever</span>
         </div>
 

@@ -1,30 +1,74 @@
 "use client";
+
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
+
 import { Button } from "@/common/components/ui/button";
-import { useGetPlanById } from "@/features/subscription/plan/hooks/usePlan";
+import { Skeleton } from "@/common/components/ui/skeleton";
+import { useCheckoutFlow } from "../hooks/useCheckoutFlow";
+import { CheckoutOrderSummary } from "./CheckoutOrderSummary";
+import { CheckoutPaymentPanel } from "./CheckoutPaymentPanel";
 
 interface CheckoutClientProps {
   planId: string;
+  initialPricingId?: string;
 }
 
-export const CheckoutClient = ({ planId }: CheckoutClientProps) => {
-  const { data: plan, isLoading } = useGetPlanById(planId);
-  const handlePayment = async () => {
-    // Call backend checkout API
-    // POST /api/v1/subscriptions/checkout
-    console.log("Selected plan:", planId);
-  };
+export const CheckoutClient = ({ planId, initialPricingId }: CheckoutClientProps) => {
+  const flow = useCheckoutFlow(planId, initialPricingId);
+
+  if (flow.planLoading) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-12 min-h-[calc(100vh-5.25rem)] space-y-6">
+        <Skeleton className="h-8 w-56" />
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-80 rounded-xl" />
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      </div>
+    );
+  }
+
+  if (flow.planError || !flow.plan) {
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20 text-center space-y-4">
+        <h1 className="text-2xl font-bold">Plan not found</h1>
+        <p className="text-sm text-muted-foreground">The selected plan is unavailable or no longer active.</p>
+        <Button asChild variant="outline">
+          <Link href="/pricing">Back to Pricing</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-12 min-h-[calc(100vh-5.25rem)]">
-      <h1 className="text-2xl font-bold">Complete Your Purchase</h1>
-      <p className="text-muted-foreground mt-2">Review your selected plan before proceeding.</p>
-      <div className="border rounded-xl p-6 mt-8">
-        <h1 className="text-xl text-primary font-semibold">{plan?.name}</h1>
-        <p className="text-sm text-muted-foreground mt-1">Selected Plan ID</p>
-        <p className="font-medium">{planId}</p>
-        <Button className="w-full mt-6" onClick={handlePayment}>
-          Proceed to Payment
-        </Button>
+    <div className="max-w-4xl mx-auto px-4 py-10 min-h-[calc(100vh-5.25rem)] space-y-6">
+      <div className="space-y-2">
+        <Link href="/pricing" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="size-4" />
+          Back to Pricing
+        </Link>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Complete Your Purchase</h1>
+        <p className="text-sm text-muted-foreground">Review your plan and complete payment securely in USD.</p>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 items-start">
+        <CheckoutOrderSummary plan={flow.plan} selectedPricing={flow.selectedPricing} />
+        <CheckoutPaymentPanel
+          plan={flow.plan}
+          selectedPricing={flow.selectedPricing}
+          onSelectPricing={flow.setSelectedPricingId}
+          selectedGateway={flow.selectedGateway}
+          onSelectGateway={flow.setSelectedGateway}
+          activeSubscription={flow.activeSubscription}
+          pendingSubscription={flow.pendingSubscription}
+          subscriptionsPath={flow.subscriptionsPath}
+          isBusy={flow.isBusy}
+          isCancelling={flow.cancelling}
+          onPay={flow.handlePay}
+          onResumePending={flow.handleResumePending}
+          onCancelPending={flow.handleCancelPending}
+        />
       </div>
     </div>
   );

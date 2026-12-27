@@ -22,7 +22,6 @@ public record SubscriptionResponse(
                 Integer validityDays,
                 BillingCycle billingCycle,
                 SubscriptionStatus status,
-                boolean autoRenew,
                 LocalDateTime startDate,
                 LocalDateTime endDate,
                 LocalDateTime createdAt

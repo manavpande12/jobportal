@@ -2,7 +2,6 @@ import { BillingCycle } from "../../plan/types/plan.types";
 
 export type SubscriptionRequest = {
   pricingId: string;
-  autoRenew: boolean;
 };
 
 export enum SubscriptionStatus {
@@ -30,8 +29,7 @@ export type SubscriptionResponse = {
   validityDays: number;
   billingCycle: BillingCycle;
   status: SubscriptionStatus;
-  autoRenew: boolean;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
   createdAt: string;
 };
