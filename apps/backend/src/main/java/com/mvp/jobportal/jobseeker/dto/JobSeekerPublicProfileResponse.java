@@ -13,6 +13,7 @@ public record JobSeekerPublicProfileResponse(
         String lastName,
         String resumeUrl,
         String headline,
-        List<SkillResponse> skills) {
+        List<SkillResponse> skills,
+        boolean featured) {
 
 }

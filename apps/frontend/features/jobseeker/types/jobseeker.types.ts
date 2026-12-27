@@ -9,6 +9,7 @@ export type JobSeekerProfileResponse = {
   resumeUrl: string;
   headline: string;
   skills: Skills[];
+  featured?: boolean;
 };
 
 export type JobSeekerPublicProfileResponse = {
@@ -18,6 +19,7 @@ export type JobSeekerPublicProfileResponse = {
   resumeUrl: string | null;
   headline: string | null;
   skills: Skills[] | null;
+  featured?: boolean;
 };
 
 export type JobSeekerProfileRequest = {

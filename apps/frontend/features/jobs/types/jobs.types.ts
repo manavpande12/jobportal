@@ -10,6 +10,7 @@ export type JobsResponse = {
     skills: Skills[];
     slug: string;
     publishedOn: string;
+    earlyAccess?: boolean;
 }
 
 export type JobSearchRequest = {

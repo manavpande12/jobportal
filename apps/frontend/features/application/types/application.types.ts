@@ -26,6 +26,8 @@ export type JobSeekerResponse = {
   email: string;
   skills: Skills[] | null;
   headline: string | null;
+  featured?: boolean;
+  highlighted?: boolean;
 };
 
 export type ApplicationStatusCount = Partial<Record<ApplicationStatus, number>>;

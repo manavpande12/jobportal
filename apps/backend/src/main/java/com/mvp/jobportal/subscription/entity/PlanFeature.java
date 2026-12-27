@@ -26,6 +26,12 @@ public class PlanFeature {
     @Column(nullable = false, length = 255)
     private String featureName;
 
+    @Column(length = 50)
+    private String featureKey;
+
+    @Column(length = 100)
+    private String featureValue;
+
     @Column(nullable = false)
     private Integer displayOrder;
 

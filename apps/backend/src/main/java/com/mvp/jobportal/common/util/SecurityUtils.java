@@ -6,6 +6,8 @@ import com.mvp.jobportal.common.security.CustomUserDetails;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 public class SecurityUtils {
@@ -30,5 +32,36 @@ public class SecurityUtils {
         }
 
         throw new UnauthorizedException("User not authenticated.", ErrorCode.USER_NOT_AUTHENTICATED);
+    }
+
+    public static Optional<UUID> getOptionalAuthenticatedUserId() {
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()
+                || "anonymousUser".equals(authentication.getPrincipal())) {
+            return Optional.empty();
+        }
+
+        if (authentication.getPrincipal() instanceof CustomUserDetails userDetails) {
+            return Optional.of(userDetails.getId());
+        }
+
+        return Optional.empty();
+    }
+
+    public static boolean hasAnyRole(String... roles) {
+        Authentication authentication = SecurityContextHolder
+                .getContext()
+                .getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return false;
+        }
+
+        Set<String> allowed = Set.of(roles);
+        return authentication.getAuthorities().stream()
+                .anyMatch(authority -> allowed.contains(authority.getAuthority()));
     }
 }

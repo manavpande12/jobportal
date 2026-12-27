@@ -14,5 +14,7 @@ public record JobSeekerResponse(
                 String lastName,
                 String headline,
                 List<SkillResponse> skills,
-                String email) {
+                String email,
+                boolean featured,
+                boolean highlighted) {
 }

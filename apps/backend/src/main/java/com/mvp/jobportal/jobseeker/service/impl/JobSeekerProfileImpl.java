@@ -9,6 +9,8 @@ import com.mvp.jobportal.jobseeker.entity.JobSeekerProfile;
 import com.mvp.jobportal.jobseeker.mapper.JobSeekerProfileMapper;
 import com.mvp.jobportal.jobseeker.repository.JobSeekerProfileRepository;
 import com.mvp.jobportal.jobseeker.service.JobSeekerProfileService;
+import com.mvp.jobportal.entitlement.enums.FeatureKey;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.user.dto.UpdateUserRequest;
 import com.mvp.jobportal.user.entity.User;
 import com.mvp.jobportal.user.service.UserService;
@@ -23,12 +25,14 @@ public class JobSeekerProfileImpl implements JobSeekerProfileService {
     private final JobSeekerProfileRepository jobSeekerProfileRepository;
     private final JobSeekerProfileMapper jobSeekerProfileMapper;
     private final UserService userService;
+    private final EntitlementService entitlementService;
 
     public JobSeekerProfileResponse getByUserId(UUID userId) {
         JobSeekerProfile jobSeekerProfile = jobSeekerProfileRepository.findActiveUserById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
-        return jobSeekerProfileMapper.toResponse(jobSeekerProfile);
+        boolean featured = entitlementService.hasFeature(userId, FeatureKey.FEATURED_BADGE);
+        return jobSeekerProfileMapper.toResponse(jobSeekerProfile, featured);
     }
 
     @Transactional
@@ -67,7 +71,8 @@ public class JobSeekerProfileImpl implements JobSeekerProfileService {
         JobSeekerProfile jobSeekerProfile = jobSeekerProfileRepository.findActiveUserById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
-        return jobSeekerProfileMapper.toPublicResponse(jobSeekerProfile);
+        boolean featured = entitlementService.hasFeature(id, FeatureKey.FEATURED_BADGE);
+        return jobSeekerProfileMapper.toPublicResponse(jobSeekerProfile, featured);
     }
 
 }

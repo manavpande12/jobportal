@@ -20,6 +20,7 @@ import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.subscription.enums.SubscriptionStatus;
 import com.mvp.jobportal.subscription.mapper.UserSubscriptionMapper;
 import com.mvp.jobportal.subscription.repository.PaymentRepository;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.repository.PlanPricingRepository;
 import com.mvp.jobportal.subscription.repository.UserSubscriptionRepository;
 import com.mvp.jobportal.subscription.service.UserSubscriptionService;
@@ -40,6 +41,7 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
     private final PaymentRepository paymentRepository;
     private final UserRepository userRepository;
     private final UserSubscriptionMapper userSubscriptionMapper;
+    private final EntitlementService entitlementService;
 
     @Override
     @Transactional
@@ -83,6 +85,9 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
                 .build();
 
         UserSubscription saved = userSubscriptionRepository.save(subscription);
+        if (saved.getStatus() == SubscriptionStatus.ACTIVE) {
+            entitlementService.syncForSubscription(saved);
+        }
         return userSubscriptionMapper.toResponse(saved);
     }
 
@@ -98,6 +103,7 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
                     && subscription.getEndDate() != null
                     && subscription.getEndDate().isBefore(now)) {
                 subscription.setStatus(SubscriptionStatus.EXPIRED);
+                entitlementService.revokeForSubscription(subscription.getId());
             }
         }
 
@@ -120,6 +126,7 @@ public class UserSubscriptionServiceImpl implements UserSubscriptionService {
 
         boolean wasPending = subscription.getStatus() == SubscriptionStatus.PENDING;
         subscription.setStatus(SubscriptionStatus.CANCELLED);
+        entitlementService.revokeForSubscription(subscription.getId());
 
         if (wasPending) {
             paymentRepository

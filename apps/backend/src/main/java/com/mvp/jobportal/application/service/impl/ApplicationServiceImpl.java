@@ -1,7 +1,9 @@
 package com.mvp.jobportal.application.service.impl;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -30,6 +32,8 @@ import com.mvp.jobportal.jobseeker.entity.JobSeekerProfile;
 import com.mvp.jobportal.jobseeker.repository.JobSeekerProfileRepository;
 import com.mvp.jobportal.recruiter.entity.RecruiterProfile;
 import com.mvp.jobportal.recruiter.repository.RecruiterProfileRepository;
+import com.mvp.jobportal.entitlement.enums.FeatureKey;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.user.entity.User;
 import com.mvp.jobportal.user.repository.UserRepository;
 
@@ -45,6 +49,7 @@ public class ApplicationServiceImpl implements ApplicationService {
         private final ApplicationRepository applicationRepository;
         private final JobSeekerProfileRepository jobSeekerProfileRepository;
         private final RecruiterProfileRepository recruiterProfileRepository;
+        private final EntitlementService entitlementService;
 
         @Override
         @Transactional
@@ -58,6 +63,17 @@ public class ApplicationServiceImpl implements ApplicationService {
                 }
                 if (jobPost.getStatus() != JobPostStatus.ACTIVE) {
                         throw new ConflictException("Job post is not accepting applications.");
+                }
+
+                int earlyAccessHours = entitlementService.getEarlyAccessHours();
+                LocalDateTime publishedAt = jobPost.getPublishedOn() != null
+                                ? jobPost.getPublishedOn()
+                                : jobPost.getCreatedAt();
+                LocalDateTime cutoff = LocalDateTime.now().minusHours(earlyAccessHours);
+                if (publishedAt != null && publishedAt.isAfter(cutoff)
+                                && !entitlementService.hasFeature(userId, FeatureKey.EARLY_JOB_ACCESS)) {
+                        throw new ConflictException(
+                                        "This job is in " + earlyAccessHours + "-hour early access for Featured members. Upgrade for instant access.");
                 }
 
                 Application application = applicationMapper.toEntity(jobPost, user, ApplicationStatus.APPLIED);
@@ -180,7 +196,13 @@ public class ApplicationServiceImpl implements ApplicationService {
                                                                 profile -> profile.getUser().getId(),
                                                                 Function.identity()));
 
-                return applications.map(application -> applicationMapper.toResponse(application, profiles));
+                Set<UUID> featuredUserIds = entitlementService.findUserIdsWithFeature(
+                                userIds, FeatureKey.FEATURED_BADGE);
+                Set<UUID> highlightedUserIds = entitlementService.findUserIdsWithFeature(
+                                userIds, FeatureKey.HIGHLIGHTED_PROFILE);
+
+                return applications.map(application -> applicationMapper.toResponse(
+                                application, profiles, featuredUserIds, highlightedUserIds));
         }
 
 }

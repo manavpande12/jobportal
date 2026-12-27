@@ -1,5 +1,6 @@
 "use client";
 
+import { FeaturedBadge } from "@/common/components/featured-badge";
 import { Card, CardContent } from "@/common/components/ui/card";
 import { getColorFromText, hsl } from "@/common/constants/color";
 import { renderJobIcon } from "@/common/constants/icon";
@@ -55,6 +56,7 @@ export default function JobCard({ data }: Prop) {
 
           {/* Title & Description */}
           <div className="space-y-1">
+            {data.earlyAccess && <FeaturedBadge label="Early Access" className="mb-1 w-fit px-2 py-0 text-[9px] sm:text-[10px]" />}
             <h2 className="line-clamp-2 text-xs font-bold leading-snug text-foreground transition-colors group-hover:text-primary sm:text-base">
               {data.title}
             </h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import { FeaturedBadge } from "@/common/components/featured-badge";
 import InitialsAvatar from "@/common/components/initials-avatar";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
@@ -73,7 +74,9 @@ export function ApplicantsList({ data, loading }: Prop) {
         return (
           <Card
             key={application.id}
-            className="group relative flex h-full flex-col overflow-hidden border bg-background p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg"
+            className={`group relative flex h-full flex-col overflow-hidden border bg-background p-0 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg ${
+              application.jobseeker.highlighted ? "featured-border" : ""
+            }`}
           >
             {/* Subtle Radial Glow */}
             <div
@@ -116,9 +119,12 @@ export function ApplicantsList({ data, loading }: Prop) {
               <div className="flex min-w-0 items-center gap-3">
                 <InitialsAvatar name={fullName} size="s" />
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-sm font-bold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-base">
-                    {fullName}
-                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <h2 className="truncate text-sm font-bold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-base">
+                      {fullName}
+                    </h2>
+                    {application.jobseeker.featured && <FeaturedBadge className="shrink-0" />}
+                  </div>
                   <p className="truncate text-xs text-muted-foreground">
                     {application.jobseeker.headline || "Candidate"}
                   </p>

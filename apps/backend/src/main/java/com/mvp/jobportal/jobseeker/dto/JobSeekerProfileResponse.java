@@ -16,5 +16,6 @@ public record JobSeekerProfileResponse(
         LocalDateTime updatedAt,
         String resumeUrl,
         String headline,
-        List<SkillResponse> skills) {
+        List<SkillResponse> skills,
+        boolean featured) {
 }

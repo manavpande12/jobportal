@@ -23,7 +23,7 @@ public class JobSeekerProfileMapper {
     private final SkillMapper skillMapper;
     private final SkillService skillService;
 
-    public JobSeekerProfileResponse toResponse(JobSeekerProfile jobSeekerProfile) {
+    public JobSeekerProfileResponse toResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
         return JobSeekerProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
                 .firstName(jobSeekerProfile.getUser().getFirstName())
@@ -33,10 +33,11 @@ public class JobSeekerProfileMapper {
                 .resumeUrl(jobSeekerProfile.getResumeUrl())
                 .headline(jobSeekerProfile.getHeadline())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
+                .featured(featured)
                 .build();
     }
 
-    public JobSeekerPublicProfileResponse toPublicResponse(JobSeekerProfile jobSeekerProfile) {
+    public JobSeekerPublicProfileResponse toPublicResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
         return JobSeekerPublicProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
                 .firstName(jobSeekerProfile.getUser().getFirstName())
@@ -44,6 +45,7 @@ public class JobSeekerProfileMapper {
                 .resumeUrl(jobSeekerProfile.getResumeUrl())
                 .headline(jobSeekerProfile.getHeadline())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
+                .featured(featured)
                 .build();
     }
 

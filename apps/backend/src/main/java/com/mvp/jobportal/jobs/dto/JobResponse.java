@@ -18,5 +18,6 @@ public record JobResponse(
                 JobPostStatus status,
                 String slug,
                 List<SkillResponse> skills,
-                LocalDateTime publishedOn) {
+                LocalDateTime publishedOn,
+                boolean earlyAccess) {
 }

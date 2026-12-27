@@ -36,7 +36,7 @@ export default function PlanDialog({ id, open, onOpenChange, onCreate }: Prop) {
   const { mutateAsync: create, isPending: isCreating } = useCreatePlan();
   const { mutateAsync: update, isPending: isUpdating } = useUpdatePlan();
 
-  const { register, handleSubmit, control, watch, reset } = useForm<PlanFormData>({
+  const { register, handleSubmit, control, watch, reset, setValue } = useForm<PlanFormData>({
     resolver: zodResolver(planSchema),
     defaultValues: planDefaultValues,
   });
@@ -62,8 +62,10 @@ export default function PlanDialog({ id, open, onOpenChange, onCreate }: Prop) {
         role: plan.role,
         features: [...plan.features]
           .sort((a, b) => a.displayOrder - b.displayOrder)
-          .map(({ featureName, displayOrder }) => ({
+          .map(({ featureName, featureKey, featureValue, displayOrder }) => ({
             featureName,
+            featureKey: featureKey ?? null,
+            featureValue: featureValue ?? null,
             displayOrder,
           })),
         pricingOptions: plan.pricingOptions.map(({ price, billingCycle }) => ({
@@ -172,7 +174,7 @@ export default function PlanDialog({ id, open, onOpenChange, onCreate }: Prop) {
                   </div>
                   <Textarea placeholder="Description" className="resize-none border-0! text-xs sm:text-sm bg-card outline-0! ring-0!" {...register("description")} />
                   <PricingOptionsField control={control} register={register} />
-                  <FeatureOptionsField control={control} register={register} />
+                  <FeatureOptionsField control={control} register={register} setValue={setValue} />
                 </div>
 
                 {/* Fixed bottom CTA */}

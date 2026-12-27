@@ -32,6 +32,8 @@ public class PlanMapper {
         request.features().forEach(feature -> {
             PlanFeature planFeature = PlanFeature.builder()
                     .featureName(feature.featureName())
+                    .featureKey(feature.featureKey())
+                    .featureValue(feature.featureValue())
                     .displayOrder(feature.displayOrder())
                     .active(true)
                     .plan(plan)
@@ -67,6 +69,8 @@ public class PlanMapper {
         request.features().forEach(feature -> {
             PlanFeature planFeature = PlanFeature.builder()
                     .featureName(feature.featureName())
+                    .featureKey(feature.featureKey())
+                    .featureValue(feature.featureValue())
                     .displayOrder(feature.displayOrder())
                     .active(true)
                     .plan(plan)
@@ -126,6 +130,8 @@ public class PlanMapper {
                 .map(feature -> PlanResponse.FeatureResponse.builder()
                         .id(feature.getId())
                         .featureName(feature.getFeatureName())
+                        .featureKey(feature.getFeatureKey())
+                        .featureValue(feature.getFeatureValue())
                         .displayOrder(feature.getDisplayOrder())
                         .build())
                 .toList();

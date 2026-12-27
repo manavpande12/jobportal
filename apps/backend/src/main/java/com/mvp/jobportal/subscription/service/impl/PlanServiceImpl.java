@@ -9,10 +9,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.mvp.jobportal.common.exception.ConflictException;
 import com.mvp.jobportal.common.exception.ResourceNotFoundException;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.dto.plan.PlanRequest;
 import com.mvp.jobportal.subscription.dto.plan.PlanResponse;
 import com.mvp.jobportal.subscription.dto.plan.PlanStatusRequest;
 import com.mvp.jobportal.subscription.entity.Plan;
+import com.mvp.jobportal.subscription.entity.UserSubscription;
 import com.mvp.jobportal.subscription.enums.PlanStatus;
 import com.mvp.jobportal.subscription.enums.SubscriptionStatus;
 import com.mvp.jobportal.subscription.mapper.PlanMapper;
@@ -29,6 +31,7 @@ public class PlanServiceImpl implements PlanService {
     private final PlanRepository planRepository;
     private final PlanMapper planMapper;
     private final UserSubscriptionRepository userSubscriptionRepository;
+    private final EntitlementService entitlementService;
 
     @Override
     @Transactional
@@ -74,6 +77,12 @@ public class PlanServiceImpl implements PlanService {
                         inactivePricingIds,
                         SubscriptionStatus.PENDING,
                         SubscriptionStatus.FAILED);
+            }
+
+            List<UserSubscription> activeSubs = userSubscriptionRepository
+                    .findByPlan_IdAndStatus(plan.getId(), SubscriptionStatus.ACTIVE);
+            for (UserSubscription sub : activeSubs) {
+                entitlementService.syncForSubscription(sub);
             }
         }
     }

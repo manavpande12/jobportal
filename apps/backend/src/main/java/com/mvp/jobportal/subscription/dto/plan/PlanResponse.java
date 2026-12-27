@@ -37,6 +37,8 @@ public record PlanResponse(
     public record FeatureResponse(
             UUID id,
             String featureName,
+            String featureKey,
+            String featureValue,
             Integer displayOrder) {
     }
 

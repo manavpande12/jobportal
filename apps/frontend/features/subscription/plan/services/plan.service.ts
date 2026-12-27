@@ -2,7 +2,6 @@ import { api } from "@/common/lib/api";
 import {
   PlanRequest,
   PlanResponse,
-  PlanStatus,
   PlanStatusRequest,
 } from "../types/plan.types";
 import { ApiResponse } from "@/common/types/api.types";

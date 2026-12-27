@@ -35,10 +35,13 @@ public class ApplicationMapper {
                 .build();
     }
 
-    public ApplicationResponse toResponse(Application application, Map<UUID, JobSeekerProfile> profiles) {
+    public ApplicationResponse toResponse(Application application, Map<UUID, JobSeekerProfile> profiles,
+            Set<UUID> featuredUserIds, Set<UUID> highlightedUserIds) {
         User user = application.getUser();
         JobPost jobPost = application.getJobPost();
         JobSeekerProfile profile = profiles.get(user.getId());
+        boolean featured = featuredUserIds != null && featuredUserIds.contains(user.getId());
+        boolean highlighted = highlightedUserIds != null && highlightedUserIds.contains(user.getId());
 
         Set<Skill> requiredSkills = jobPost.getSkills() != null ? jobPost.getSkills() : Set.of();
         Set<Long> candidateSkillIds = profile != null && profile.getSkills() != null
@@ -56,7 +59,7 @@ public class ApplicationMapper {
         return ApplicationResponse.builder()
                 .id(application.getId())
                 .jobPost(toResponse(jobPost))
-                .jobseeker(toResponse(user, profile))
+                .jobseeker(toResponse(user, profile, featured, highlighted))
                 .appliedAt(application.getAppliedAt())
                 .status(application.getStatus())
                 .matchedSkillsCount(matchedCount)
@@ -76,7 +79,7 @@ public class ApplicationMapper {
                 .build();
     }
 
-    private JobSeekerResponse toResponse(User user, JobSeekerProfile profile) {
+    private JobSeekerResponse toResponse(User user, JobSeekerProfile profile, boolean featured, boolean highlighted) {
         return JobSeekerResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
@@ -84,6 +87,8 @@ public class ApplicationMapper {
                 .lastName(user.getLastName())
                 .headline(profile != null ? profile.getHeadline() : null)
                 .skills(skillMapper.toResponseList(profile != null ? profile.getSkills() : null))
+                .featured(featured)
+                .highlighted(highlighted)
                 .build();
     }
 

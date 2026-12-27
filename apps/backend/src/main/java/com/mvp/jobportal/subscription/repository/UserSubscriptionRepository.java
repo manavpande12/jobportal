@@ -24,6 +24,8 @@ public interface UserSubscriptionRepository extends JpaRepository<UserSubscripti
 
         boolean existsByUser_IdAndStatusIn(UUID userId, Collection<SubscriptionStatus> statuses);
 
+        List<UserSubscription> findByPlan_IdAndStatus(UUID planId, SubscriptionStatus status);
+
         @Modifying(flushAutomatically = true, clearAutomatically = true)
         @Query("""
                             UPDATE UserSubscription s

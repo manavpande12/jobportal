@@ -38,6 +38,10 @@ public record PlanRequest(
 
                         @NotBlank @Size(max = 255) String featureName,
 
+                        @Size(max = 50) String featureKey,
+
+                        @Size(max = 100) String featureValue,
+
                         @NotNull @PositiveOrZero Integer displayOrder
 
         ) {

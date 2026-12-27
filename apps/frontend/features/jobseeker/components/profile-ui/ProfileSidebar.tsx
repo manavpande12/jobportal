@@ -1,5 +1,6 @@
 "use client";
 
+import { FeaturedBadge } from "@/common/components/featured-badge";
 import InfoItem from "@/common/components/info-item";
 import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
 import { Button } from "@/common/components/ui/button";
@@ -37,6 +38,8 @@ const ProfileSidebar = ({
           <h1 className="mt-2.5 text-lg font-bold leading-tight text-foreground">
             {data.firstName ?? "No"} {data.lastName ?? "Name"}
           </h1>
+
+          {data.featured && <FeaturedBadge className="mt-1.5" />}
 
           <span className="mt-0.5 line-clamp-1 text-xs font-medium text-muted-foreground">
             {data.headline || "Job Seeker"}

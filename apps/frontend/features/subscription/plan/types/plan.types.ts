@@ -15,6 +15,8 @@ export enum BillingCycle {
 
 export type FeatureRequest = {
   featureName: string;
+  featureKey?: string | null;
+  featureValue?: string | null;
   displayOrder: number;
 };
 
@@ -38,6 +40,8 @@ export type PlanRequest = {
 export type FeatureResponse = {
   id: string;
   featureName: string;
+  featureKey?: string | null;
+  featureValue?: string | null;
   displayOrder: number;
 };
 

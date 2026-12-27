@@ -12,6 +12,13 @@ export enum SubscriptionStatus {
   Failed = "FAILED",
 }
 
+export enum FeatureKey {
+  FeaturedBadge = "FEATURED_BADGE",
+  EarlyJobAccess = "EARLY_JOB_ACCESS",
+}
+
+export type UserEntitlementsMap = Partial<Record<FeatureKey, string>>;
+
 export const SubscriptionStatusStyles: Record<SubscriptionStatus, string> = {
   [SubscriptionStatus.Pending]: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
   [SubscriptionStatus.Active]: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",

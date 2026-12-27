@@ -55,6 +55,10 @@ export const planSchema = z.object({
           .min(PLAN_LIMITS.FEATURE_NAME.MIN, `Feature name must be ${PLAN_LIMITS.FEATURE_NAME.MIN} - ${PLAN_LIMITS.FEATURE_NAME.MAX} chars`)
           .max(PLAN_LIMITS.FEATURE_NAME.MAX, `Feature name must be ${PLAN_LIMITS.FEATURE_NAME.MIN} - ${PLAN_LIMITS.FEATURE_NAME.MAX} chars`),
 
+        featureKey: z.string().nullable().optional(),
+
+        featureValue: z.string().max(100).nullable().optional(),
+
         displayOrder: z.number().int("Display order must be an integer").min(0, "Display order cannot be negative"),
       }),
     )

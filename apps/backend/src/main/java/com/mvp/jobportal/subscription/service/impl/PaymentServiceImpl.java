@@ -26,6 +26,7 @@ import com.mvp.jobportal.subscription.gateway.dto.GatewayOrderResponse;
 import com.mvp.jobportal.subscription.gateway.dto.GatewayVerificationRequest;
 import com.mvp.jobportal.subscription.gateway.dto.GatewayVerificationResponse;
 import com.mvp.jobportal.subscription.mapper.PaymentMapper;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.repository.PaymentRepository;
 import com.mvp.jobportal.subscription.repository.UserSubscriptionRepository;
 import com.mvp.jobportal.subscription.service.PaymentService;
@@ -43,6 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final UserSubscriptionRepository userSubscriptionRepository;
     private final PaymentMapper paymentMapper;
     private final PaymentGatewayFactory paymentGatewayFactory;
+    private final EntitlementService entitlementService;
 
     @Override
     @Transactional
@@ -197,6 +199,7 @@ public class PaymentServiceImpl implements PaymentService {
             subscription.setStartDate(now);
             subscription.setEndDate(calculateEndDate(now, subscription.getPricing().getBillingCycle(),
                     subscription.getPricing().getValidityDays()));
+            entitlementService.syncForSubscription(subscription);
         }
 
         return paymentMapper.toResponse(payment);

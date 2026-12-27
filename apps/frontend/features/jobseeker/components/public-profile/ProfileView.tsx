@@ -4,6 +4,7 @@ import { getColorFromText, hsl } from "@/common/constants/color";
 import { Download, FileText, Mail, Share2, Sparkles, UserRound } from "lucide-react";
 import { useGetJobSeekerPublicProfile } from "../../hooks/useJobSeekerProfile";
 import UserNotFound from "@/features/shared/components/UserNotFound";
+import { FeaturedBadge } from "@/common/components/featured-badge";
 import InitialsAvatar from "@/common/components/initials-avatar";
 import InfoItem from "@/common/components/info-item";
 import ProfileSection from "@/common/components/profile-section";
@@ -77,13 +78,16 @@ export default function ProfileView({ id }: Prop) {
                 <p className="text-sm text-muted-foreground sm:text-base">
                   {data.headline || "Job Seeker"}
                 </p>
-                <Badge
-                  variant="outline"
-                  className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold"
-                >
-                  <UserRound className="size-3.5" />
-                  Candidate
-                </Badge>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold"
+                  >
+                    <UserRound className="size-3.5" />
+                    Candidate
+                  </Badge>
+                  {data.featured && <FeaturedBadge label="Featured Candidate" className="px-3 py-0.5 text-xs" />}
+                </div>
               </div>
             </div>
 

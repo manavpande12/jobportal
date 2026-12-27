@@ -17,7 +17,7 @@ type Prop = {
 export default function PlanCard({ plan, onEdit }: Prop) {
   return (
     <Card
-      className={clsx("relative flex h-128 flex-col bg-background  rounded-2xl", {
+      className={clsx("relative flex h-128 min-w-0 flex-col bg-background rounded-2xl", {
         "border-primary ring-2 ring-primary shadow-lg shadow-primary/10": plan.highlighted,
       })}
     >
@@ -29,8 +29,12 @@ export default function PlanCard({ plan, onEdit }: Prop) {
         </Badge>
       )}
 
-      {/* Highlight glow */}
-      {plan.highlighted && <div className="pointer-events-none absolute -right-20 -bottom-20 size-72 rounded-full bg-primary/10 blur-[100px]" />}
+      {/* Highlight glow (clipped so it never causes horizontal overflow) */}
+      {plan.highlighted && (
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl">
+          <div className="absolute -right-20 -bottom-20 size-72 rounded-full bg-primary/10 blur-[100px]" />
+        </div>
+      )}
 
       {/* Header */}
       <CardHeader className="shrink-0 space-y-3">

@@ -2,6 +2,7 @@
 package com.mvp.jobportal.subscription.controller;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.http.ResponseEntity;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.mvp.jobportal.common.dto.ApiResponse;
 import com.mvp.jobportal.common.util.SecurityUtils;
+import com.mvp.jobportal.entitlement.service.EntitlementService;
 import com.mvp.jobportal.subscription.dto.subscription.SubscriptionRequest;
 import com.mvp.jobportal.subscription.dto.subscription.SubscriptionResponse;
 import com.mvp.jobportal.subscription.service.UserSubscriptionService;
@@ -25,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class UserSubscriptionController {
 
     private final UserSubscriptionService userSubscriptionService;
+    private final EntitlementService entitlementService;
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
     @PostMapping
@@ -50,5 +53,13 @@ public class UserSubscriptionController {
         UUID userId = SecurityUtils.getAuthenticatedUserId();
         SubscriptionResponse subscription = userSubscriptionService.cancelSubscription(userId, subscriptionId);
         return ResponseEntity.ok(ApiResponse.success("Subscription cancelled successfully.", subscription));
+    }
+
+    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
+    @GetMapping("/me/entitlements")
+    public ResponseEntity<ApiResponse<Map<String, String>>> getMyEntitlements() {
+        UUID userId = SecurityUtils.getAuthenticatedUserId();
+        Map<String, String> entitlements = entitlementService.getUserEntitlements(userId);
+        return ResponseEntity.ok(ApiResponse.success("Entitlements fetched successfully.", entitlements));
     }
 }
