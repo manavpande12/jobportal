@@ -41,6 +41,8 @@ public class SecurityConfig {
                                                 .accessDeniedHandler(customAccessDeniedHandler)
                                                 .authenticationEntryPoint(customAuthenticationEntryPoint))
                                 .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers("/api/auth/sessions/**")
+                                                .authenticated()
                                                 .requestMatchers(
                                                                 "/api/auth/**", "/api/otp/**", "/api/jobs/**",
                                                                 "/api/companies/public/**",

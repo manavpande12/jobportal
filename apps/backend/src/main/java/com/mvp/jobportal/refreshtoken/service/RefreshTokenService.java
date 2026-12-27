@@ -1,7 +1,9 @@
 package com.mvp.jobportal.refreshtoken.service;
 
+import java.util.List;
 import java.util.UUID;
 
+import com.mvp.jobportal.refreshtoken.dto.SessionResponse;
 import com.mvp.jobportal.refreshtoken.entity.RefreshToken;
 import com.mvp.jobportal.user.entity.User;
 
@@ -20,4 +22,10 @@ public interface RefreshTokenService {
     void revokeAllUserTokens(UUID userId);
 
     void revokeSession(String sessionId);
+
+    List<SessionResponse> getActiveSessions(UUID userId, String currentSessionId);
+
+    void revokeUserSession(UUID userId, String sessionId);
+
+    void revokeOtherSessions(UUID userId, String currentSessionId);
 }

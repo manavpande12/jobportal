@@ -5,10 +5,15 @@ import com.mvp.jobportal.auth.dto.ForgotPasswordRequest;
 import com.mvp.jobportal.auth.dto.LoginRequest;
 import com.mvp.jobportal.auth.dto.RegisterRequest;
 import com.mvp.jobportal.auth.service.AuthService;
+import com.mvp.jobportal.common.enums.ErrorCode;
+import com.mvp.jobportal.common.exception.ForbiddenException;
+import com.mvp.jobportal.common.exception.UnauthorizedException;
+import com.mvp.jobportal.common.security.jwt.JwtService;
 import com.mvp.jobportal.jobseeker.service.JobSeekerProfileService;
 import com.mvp.jobportal.otp.dto.InValidateOtpRequest;
 import com.mvp.jobportal.otp.service.OtpService;
 import com.mvp.jobportal.recruiter.service.RecruiterProfileService;
+import com.mvp.jobportal.refreshtoken.dto.SessionResponse;
 import com.mvp.jobportal.refreshtoken.entity.RefreshToken;
 import com.mvp.jobportal.refreshtoken.repository.RefreshTokenRepository;
 import com.mvp.jobportal.refreshtoken.service.RefreshTokenService;
@@ -18,17 +23,14 @@ import com.mvp.jobportal.user.entity.User;
 import com.mvp.jobportal.user.enums.RoleType;
 import com.mvp.jobportal.user.repository.UserRepository;
 import com.mvp.jobportal.user.service.UserService;
-import com.mvp.jobportal.common.enums.ErrorCode;
-import com.mvp.jobportal.common.exception.*;
-import com.mvp.jobportal.common.security.jwt.JwtService;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-
-import java.util.UUID;
-
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -46,11 +48,9 @@ public class AuthServiceImpl implements AuthService {
     @Transactional
     @Override
     public void register(RegisterRequest request) {
-        // InValidate OTP
         InValidateOtpRequest inValidateOtpRequest = InValidateOtpRequest.builder().email(request.email()).build();
         otpService.inValidateOtp(inValidateOtpRequest);
 
-        // Create User
         CreateUserRequest createUserRequest = CreateUserRequest.builder()
                 .firstName(request.firstName())
                 .lastName(request.lastName())
@@ -60,7 +60,6 @@ public class AuthServiceImpl implements AuthService {
                 .build();
         User user = userService.create(createUserRequest);
 
-        // Create Profile Based on Role
         if (request.role() == RoleType.ROLE_JOB_SEEKER) {
             jobSeekerProfileService.create(user);
         }
@@ -68,7 +67,6 @@ public class AuthServiceImpl implements AuthService {
         if (request.role() == RoleType.ROLE_RECRUITER) {
             recruiterProfileService.create(user);
         }
-
     }
 
     @Transactional
@@ -87,9 +85,9 @@ public class AuthServiceImpl implements AuthService {
             throw new ForbiddenException("Account is deleted or suspended.");
         }
 
-        String accessToken = jwtService.generateAccessToken(user);
-        String refreshTokenValue = refreshTokenService.generateRefreshToken();
         String sessionId = UUID.randomUUID().toString();
+        String accessToken = jwtService.generateAccessToken(user, sessionId);
+        String refreshTokenValue = refreshTokenService.generateRefreshToken();
         refreshTokenService.createRefreshToken(user, request, refreshTokenValue, sessionId);
         return new AuthPayload(accessToken, refreshTokenValue);
     }
@@ -107,17 +105,14 @@ public class AuthServiceImpl implements AuthService {
             throw new ForbiddenException("Account is deleted or suspended.");
         }
 
-        // InValidate OTP
         InValidateOtpRequest inValidateOtpRequest = InValidateOtpRequest.builder().email(request.email()).build();
         otpService.inValidateOtp(inValidateOtpRequest);
 
-        // Update Password
         UpdatePasswordRequest updatePasswordRequest = UpdatePasswordRequest.builder()
                 .password(request.newPassword())
                 .build();
         userService.updatePassword(user.getId(), updatePasswordRequest);
 
-        // InValidate Session
         refreshTokenRepository.deleteByUser(user);
     }
 
@@ -126,10 +121,10 @@ public class AuthServiceImpl implements AuthService {
     public void logout(HttpServletRequest request) {
         String refreshTokenValue = jwtService.extractTokenFromCookies(request, "refreshToken");
         if (refreshTokenValue == null || refreshTokenValue.isBlank()) {
-            throw new UnauthorizedException("Refresh token missing", ErrorCode.REFRESH_TOKEN_EXPIRED);
+            return;
         }
-        RefreshToken refreshToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
-        refreshTokenService.revokeSession(refreshToken.getSessionId());
+        refreshTokenRepository.findByToken(refreshTokenValue)
+                .ifPresent(rt -> refreshTokenService.revokeSession(rt.getSessionId()));
     }
 
     @Transactional
@@ -140,22 +135,52 @@ public class AuthServiceImpl implements AuthService {
             throw new UnauthorizedException("Refresh token missing", ErrorCode.REFRESH_TOKEN_EXPIRED);
         }
 
-        // Validate
         RefreshToken refreshToken = refreshTokenService.validateRefreshToken(refreshTokenValue);
         User user = refreshToken.getUser();
 
-        // Get Old Session
-        String sessionId = refreshToken.getSessionId();
+        if (user.isDeleted()) {
+            refreshTokenService.revokeSession(refreshToken.getSessionId());
+            throw new ForbiddenException("Account is deleted or suspended.");
+        }
 
-        // Revoked
+        String sessionId = refreshToken.getSessionId();
         refreshTokenService.revokeRefreshToken(refreshToken);
 
-        // Create
         String newRefreshTokenValue = refreshTokenService.generateRefreshToken();
-        String newAccessToken = jwtService.generateAccessToken(user);
+        String newAccessToken = jwtService.generateAccessToken(user, sessionId);
         refreshTokenService.createRefreshToken(user, request, newRefreshTokenValue, sessionId);
 
         return new AuthPayload(newAccessToken, newRefreshTokenValue);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<SessionResponse> getActiveSessions(UUID userId, HttpServletRequest request) {
+        String currentSessionId = extractCurrentSessionId(request);
+        return refreshTokenService.getActiveSessions(userId, currentSessionId);
+    }
+
+    @Override
+    @Transactional
+    public void revokeSession(UUID userId, String sessionId) {
+        refreshTokenService.revokeUserSession(userId, sessionId);
+    }
+
+    @Override
+    @Transactional
+    public void revokeOtherSessions(UUID userId, HttpServletRequest request) {
+        String currentSessionId = extractCurrentSessionId(request);
+        refreshTokenService.revokeOtherSessions(userId, currentSessionId);
+    }
+
+    private String extractCurrentSessionId(HttpServletRequest request) {
+        String token = jwtService.extractTokenFromCookies(request, "refreshToken");
+        if (token == null || token.isBlank()) {
+            return null;
+        }
+        return refreshTokenRepository.findByToken(token)
+                .map(RefreshToken::getSessionId)
+                .orElse(null);
     }
 
 }

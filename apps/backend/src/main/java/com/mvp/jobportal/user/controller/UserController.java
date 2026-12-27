@@ -5,8 +5,10 @@ import com.mvp.jobportal.user.dto.UserResponse;
 import com.mvp.jobportal.user.enums.RoleType;
 import com.mvp.jobportal.user.service.UserService;
 import com.mvp.jobportal.common.dto.ApiResponse;
+import com.mvp.jobportal.common.security.jwt.JwtService;
 import com.mvp.jobportal.common.util.SecurityUtils;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import java.util.UUID;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final JwtService jwtService;
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER', 'ADMIN')")
     @GetMapping("/me")
@@ -29,14 +32,23 @@ public class UserController {
         return ResponseEntity.ok(ApiResponse.success("User fetched successfully.", userResponse));
     }
 
-    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
     @PutMapping("/change-password")
     public ResponseEntity<ApiResponse<?>> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
         UUID userId = SecurityUtils.getAuthenticatedUserId();
         userService.changePassword(userId, request);
         return ResponseEntity.ok(
                 ApiResponse.success("Password changed successfully.", null));
+    }
 
+    @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER')")
+    @DeleteMapping("/me")
+    public ResponseEntity<ApiResponse<Void>> deleteOwnAccount(HttpServletResponse response) {
+        UUID userId = SecurityUtils.getAuthenticatedUserId();
+        userService.deleteOwnAccount(userId);
+        jwtService.clearCookie(response, "refreshToken");
+        jwtService.clearCookie(response, "accessToken");
+        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully.", null));
     }
 
     @PreAuthorize("hasAnyRole('JOB_SEEKER', 'RECRUITER', 'ADMIN')")

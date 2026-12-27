@@ -1,10 +1,9 @@
-import LogOutCard from "@/features/jobseeker/components/settings/logout-card";
+import SettingsShell from "@/features/settings/components/SettingsShell";
 
-const Settings = () => {
+export default function AdminSettingsPage() {
   return (
-    <div className="flex h-full flex-col gap-4 bg-background rounded-xl p-6">
-      <LogOutCard />
+    <div className="flex flex-1 flex-col py-2">
+      <SettingsShell />
     </div>
   );
-};
-export default Settings;
+}

@@ -3,6 +3,7 @@
 import { Button } from "@/common/components/ui/button";
 import { Send } from "lucide-react";
 import { useApplyForJob, useHasApplied } from "@/features/application/hooks/useApplication";
+import { isPushEnabledLocally, sendBrowserNotification } from "@/features/settings/utils/notifications";
 import { toast } from "sonner";
 import { showApiError } from "@/common/utils/show-api-error";
 
@@ -19,6 +20,9 @@ export default function JobApplicationAction({ jobPostId, isActive, style, }: Pr
         try {
             const res = await mutateAsync(jobPostId)
             toast.success(res.message ?? "Application submitted successfully.");
+            if (isPushEnabledLocally()) {
+                sendBrowserNotification("Application Submitted", "Your job application has been sent successfully!");
+            }
         }
         catch (err: unknown) {
             showApiError(err);

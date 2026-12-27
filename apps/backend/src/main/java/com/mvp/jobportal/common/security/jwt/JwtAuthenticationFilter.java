@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mvp.jobportal.common.dto.ApiResponse;
 import com.mvp.jobportal.common.enums.ErrorCode;
 import com.mvp.jobportal.common.security.CustomUserDetails;
+import com.mvp.jobportal.refreshtoken.repository.RefreshTokenRepository;
 
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
@@ -26,12 +27,13 @@ import java.util.UUID;
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final ObjectMapper objectMapper;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, @NonNull HttpServletResponse response,
             @NonNull FilterChain filterChain) throws ServletException, IOException {
         String path = request.getServletPath();
-        if (path.startsWith("/api/auth/")) {
+        if (path.startsWith("/api/auth/") && !path.startsWith("/api/auth/sessions")) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -48,8 +50,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String userEmail = claims.getSubject();
             String userIdStr = claims.get("userId", String.class);
             String role = claims.get("role", String.class);
+            String sessionId = claims.get("sessionId", String.class);
             if (userIdStr == null || role == null) {
                 throw new RuntimeException("Invalid token claims");
+            }
+            if (sessionId != null && !sessionId.isBlank()
+                    && !refreshTokenRepository.existsBySessionIdAndRevokedFalse(sessionId)) {
+                jwtService.clearCookie(response, "accessToken");
+                jwtService.clearCookie(response, "refreshToken");
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setContentType("application/json;charset=UTF-8");
+                objectMapper.writeValue(
+                        response.getWriter(),
+                        ApiResponse.error("Session has been revoked. Please sign in again.", 401,
+                                ErrorCode.REFRESH_TOKEN_EXPIRED, null));
+                return;
             }
             UUID userId = UUID.fromString(userIdStr);
             var context = SecurityContextHolder.getContext();

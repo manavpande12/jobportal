@@ -2,6 +2,7 @@ package com.mvp.jobportal.user.service.impl;
 
 import com.mvp.jobportal.common.exception.BadRequestException;
 import com.mvp.jobportal.common.exception.ConflictException;
+import com.mvp.jobportal.common.exception.ForbiddenException;
 import com.mvp.jobportal.common.exception.ResourceNotFoundException;
 import com.mvp.jobportal.refreshtoken.repository.RefreshTokenRepository;
 import com.mvp.jobportal.user.dto.ChangePasswordRequest;
@@ -36,6 +37,10 @@ public class UserServiceImpl implements UserService {
         User user = userRepository.findActiveUserById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
+        if (user.getRole() == RoleType.ROLE_ADMIN) {
+            throw new ForbiddenException("Admin password cannot be changed from settings.");
+        }
+
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw new BadRequestException("Current password is wrong.");
         }
@@ -47,6 +52,21 @@ public class UserServiceImpl implements UserService {
         user.setPassword(passwordEncoder.encode(request.newPassword()));
 
         refreshTokenRepository.deleteByUser(user); // invalidate sessions
+    }
+
+    @Transactional
+    @Override
+    public void deleteOwnAccount(UUID userId) {
+        User user = userRepository.findActiveUserById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        if (user.getRole() == RoleType.ROLE_ADMIN) {
+            throw new ForbiddenException("Admin accounts cannot be deleted from settings.");
+        }
+
+        user.setDeleted(true);
+        userRepository.save(user);
+        refreshTokenRepository.deleteByUser(user);
     }
 
     @Override

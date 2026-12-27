@@ -26,4 +26,8 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshToken, Long
     List<RefreshToken> findAllByUserIdAndRevokedFalse(UUID userId);
 
     List<RefreshToken> findAllBySessionIdAndRevokedFalse(String sessionId);
+
+    List<RefreshToken> findAllByUserIdAndSessionIdAndRevokedFalse(UUID userId, String sessionId);
+
+    boolean existsBySessionIdAndRevokedFalse(String sessionId);
 }

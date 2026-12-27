@@ -20,6 +20,8 @@ public interface UserService {
 
     void changePassword(UUID id, ChangePasswordRequest request);
 
+    void deleteOwnAccount(UUID id);
+
     void updatePassword(UUID id, UpdatePasswordRequest request);
 
     RoleType getRoleById(UUID id);

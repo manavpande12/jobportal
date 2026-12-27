@@ -8,6 +8,6 @@ export const createSubscription = async (request: SubscriptionRequest) => {
 };
 
 export const getMySubscriptions = async () => {
-  const res = await api.post<ApiResponse<SubscriptionResponse[]>>("/subscriptions/me");
+  const res = await api.get<ApiResponse<SubscriptionResponse[]>>("/subscriptions/me");
   return res.data;
 };

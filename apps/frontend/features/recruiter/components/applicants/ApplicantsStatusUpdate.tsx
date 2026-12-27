@@ -6,6 +6,7 @@ import { APPLICATION_STATUS_CONFIG, ApplicationStatus } from "@/features/applica
 
 import { hsl } from "@/common/constants/color";
 import { useUpdateApplicationStatus } from "@/features/application/hooks/useApplication";
+import { isPushEnabledLocally, sendBrowserNotification } from "@/features/settings/utils/notifications";
 import { toast } from "sonner";
 import { showApiError } from "@/common/utils/show-api-error";
 
@@ -24,6 +25,12 @@ export default function ApplicantsStatusUpdate({ id, status }: Prop) {
         data: { status: newStatus },
       });
       toast.success(res.message ?? "Application status updated.");
+      if (isPushEnabledLocally()) {
+        sendBrowserNotification(
+          "Application Status Updated",
+          `Applicant moved to ${APPLICATION_STATUS_CONFIG[newStatus].label}.`
+        );
+      }
     } catch (err: unknown) {
       showApiError(err);
     }

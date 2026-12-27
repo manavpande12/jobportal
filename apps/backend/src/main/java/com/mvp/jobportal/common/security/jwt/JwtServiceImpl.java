@@ -33,10 +33,20 @@ public class JwtServiceImpl implements JwtService {
     }
 
     public String generateAccessToken(User user) {
-        return Jwts.builder()
+        return generateAccessToken(user, null);
+    }
+
+    public String generateAccessToken(User user, String sessionId) {
+        var builder = Jwts.builder()
                 .subject(user.getEmail())
                 .claim("userId", user.getId().toString())
-                .claim("role", user.getRole().name())
+                .claim("role", user.getRole().name());
+
+        if (sessionId != null && !sessionId.isBlank()) {
+            builder.claim("sessionId", sessionId);
+        }
+
+        return builder
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + 1000 * 60 * 30)) // 30 minutes
                 .issuer("jobportal-app")

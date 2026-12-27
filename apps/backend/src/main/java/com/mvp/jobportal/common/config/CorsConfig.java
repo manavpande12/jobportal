@@ -27,7 +27,8 @@ public class CorsConfig {
                 config.setAllowedHeaders(List.of(
                                 "Authorization",
                                 "Content-Type",
-                                "Accept"));
+                                "Accept",
+                                "X-Browser-Name"));
 
                 config.setExposedHeaders(List.of(
                                 "Authorization" // if you return JWT in header

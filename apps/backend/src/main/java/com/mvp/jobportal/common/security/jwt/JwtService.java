@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 public interface JwtService {
      String generateAccessToken(User user);
 
+     String generateAccessToken(User user, String sessionId);
+
      String extractEmail(String token);
 
      boolean isTokenExpired(String token);
