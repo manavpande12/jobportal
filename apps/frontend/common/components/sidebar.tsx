@@ -43,7 +43,7 @@ const SideBar = ({ role }: { role: RoleType }) => {
             `}
             >
                 <div className="flex justify-between items-center pb-2">
-                    {open && <h1 className="gradient-text text-3xl font-black">JobPortal</h1>}
+                    {open && <h1 className="gradient-text text-3xl font-black">JobXpa</h1>}
                     <Button variant="ghost" className="cursor-pointer hover:scale-95 duration-300" onClick={() => setOpen((prev) => !prev)}>
                         <Sidebar className="w-6! h-6! text-muted-foreground" />
                     </Button>

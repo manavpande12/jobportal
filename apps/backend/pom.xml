@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.mvp</groupId>
-	<artifactId>jobportal</artifactId>
+	<artifactId>jobxpa</artifactId>
 	<version>1.0.0</version>
-	<name>jobportal</name>
-	<description>Production-ready Job Portal backend built with Spring Boot.</description>
+	<name>jobxpa</name>
+	<description>Production-ready JobXpa backend built with Spring Boot.</description>
 	<url/>
 	<licenses>
 		<license/>

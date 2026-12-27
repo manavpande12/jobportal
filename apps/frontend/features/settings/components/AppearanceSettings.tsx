@@ -24,7 +24,7 @@ export default function AppearanceSettings() {
       <div>
         <h2 className="text-lg font-bold text-foreground">Appearance</h2>
         <p className="text-sm text-muted-foreground">
-          Choose how JobPortal looks across your workspace.
+          Choose how JobXpa looks across your workspace.
         </p>
       </div>
 

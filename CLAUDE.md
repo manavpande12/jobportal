@@ -1,4 +1,4 @@
-# CLAUDE.md – JobPortal Project Instructions
+# CLAUDE.md – JobXpa Project Instructions
 
 ## 1. Project Overview
 

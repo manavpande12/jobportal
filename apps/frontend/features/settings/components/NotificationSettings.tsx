@@ -53,7 +53,7 @@ export default function NotificationSettings() {
     if (result === "granted") {
       setEnabled(true);
       toast.success("Push notifications enabled!");
-      sendBrowserNotification("JobPortal", "Push notifications are now active on this device.");
+      sendBrowserNotification("JobXpa", "Push notifications are now active on this device.");
     } else if (result === "denied") {
       setEnabled(false);
       toast.error("Notifications blocked by browser. Enable them in browser site settings.");
@@ -66,7 +66,7 @@ export default function NotificationSettings() {
       return;
     }
     const ok = sendBrowserNotification(
-      "JobPortal Test Alert",
+      "JobXpa Test Alert",
       "Your push notifications are working perfectly!"
     );
     if (ok) {

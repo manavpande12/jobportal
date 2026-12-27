@@ -47,7 +47,7 @@ export default function PublicNavbar({ isTabs = true }: PublicNavbarProps) {
             href="/"
             className="shrink-0 gradient-text text-xl font-black tracking-tight sm:text-2xl"
           >
-            JobPortal
+            JobXpa
           </Link>
 
           {isTabs && (

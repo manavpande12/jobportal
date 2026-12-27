@@ -19,7 +19,7 @@ export const handleRazorpayCheckout: GatewayCheckoutHandler = async ({
     key: checkout.gatewayKeyId,
     amount: Math.round(checkout.amount * 100),
     currency: checkout.currency,
-    name: "JobPortal",
+    name: "JobXpa",
     description: `${planName} subscription`,
     order_id: checkout.gatewayOrderId,
     prefill,

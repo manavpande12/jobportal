@@ -1,0 +1,39 @@
+package com.mvp.jobxpa.jobs.controller;
+
+import java.util.UUID;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.mvp.jobxpa.common.dto.ApiResponse;
+import com.mvp.jobxpa.common.dto.PageResponse;
+import com.mvp.jobxpa.jobs.dto.JobResponse;
+import com.mvp.jobxpa.jobs.dto.JobSearchRequest;
+import com.mvp.jobxpa.jobs.service.JobsService;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+
+@RestController
+@Tag(name = "Public Job")
+@RequestMapping("/api/jobs")
+@RequiredArgsConstructor
+public class JobsController {
+    private final JobsService jobsService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<JobResponse>> getJobPostById(@PathVariable UUID id) {
+        JobResponse post = jobsService.getJobById(id);
+        return ResponseEntity.ok(ApiResponse.success("Job fetched successfully.", post));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<PageResponse<JobResponse>>> searchJobs(@Valid JobSearchRequest request) {
+        PageResponse<JobResponse> page = jobsService.searchJobs(request);
+        return ResponseEntity.ok(ApiResponse.success("Search Job fetched successfully.", page));
+    }
+}

@@ -2,7 +2,7 @@ export const faqs = [
   {
     question: "Do I need to fill out a lengthy profile before applying?",
     answer:
-      "No. JobPortal is built to remove that friction entirely. You create an account with minimal details, upload your resume once, and you're ready to apply. No repetitive forms, no manual entry of experience or education.",
+      "No. JobXpa is built to remove that friction entirely. You create an account with minimal details, upload your resume once, and you're ready to apply. No repetitive forms, no manual entry of experience or education.",
   },
   {
     question: "How does the one-click apply work?",
@@ -20,7 +20,7 @@ export const faqs = [
       "Yes. Remote is one of our popular filters and you can combine it with skills, role type, or location to narrow down exactly what fits your situation.",
   },
   {
-    question: "Is JobPortal free to use for job seekers?",
+    question: "Is JobXpa free to use for job seekers?",
     answer: "Job seekers can browse and apply to opportunities without any cost. Check our Pricing page for details on recruiter and company plans.",
   },
   {
@@ -33,7 +33,7 @@ export const faqs = [
     answer: "Yes. If your profile is visible, recruiters can reach out. You stay in control of your visibility settings at all times.",
   },
   {
-    question: "What makes JobPortal different from LinkedIn or Indeed?",
+    question: "What makes JobXpa different from LinkedIn or Indeed?",
     answer:
       "Speed and simplicity. Most platforms were built for recruiters first - we built this for candidates. No bloated profiles, no repetitive applications, no algorithmic noise. Find it, apply, move on.",
   },

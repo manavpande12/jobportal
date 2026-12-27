@@ -6,7 +6,7 @@ const Footer = () => {
 
                 {/* Left: Brand */}
                 <h1 className="gradient-text text-lg sm:text-xl font-semibold tracking-tight">
-                    JobPortal
+                    JobXpa
                 </h1>
 
                 {/* Center: Links */}
@@ -24,7 +24,7 @@ const Footer = () => {
 
                 {/* Right: Copyright */}
                 <p className="text-xs sm:text-sm text-muted-foreground/70">
-                    © {new Date().getFullYear()} JobPortal
+                    © {new Date().getFullYear()} JobXpa
                 </p>
 
             </div>

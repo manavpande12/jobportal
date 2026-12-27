@@ -1,4 +1,4 @@
-const STORAGE_KEY = "jobportal_push_enabled";
+const STORAGE_KEY = "jobxpa_push_enabled";
 
 export function isPushSupported(): boolean {
   return typeof window !== "undefined" && "Notification" in window;

@@ -6,7 +6,7 @@ const WhyChooseSection = () => {
       <div className="max-w-7xl mx-auto text-center">
         {/* Heading */}
         <h2 className="text-2xl text-center sm:text-5xl lg:text-[80px] font-black leading-none animate-in slide-in-from-left duration-500">
-          Why Choose <span className="gradient-text">JobPortal</span>
+          Why Choose <span className="gradient-text">JobXpa</span>
         </h2>
 
         {/* Features */}

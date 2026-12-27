@@ -1,4 +1,4 @@
-export const SUPPORT_EMAIL = "support@yourjobportal.com";
+export const SUPPORT_EMAIL = "support@jobxpa.com";
 
 export const supportTopics = [
   "Account and profile issues",

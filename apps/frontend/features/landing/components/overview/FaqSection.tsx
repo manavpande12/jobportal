@@ -13,7 +13,7 @@ const FaqSection = () => {
             Frequently Asked <span className="bg-linear-to-r from-primary to-secondary bg-clip-text text-transparent drop-shadow-lg">Questions</span>
           </h2>
           <p className="text-xs sm:text-sm md:text-xl font-semibold text-muted-foreground max-w-7xl mx-auto leading-relaxed  text-center">
-            Everything you need to know about how <span className="highlight-brand font-medium rounded">JobPortal</span> works and why it&apos;s built
+            Everything you need to know about how <span className="highlight-brand font-medium rounded">JobXpa</span> works and why it&apos;s built
             differently.
           </p>
         </div>

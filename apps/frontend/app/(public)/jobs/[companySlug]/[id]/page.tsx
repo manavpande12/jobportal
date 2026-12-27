@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Prop): Promise<Metadata> {
 
   if (!job) {
     return {
-      title: "Job No Longer Available | JobPortal",
+      title: "Job No Longer Available | JobXpa",
       description: "This job posting is currently unavailable or has been closed.",
     };
   }
@@ -35,13 +35,13 @@ export async function generateMetadata({ params }: Prop): Promise<Metadata> {
       title,
       description,
       url: pageUrl,
-      siteName: "Job Portal",
+      siteName: "JobXpa",
       images: [
         {
           url: imageUrl,
           width: 512,
           height: 512,
-          alt: "Job Portal Logo",
+          alt: "JobXpa Logo",
         },
       ],
       type: "website",

@@ -160,7 +160,7 @@ export default function CompanyPublicProfile({ slug }: Props) {
         <div className="rounded-xl border bg-background p-4 shadow-sm">
           <InfoItem
             Icon={Calendar}
-            title="Joined JobPortal"
+            title="Joined JobXpa"
             size="sm"
             rounded="square"
             value={data.createdAt ? format(new Date(data.createdAt), "MMM yyyy") : "—"}
