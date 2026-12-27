@@ -37,7 +37,7 @@ export default function JobPostView() {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <JobPostFilter
         filter={filter}
         isCompanyAdmin={isCompanyAdmin}
@@ -50,7 +50,7 @@ export default function JobPostView() {
         <JobPostList data={data?.content ?? []} isLoading={isLoading} />
       </div>
 
-      <div className="mt-auto">
+      <div className="mt-auto shrink-0">
         <JobPostPagination
           page={data?.number ?? page}
           size={size}

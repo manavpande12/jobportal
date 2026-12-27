@@ -19,8 +19,8 @@ export default function ManagePlans() {
   };
 
   return (
-    <div className="flex min-h-full flex-col gap-4 p-2 sm:p-6">
-      <div className="mx-auto grid h-full w-full max-w-380 grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="flex flex-1 flex-col gap-4">
+      <div className="mx-auto grid w-full max-w-380 grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <PlanDialog id={selectedPlanId} open={open} onOpenChange={setOpen} onCreate={handleCreate} />
 
         {plans?.map((plan) => (

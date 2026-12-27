@@ -53,13 +53,13 @@ export default function ApplicantsView() {
   });
 
   return (
-    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       <ApplicantsStats />
       <ApplicantsFilter filter={filter} onFilterChange={handleFilterChange} onClear={handleClear} />
       <div className="flex flex-1 flex-col">
         <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
       </div>
-      <div className="mt-auto">
+      <div className="mt-auto shrink-0">
         <ApplicantsPagination
           page={page}
           totalPages={applications?.totalPages ?? 0}

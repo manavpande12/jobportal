@@ -10,7 +10,7 @@ export default function HomeDashboard() {
   const { data, isLoading, isError, error } = useGetUser();
 
   if (isLoading) {
-    return <Skeleton className="h-[calc(100vh-7rem)] w-full rounded-xl bg-background" />;
+    return <Skeleton className="min-h-80 flex-1 w-full rounded-xl bg-background" />;
   }
 
   if (isError) {
@@ -32,7 +32,7 @@ export default function HomeDashboard() {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-5 xl:min-h-[calc(100vh-7rem)] xl:flex-row xl:items-stretch">
+    <div className="flex min-w-0 flex-1 flex-col gap-4 xl:flex-row xl:items-stretch">
       <div className="w-full shrink-0 xl:w-80">
         <ProfileSidebar data={data} />
       </div>

@@ -31,7 +31,7 @@ export default function ManageCompanies() {
   );
 
   return (
-    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-3">
       <CompanyStats
         onFilterSelect={({ status, deleted }) => {
           setPage(0);

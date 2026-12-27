@@ -24,10 +24,12 @@ export default function ManageUsers() {
   };
   const { data, isLoading } = useGetAllUsers({ ...filter, search: debouncedSearch || undefined }, { page, size, sort: "createdAt,desc" });
   return (
-    <div className="flex h-full flex-col gap-2">
+    <div className="flex flex-1 flex-col gap-3">
       <UserStats />
       <UserFilter filter={filter} onFilterChange={setFilter} onClear={handleClear} />
-      <UserCard data={data?.content ?? []} loading={isLoading} />
+      <div className="flex flex-1 flex-col">
+        <UserCard data={data?.content ?? []} loading={isLoading} />
+      </div>
       <UserPagination
         page={page}
         totalPages={data?.totalPages ?? 0}

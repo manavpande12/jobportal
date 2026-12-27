@@ -1,5 +1,5 @@
 import { RoleType } from "@/common/types/role.types";
-import { Bolt, BriefcaseBusiness, Building, CirclePlus, CreditCard, FileCheck, Home, Layers, LucideIcon, Search, Settings, Users } from "lucide-react";
+import { Bolt, BriefcaseBusiness, Building, CirclePlus, CreditCard, DollarSign, FileCheck, Home, Layers, LucideIcon, Search, Settings, Users } from "lucide-react";
 export enum AccessType {
   PUBLIC,
   GUEST,
@@ -26,6 +26,7 @@ export const PROTECTED_ROUTES: Record<RoleType, TabsTypes[]> = {
     { label: "Manage Users", path: "/admin/users", icon: Users },
     { label: "Manage Companies", path: "/admin/companies", icon: Building },
     { label: "Manage Plans", path: "/admin/plans", icon: Layers },
+    { label: "Revenue", path: "/admin/revenue", icon: DollarSign },
     { label: "Settings", path: "/admin/settings", icon: Bolt, hide: true },
   ],
 

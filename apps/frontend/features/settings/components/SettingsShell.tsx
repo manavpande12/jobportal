@@ -38,7 +38,7 @@ export default function SettingsShell() {
     activeTab === "security" && isAdmin ? "appearance" : activeTab;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-hidden rounded-2xl border bg-background shadow-sm md:min-h-[calc(100vh-7rem)] md:flex-row">
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col overflow-hidden rounded-2xl border bg-background shadow-sm md:flex-row">
       {/* Left Vertical Tabs (horizontal pills on mobile) */}
       <aside className="shrink-0 border-b bg-card/30 p-3 md:w-60 md:border-b-0 md:border-r md:p-4">
         <p className="mb-3 hidden px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground md:block">

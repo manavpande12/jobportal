@@ -27,7 +27,7 @@ export default function JobApplicantsView({ postId }: Props) {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-7rem)] flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3">
       {/* Header Banner */}
       <div className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-sm">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl highlight-brand">
@@ -50,7 +50,7 @@ export default function JobApplicantsView({ postId }: Props) {
         <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
       </div>
 
-      <div className="mt-auto">
+      <div className="mt-auto shrink-0">
         <ApplicantsPagination
           page={page}
           totalPages={applications?.totalPages ?? 0}

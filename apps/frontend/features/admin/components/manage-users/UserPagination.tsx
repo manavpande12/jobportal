@@ -20,11 +20,11 @@ export default function UserPagination({ page, totalPages, totalElements, size, 
   const end = Math.min((page + 1) * size, totalElements);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3 sm:px-5 sm:py-4">
+    <div className="mt-auto shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl border bg-background px-4 py-3 sm:px-5 sm:py-4">
       {/* Result Count */}
       <p className="shrink-0 text-xs text-muted-foreground sm:text-sm">
         Showing <span className="font-medium text-foreground">{start}</span> to <span className="font-medium text-foreground">{end}</span> of{" "}
-        <span className="font-medium text-foreground">{totalElements}</span> applications
+        <span className="font-medium text-foreground">{totalElements}</span> users
       </p>
 
       {/* Size + Pagination */}

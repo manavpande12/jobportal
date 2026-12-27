@@ -45,7 +45,7 @@ export default function JobPostPage({ id }: Prop) {
 
   if (isLoading || !data) {
     return (
-      <div className="grid flex-1 grid-cols-1 gap-4 xl:h-[calc(100vh-7rem)] xl:grid-cols-12">
+      <div className="grid flex-1 grid-cols-1 gap-4 xl:max-h-[calc(100dvh-6rem)] xl:grid-cols-12">
         <Skeleton className="h-96 rounded-2xl xl:col-span-8 xl:h-full" />
         <div className="flex flex-col gap-3 xl:col-span-4">
           <Skeleton className="h-36 rounded-2xl" />
@@ -73,7 +73,7 @@ export default function JobPostPage({ id }: Prop) {
   const skills = data.skills ?? [];
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:h-[calc(100vh-6rem)] xl:max-h-[calc(100vh-6rem)] xl:grid-cols-12 xl:overflow-hidden">
+    <div className="grid flex-1 grid-cols-1 gap-4 xl:max-h-[calc(100dvh-6rem)] xl:grid-cols-12 xl:overflow-hidden">
       {/* Left: Independently Scrollable Job Description */}
       <article className="flex min-h-0 flex-col overflow-hidden rounded-2xl border bg-background shadow-sm xl:col-span-8 xl:h-full">
         <div className="shrink-0 border-b p-4 sm:p-5">

@@ -1,6 +1,6 @@
 export default function JobPostLayout({ children, }: Readonly<{ children: React.ReactNode; }>) {
     return (
-        <div className="flex min-h-[88vh] flex-col">
+        <div className="flex flex-1 flex-col">
             {children}
         </div>
     );

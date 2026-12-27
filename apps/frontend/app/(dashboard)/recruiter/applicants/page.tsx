@@ -2,7 +2,7 @@ import ApplicantsView from "@/features/recruiter/components/applicants/Applicant
 
 const Applications = () => {
   return (
-    <div className="flex min-h-[88vh] flex-col gap-4 rounded-xl">
+    <div className="flex flex-1 flex-col gap-4 rounded-xl">
       <ApplicantsView />
     </div>
   );
