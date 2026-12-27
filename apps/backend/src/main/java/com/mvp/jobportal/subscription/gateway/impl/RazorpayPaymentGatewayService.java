@@ -14,6 +14,7 @@ import com.razorpay.Utils;
 
 import lombok.RequiredArgsConstructor;
 import com.mvp.jobportal.common.exception.BadRequestException;
+import com.mvp.jobportal.common.geo.CurrencyService;
 import com.mvp.jobportal.subscription.enums.PaymentGateway;
 import com.mvp.jobportal.subscription.enums.PaymentStatus;
 import com.mvp.jobportal.subscription.gateway.PaymentGatewayService;
@@ -28,6 +29,7 @@ import com.mvp.jobportal.subscription.gateway.dto.GatewayVerificationResponse;
 public class RazorpayPaymentGatewayService implements PaymentGatewayService {
     private final RazorpayClient razorpayClient;
     private final RazorpayProperties razorpayProperties;
+    private final CurrencyService currencyService;
 
     @Override
     public String getGatewayKeyId() {
@@ -162,10 +164,18 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
                         .build();
             }
 
-            // 8. Extract Razorpay gateway fee & tax (in minor units) and compute net amount
-            BigDecimal gatewayFee = extractMinorUnitAmount(razorpayPayment, "fee");
-            BigDecimal gatewayTax = extractMinorUnitAmount(razorpayPayment, "tax");
-            BigDecimal netAmount = request.expectedAmount().subtract(gatewayFee);
+            // 8. Extract Razorpay gateway fee & tax (Razorpay India reports fee/tax in INR
+            // paise)
+            BigDecimal gatewayFeeInr = extractMinorUnitAmount(razorpayPayment, "fee");
+            BigDecimal gatewayTaxInr = extractMinorUnitAmount(razorpayPayment, "tax");
+            BigDecimal feeInPaymentCurrency = "INR".equalsIgnoreCase(actualCurrency)
+                    ? gatewayFeeInr
+                    : currencyService.convert(
+                            gatewayFeeInr,
+                            CurrencyService.INR,
+                            actualCurrency,
+                            currencyService.getUsdToInrRate());
+            BigDecimal netAmount = request.expectedAmount().subtract(feeInPaymentCurrency);
 
             // 9. All checks passed
             return GatewayVerificationResponse.builder()
@@ -174,8 +184,8 @@ public class RazorpayPaymentGatewayService implements PaymentGatewayService {
                     .gatewayOrderId(actualOrderId)
                     .gatewayTransactionId(request.gatewayTransactionId())
                     .amount(request.expectedAmount())
-                    .gatewayFee(gatewayFee)
-                    .gatewayTax(gatewayTax)
+                    .gatewayFee(gatewayFeeInr)
+                    .gatewayTax(gatewayTaxInr)
                     .netAmount(netAmount)
                     .currency(actualCurrency)
                     .build();

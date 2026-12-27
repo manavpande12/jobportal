@@ -1,5 +1,7 @@
 package com.mvp.jobportal.common.geo;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -10,6 +12,8 @@ import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -25,13 +29,21 @@ public class CurrencyService {
     public static final String USD = "USD";
     public static final Set<String> SUPPORTED_CURRENCIES = Set.of(INR, USD);
     private static final Duration CACHE_TTL = Duration.ofHours(24);
+    private static final Pattern INR_RATE_PATTERN = Pattern.compile("\"INR\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)");
 
     private final String defaultCountry;
+    private final BigDecimal fallbackUsdToInr;
     private final HttpClient httpClient;
     private final Map<String, CachedCountry> ipCache = new ConcurrentHashMap<>();
+    private volatile CachedRate cachedUsdToInr;
 
-    public CurrencyService(@Value("${app.geo.default-country:IN}") String defaultCountry) {
+    public CurrencyService(
+            @Value("${app.geo.default-country:IN}") String defaultCountry,
+            @Value("${app.currency.usd-to-inr:84.0}") BigDecimal fallbackUsdToInr) {
         this.defaultCountry = normalizeCountry(defaultCountry, "IN");
+        this.fallbackUsdToInr = fallbackUsdToInr != null && fallbackUsdToInr.signum() > 0
+                ? fallbackUsdToInr
+                : new BigDecimal("84.0");
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(2))
                 .build();
@@ -54,6 +66,54 @@ public class CurrencyService {
 
     public boolean isSupportedCurrency(String currency) {
         return currency != null && SUPPORTED_CURRENCIES.contains(currency.trim().toUpperCase());
+    }
+
+    public BigDecimal getUsdToInrRate() {
+        CachedRate current = cachedUsdToInr;
+        if (current != null && current.expiresAt().isAfter(Instant.now())) {
+            return current.rate();
+        }
+        BigDecimal fetched = fetchLiveUsdToInrRate();
+        cachedUsdToInr = new CachedRate(fetched, Instant.now().plus(CACHE_TTL));
+        return fetched;
+    }
+
+    public BigDecimal convert(BigDecimal amount, String fromCurrency, String toCurrency, BigDecimal usdToInrRate) {
+        if (amount == null || amount.signum() == 0) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        String from = fromCurrency != null && USD.equalsIgnoreCase(fromCurrency.trim()) ? USD : INR;
+        String to = toCurrency != null && USD.equalsIgnoreCase(toCurrency.trim()) ? USD : INR;
+        if (from.equals(to)) {
+            return amount.setScale(2, RoundingMode.HALF_UP);
+        }
+        if (USD.equals(from) && INR.equals(to)) {
+            return amount.multiply(usdToInrRate).setScale(2, RoundingMode.HALF_UP);
+        }
+        return amount.divide(usdToInrRate, 2, RoundingMode.HALF_UP);
+    }
+
+    private BigDecimal fetchLiveUsdToInrRate() {
+        try {
+            HttpRequest httpRequest = HttpRequest.newBuilder()
+                    .uri(URI.create("https://open.er-api.com/v6/latest/USD"))
+                    .timeout(Duration.ofSeconds(2))
+                    .GET()
+                    .build();
+            HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200 && response.body() != null) {
+                Matcher matcher = INR_RATE_PATTERN.matcher(response.body());
+                if (matcher.find()) {
+                    BigDecimal rate = new BigDecimal(matcher.group(1));
+                    if (rate.signum() > 0) {
+                        return rate.setScale(2, RoundingMode.HALF_UP);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            log.debug("FX rate lookup failed, using fallback {}: {}", fallbackUsdToInr, ex.getMessage());
+        }
+        return fallbackUsdToInr.setScale(2, RoundingMode.HALF_UP);
     }
 
     private String resolveCountryCode(HttpServletRequest request) {
@@ -150,5 +210,8 @@ public class CurrencyService {
     }
 
     private record CachedCountry(String countryCode, Instant expiresAt) {
+    }
+
+    private record CachedRate(BigDecimal rate, Instant expiresAt) {
     }
 }

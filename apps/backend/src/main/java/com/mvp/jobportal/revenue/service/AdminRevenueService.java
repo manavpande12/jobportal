@@ -6,7 +6,7 @@ import com.mvp.jobportal.revenue.dto.TopPayerResponse;
 
 public interface AdminRevenueService {
 
-    RevenueOverviewResponse getOverview(String range, Integer year);
+    RevenueOverviewResponse getOverview(String range, Integer year, String currency);
 
-    PageResponse<TopPayerResponse> getTopPayers(int page, int size);
+    PageResponse<TopPayerResponse> getTopPayers(int page, int size, String currency);
 }

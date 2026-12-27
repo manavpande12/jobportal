@@ -1,4 +1,5 @@
 export type RevenueRange = "today" | "7d" | "month" | "year";
+export type RevenueCurrency = "INR" | "USD";
 
 export type RevenuePeriodSummary = {
   gross: number;
@@ -18,6 +19,8 @@ export type RevenueTrendPoint = {
 export type RevenueOverviewResponse = {
   range: RevenueRange;
   year: number;
+  currency: RevenueCurrency;
+  usdToInrRate: number;
   today: RevenuePeriodSummary;
   last7Days: RevenuePeriodSummary;
   thisMonth: RevenuePeriodSummary;

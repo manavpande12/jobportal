@@ -28,19 +28,21 @@ public class AdminRevenueController {
     @GetMapping("/overview")
     public ResponseEntity<ApiResponse<RevenueOverviewResponse>> getOverview(
             @RequestParam(defaultValue = "month") String range,
-            @RequestParam(required = false) Integer year) {
+            @RequestParam(required = false) Integer year,
+            @RequestParam(defaultValue = "INR") String currency) {
         return ResponseEntity.ok(ApiResponse.success(
                 "Revenue overview fetched successfully.",
-                adminRevenueService.getOverview(range, year)));
+                adminRevenueService.getOverview(range, year, currency)));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/top-payers")
     public ResponseEntity<ApiResponse<PageResponse<TopPayerResponse>>> getTopPayers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size) {
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "INR") String currency) {
         return ResponseEntity.ok(ApiResponse.success(
                 "Top payers fetched successfully.",
-                adminRevenueService.getTopPayers(page, size)));
+                adminRevenueService.getTopPayers(page, size, currency)));
     }
 }

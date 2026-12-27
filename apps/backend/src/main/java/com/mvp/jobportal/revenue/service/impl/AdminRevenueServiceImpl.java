@@ -7,18 +7,18 @@ import java.time.Month;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.mvp.jobportal.common.dto.PageResponse;
+import com.mvp.jobportal.common.geo.CurrencyService;
 import com.mvp.jobportal.revenue.dto.RevenueOverviewResponse;
 import com.mvp.jobportal.revenue.dto.RevenuePeriodSummary;
 import com.mvp.jobportal.revenue.dto.RevenueTrendPoint;
@@ -27,6 +27,7 @@ import com.mvp.jobportal.revenue.service.AdminRevenueService;
 import com.mvp.jobportal.subscription.entity.Payment;
 import com.mvp.jobportal.subscription.enums.PaymentStatus;
 import com.mvp.jobportal.subscription.repository.PaymentRepository;
+import com.mvp.jobportal.user.entity.User;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,11 +37,16 @@ import lombok.RequiredArgsConstructor;
 public class AdminRevenueServiceImpl implements AdminRevenueService {
 
     private static final DateTimeFormatter DAY_LABEL = DateTimeFormatter.ofPattern("dd MMM");
+
     private final PaymentRepository paymentRepository;
+    private final CurrencyService currencyService;
 
     @Override
-    public RevenueOverviewResponse getOverview(String range, Integer year) {
+    public RevenueOverviewResponse getOverview(String range, Integer year, String currency) {
         String normalizedRange = normalizeRange(range);
+        String targetCurrency = normalizeCurrency(currency);
+        BigDecimal usdToInrRate = currencyService.getUsdToInrRate();
+
         LocalDate today = LocalDate.now();
         int selectedYear = (year != null && year >= 2000 && year <= today.getYear() + 1) ? year : today.getYear();
 
@@ -57,36 +63,52 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
         return RevenueOverviewResponse.builder()
                 .range(normalizedRange)
                 .year(selectedYear)
-                .today(summarizeBetween(payments, startOfToday, null))
-                .last7Days(summarizeBetween(payments, startOf7Days, null))
-                .thisMonth(summarizeBetween(payments, startOfMonth, null))
-                .thisYear(summarizeBetween(payments, startOfSelectedYear, endOfSelectedYear))
-                .trend(buildTrend(payments, normalizedRange, today, selectedYear))
+                .currency(targetCurrency)
+                .usdToInrRate(usdToInrRate)
+                .today(summarizeBetween(payments, startOfToday, null, targetCurrency, usdToInrRate))
+                .last7Days(summarizeBetween(payments, startOf7Days, null, targetCurrency, usdToInrRate))
+                .thisMonth(summarizeBetween(payments, startOfMonth, null, targetCurrency, usdToInrRate))
+                .thisYear(summarizeBetween(payments, startOfSelectedYear, endOfSelectedYear, targetCurrency, usdToInrRate))
+                .trend(buildTrend(payments, normalizedRange, today, selectedYear, targetCurrency, usdToInrRate))
                 .build();
     }
 
     @Override
-    public PageResponse<TopPayerResponse> getTopPayers(int page, int size) {
+    public PageResponse<TopPayerResponse> getTopPayers(int page, int size, String currency) {
+        String targetCurrency = normalizeCurrency(currency);
+        BigDecimal usdToInrRate = currencyService.getUsdToInrRate();
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 50);
 
-        Page<Object[]> result = paymentRepository.findTopPayers(
-                PaymentStatus.SUCCESS,
-                PageRequest.of(safePage, safeSize));
+        List<Payment> payments = paymentRepository.findByStatus(PaymentStatus.SUCCESS);
+        Map<UUID, PayerAccumulator> byUser = new LinkedHashMap<>();
 
-        Page<TopPayerResponse> mapped = result.map(row -> TopPayerResponse.builder()
-                .userId((UUID) row[0])
-                .fullName(((String) row[1] + " " + (String) row[2]).trim())
-                .email((String) row[3])
-                .totalPaid(toBigDecimal(row[4]))
-                .totalFee(toBigDecimal(row[5]))
-                .totalTax(toBigDecimal(row[6]))
-                .netAmount(toBigDecimal(row[7]))
-                .paymentCount(((Number) row[8]).longValue())
-                .lastPaidAt((LocalDateTime) row[9])
-                .build());
+        for (Payment p : payments) {
+            User user = p.getSubscription().getUser();
+            PayerAccumulator acc = byUser.computeIfAbsent(user.getId(), id -> new PayerAccumulator(user));
+            acc.add(p, currencyService, targetCurrency, usdToInrRate);
+        }
 
-        return PageResponse.of(mapped);
+        List<TopPayerResponse> sorted = byUser.values().stream()
+                .map(PayerAccumulator::toResponse)
+                .sorted(Comparator.comparing(TopPayerResponse::totalPaid).reversed())
+                .toList();
+
+        int totalElements = sorted.size();
+        int totalPages = totalElements == 0 ? 0 : (int) Math.ceil((double) totalElements / safeSize);
+        int fromIndex = Math.min(safePage * safeSize, totalElements);
+        int toIndex = Math.min(fromIndex + safeSize, totalElements);
+        List<TopPayerResponse> slice = sorted.subList(fromIndex, toIndex);
+
+        return new PageResponse<>(
+                slice,
+                safePage,
+                safeSize,
+                totalElements,
+                totalPages,
+                safePage == 0,
+                totalPages == 0 || safePage >= totalPages - 1,
+                slice.isEmpty());
     }
 
     private String normalizeRange(String range) {
@@ -97,7 +119,17 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
         };
     }
 
-    private RevenuePeriodSummary summarizeBetween(List<Payment> payments, LocalDateTime since, LocalDateTime until) {
+    private String normalizeCurrency(String currency) {
+        if (currency == null || currency.isBlank()) return CurrencyService.INR;
+        return CurrencyService.USD.equalsIgnoreCase(currency.trim()) ? CurrencyService.USD : CurrencyService.INR;
+    }
+
+    private RevenuePeriodSummary summarizeBetween(
+            List<Payment> payments,
+            LocalDateTime since,
+            LocalDateTime until,
+            String targetCurrency,
+            BigDecimal usdToInrRate) {
         BigDecimal gross = BigDecimal.ZERO;
         BigDecimal fee = BigDecimal.ZERO;
         BigDecimal tax = BigDecimal.ZERO;
@@ -108,10 +140,11 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
             if (p.getPaidAt() == null || p.getPaidAt().isBefore(since)) continue;
             if (until != null && p.getPaidAt().isAfter(until)) continue;
 
-            BigDecimal amount = safe(p.getAmount());
-            BigDecimal pFee = safe(p.getGatewayFee());
-            BigDecimal pTax = safe(p.getGatewayTax());
-            BigDecimal pNet = p.getNetAmount() != null ? p.getNetAmount() : amount.subtract(pFee);
+            // Razorpay India always reports gatewayFee & gatewayTax in INR
+            BigDecimal amount = currencyService.convert(safe(p.getAmount()), p.getCurrency(), targetCurrency, usdToInrRate);
+            BigDecimal pFee = currencyService.convert(safe(p.getGatewayFee()), CurrencyService.INR, targetCurrency, usdToInrRate);
+            BigDecimal pTax = currencyService.convert(safe(p.getGatewayTax()), CurrencyService.INR, targetCurrency, usdToInrRate);
+            BigDecimal pNet = amount.subtract(pFee);
 
             gross = gross.add(amount);
             fee = fee.add(pFee);
@@ -129,7 +162,13 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
                 .build();
     }
 
-    private List<RevenueTrendPoint> buildTrend(List<Payment> payments, String range, LocalDate today, int selectedYear) {
+    private List<RevenueTrendPoint> buildTrend(
+            List<Payment> payments,
+            String range,
+            LocalDate today,
+            int selectedYear,
+            String targetCurrency,
+            BigDecimal usdToInrRate) {
         Map<String, Bucket> buckets = new LinkedHashMap<>();
 
         if ("today".equals(range)) {
@@ -140,7 +179,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
             for (Payment p : payments) {
                 if (p.getPaidAt() == null || p.getPaidAt().isBefore(start)) continue;
                 int slot = (p.getPaidAt().getHour() / 3) * 3;
-                buckets.get(String.format("%02dh", slot)).add(p);
+                buckets.get(String.format("%02dh", slot)).add(p, currencyService, targetCurrency, usdToInrRate);
             }
         } else if ("7d".equals(range)) {
             for (int i = 6; i >= 0; i--) {
@@ -150,7 +189,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
             for (Payment p : payments) {
                 if (p.getPaidAt() == null || p.getPaidAt().isBefore(start)) continue;
                 Bucket b = buckets.get(p.getPaidAt().toLocalDate().format(DAY_LABEL));
-                if (b != null) b.add(p);
+                if (b != null) b.add(p, currencyService, targetCurrency, usdToInrRate);
             }
         } else if ("year".equals(range)) {
             for (Month month : Month.values()) {
@@ -160,7 +199,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
                 if (p.getPaidAt() == null || p.getPaidAt().getYear() != selectedYear) continue;
                 String label = p.getPaidAt().getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH);
                 Bucket b = buckets.get(label);
-                if (b != null) b.add(p);
+                if (b != null) b.add(p, currencyService, targetCurrency, usdToInrRate);
             }
         } else {
             int daysInMonth = today.getDayOfMonth();
@@ -171,7 +210,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
             for (Payment p : payments) {
                 if (p.getPaidAt() == null || p.getPaidAt().isBefore(start)) continue;
                 Bucket b = buckets.get(String.valueOf(p.getPaidAt().getDayOfMonth()));
-                if (b != null) b.add(p);
+                if (b != null) b.add(p, currencyService, targetCurrency, usdToInrRate);
             }
         }
 
@@ -189,24 +228,70 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
         return value != null ? value : BigDecimal.ZERO;
     }
 
-    private BigDecimal toBigDecimal(Object value) {
-        if (value instanceof BigDecimal bd) return bd;
-        if (value instanceof Number n) return BigDecimal.valueOf(n.doubleValue());
-        return BigDecimal.ZERO;
-    }
-
     private static class Bucket {
         BigDecimal gross = BigDecimal.ZERO;
         BigDecimal net = BigDecimal.ZERO;
         long count = 0;
 
-        void add(Payment p) {
-            BigDecimal amount = p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO;
-            BigDecimal fee = p.getGatewayFee() != null ? p.getGatewayFee() : BigDecimal.ZERO;
-            BigDecimal pNet = p.getNetAmount() != null ? p.getNetAmount() : amount.subtract(fee);
-            gross = gross.add(amount);
-            net = net.add(pNet);
+        void add(Payment p, CurrencyService currencyService, String targetCurrency, BigDecimal usdToInrRate) {
+            BigDecimal rawAmount = p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO;
+            BigDecimal rawFee = p.getGatewayFee() != null ? p.getGatewayFee() : BigDecimal.ZERO;
+            BigDecimal convertedGross = currencyService.convert(rawAmount, p.getCurrency(), targetCurrency, usdToInrRate);
+            BigDecimal convertedFee = currencyService.convert(rawFee, CurrencyService.INR, targetCurrency, usdToInrRate);
+            gross = gross.add(convertedGross);
+            net = net.add(convertedGross.subtract(convertedFee));
             count++;
+        }
+    }
+
+    private static class PayerAccumulator {
+        final UUID userId;
+        final String fullName;
+        final String email;
+        BigDecimal totalPaid = BigDecimal.ZERO;
+        BigDecimal totalFee = BigDecimal.ZERO;
+        BigDecimal totalTax = BigDecimal.ZERO;
+        BigDecimal netAmount = BigDecimal.ZERO;
+        long paymentCount = 0;
+        LocalDateTime lastPaidAt;
+
+        PayerAccumulator(User user) {
+            this.userId = user.getId();
+            this.fullName = (user.getFirstName() + " " + user.getLastName()).trim();
+            this.email = user.getEmail();
+        }
+
+        void add(Payment p, CurrencyService currencyService, String targetCurrency, BigDecimal usdToInrRate) {
+            BigDecimal rawAmount = p.getAmount() != null ? p.getAmount() : BigDecimal.ZERO;
+            BigDecimal rawFee = p.getGatewayFee() != null ? p.getGatewayFee() : BigDecimal.ZERO;
+            BigDecimal rawTax = p.getGatewayTax() != null ? p.getGatewayTax() : BigDecimal.ZERO;
+
+            BigDecimal convertedAmount = currencyService.convert(rawAmount, p.getCurrency(), targetCurrency, usdToInrRate);
+            BigDecimal convertedFee = currencyService.convert(rawFee, CurrencyService.INR, targetCurrency, usdToInrRate);
+            BigDecimal convertedTax = currencyService.convert(rawTax, CurrencyService.INR, targetCurrency, usdToInrRate);
+
+            totalPaid = totalPaid.add(convertedAmount);
+            totalFee = totalFee.add(convertedFee);
+            totalTax = totalTax.add(convertedTax);
+            netAmount = netAmount.add(convertedAmount.subtract(convertedFee));
+            paymentCount++;
+            if (p.getPaidAt() != null && (lastPaidAt == null || p.getPaidAt().isAfter(lastPaidAt))) {
+                lastPaidAt = p.getPaidAt();
+            }
+        }
+
+        TopPayerResponse toResponse() {
+            return TopPayerResponse.builder()
+                    .userId(userId)
+                    .fullName(fullName)
+                    .email(email)
+                    .totalPaid(totalPaid)
+                    .totalFee(totalFee)
+                    .totalTax(totalTax)
+                    .netAmount(netAmount)
+                    .paymentCount(paymentCount)
+                    .lastPaidAt(lastPaidAt)
+                    .build();
         }
     }
 }

@@ -1,9 +1,13 @@
 import InitialsAvatar from "@/common/components/initials-avatar";
 import { DataTableColumn } from "@/common/components/data-table";
-import { formatSubscriptionDate, formatUsdPrice } from "@/features/subscription/components/subscription.utils";
-import { TopPayerResponse } from "../types/revenue.types";
+import { formatPrice, formatSubscriptionDate } from "@/features/subscription/components/subscription.utils";
+import { RevenueCurrency, TopPayerResponse } from "../types/revenue.types";
 
-export const createTopPayerColumns = (page: number, size: number): DataTableColumn<TopPayerResponse>[] => [
+export const createTopPayerColumns = (
+  page: number,
+  size: number,
+  currency: RevenueCurrency
+): DataTableColumn<TopPayerResponse>[] => [
   {
     key: "rank",
     header: "#",
@@ -34,21 +38,21 @@ export const createTopPayerColumns = (page: number, size: number): DataTableColu
     header: "Gross",
     align: "right",
     className: "font-semibold",
-    render: (row) => formatUsdPrice(row.totalPaid),
+    render: (row) => formatPrice(row.totalPaid, currency),
   },
   {
     key: "feeTax",
     header: "Fee / Tax",
     align: "right",
     className: "text-muted-foreground whitespace-nowrap",
-    render: (row) => `${formatUsdPrice(row.totalFee)} / ${formatUsdPrice(row.totalTax)}`,
+    render: (row) => `${formatPrice(row.totalFee, currency)} / ${formatPrice(row.totalTax, currency)}`,
   },
   {
     key: "net",
     header: "Net",
     align: "right",
     className: "font-semibold text-primary",
-    render: (row) => formatUsdPrice(row.netAmount),
+    render: (row) => formatPrice(row.netAmount, currency),
   },
   {
     key: "lastPaid",

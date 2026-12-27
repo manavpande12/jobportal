@@ -5,11 +5,12 @@ import { Crown } from "lucide-react";
 import { DataTable } from "@/common/components/data-table";
 import { Card } from "@/common/components/ui/card";
 import { PageResponse } from "@/common/types/api.types";
-import { TopPayerResponse } from "../types/revenue.types";
+import { RevenueCurrency, TopPayerResponse } from "../types/revenue.types";
 import { createTopPayerColumns } from "./columns";
 
 type Props = {
   data?: PageResponse<TopPayerResponse>;
+  currency: RevenueCurrency;
   isLoading: boolean;
   page: number;
   size: number;
@@ -17,8 +18,8 @@ type Props = {
   onSizeChange: (size: number) => void;
 };
 
-export function TopPayersList({ data, isLoading, page, size, onPageChange, onSizeChange }: Props) {
-  const columns = useMemo(() => createTopPayerColumns(page, size), [page, size]);
+export function TopPayersList({ data, currency, isLoading, page, size, onPageChange, onSizeChange }: Props) {
+  const columns = useMemo(() => createTopPayerColumns(page, size, currency), [page, size, currency]);
 
   return (
     <Card className="flex flex-1 flex-col gap-3 rounded-2xl bg-background! p-5 min-h-60">
@@ -27,7 +28,9 @@ export function TopPayersList({ data, isLoading, page, size, onPageChange, onSiz
           <Crown className="size-4 text-primary" />
           <div>
             <h2 className="text-sm font-semibold">Top Paying Users</h2>
-            <p className="text-xs text-muted-foreground">Ranked by total USD paid, including gateway fees &amp; tax</p>
+            <p className="text-xs text-muted-foreground">
+              Combined total converted to {currency}, including gateway fees &amp; tax
+            </p>
           </div>
         </div>
         {data && <span className="text-xs text-muted-foreground">{data.totalElements} users</span>}

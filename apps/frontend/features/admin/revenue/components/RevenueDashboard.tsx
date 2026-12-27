@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/common/components/ui/select";
 import { useGetRevenueOverview, useGetTopPayers } from "../hooks/useRevenue";
-import { RevenueRange } from "../types/revenue.types";
+import { RevenueCurrency, RevenueRange } from "../types/revenue.types";
 import { RevenueStats } from "./RevenueStats";
 import { RevenueTrendChart } from "./RevenueTrendChart";
 import { TopPayersList } from "./TopPayersList";
@@ -25,17 +25,23 @@ export default function RevenueDashboard() {
   const [view, setView] = useState<ViewTab>("chart");
   const [range, setRange] = useState<RevenueRange>("month");
   const [year, setYear] = useState<number>(CURRENT_YEAR);
+  const [currency, setCurrency] = useState<RevenueCurrency>("INR");
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
 
-  const { data: overview, isLoading: overviewLoading } = useGetRevenueOverview(range, year);
-  const { data: topPayers, isLoading: payersLoading } = useGetTopPayers(page, size);
+  const { data: overview, isLoading: overviewLoading } = useGetRevenueOverview(range, year, currency);
+  const { data: topPayers, isLoading: payersLoading } = useGetTopPayers(page, size, currency);
+
+  const handleCurrencyChange = (next: RevenueCurrency) => {
+    setCurrency(next);
+    setPage(0);
+  };
 
   return (
     <div className="flex flex-1 flex-col gap-4">
-      <RevenueStats overview={overview} isLoading={overviewLoading} />
+      <RevenueStats overview={overview} currency={currency} isLoading={overviewLoading} />
 
-      {/* View Switch Tabs + Year Selector */}
+      {/* View Switch Tabs + Currency & Year Selectors */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex rounded-full bg-muted/60 p-1 gap-1">
           <button
@@ -66,24 +72,47 @@ export default function RevenueDashboard() {
           </button>
         </div>
 
-        <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
-          <SelectTrigger className="h-9 w-28 rounded-full bg-background text-xs font-medium">
-            <SelectValue placeholder="Year" />
-          </SelectTrigger>
-          <SelectContent align="end">
-            {YEAR_OPTIONS.map((y) => (
-              <SelectItem key={y} value={String(y)} className="text-xs">
-                {y}
+        <div className="flex flex-wrap items-center gap-2">
+          {overview?.usdToInrRate ? (
+            <span className="rounded-full bg-muted/60 px-3 py-1.5 text-[11px] font-medium text-muted-foreground">
+              Combined · 1 USD ≈ ₹{Number(overview.usdToInrRate).toFixed(2)}
+            </span>
+          ) : null}
+
+          <Select value={currency} onValueChange={(value) => handleCurrencyChange(value as RevenueCurrency)}>
+            <SelectTrigger className="h-9 w-28 rounded-full bg-background text-xs font-medium">
+              <SelectValue placeholder="Currency" />
+            </SelectTrigger>
+            <SelectContent align="end">
+              <SelectItem value="INR" className="text-xs">
+                INR (₹)
               </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+              <SelectItem value="USD" className="text-xs">
+                USD ($)
+              </SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
+            <SelectTrigger className="h-9 w-24 rounded-full bg-background text-xs font-medium">
+              <SelectValue placeholder="Year" />
+            </SelectTrigger>
+            <SelectContent align="end">
+              {YEAR_OPTIONS.map((y) => (
+                <SelectItem key={y} value={String(y)} className="text-xs">
+                  {y}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       {/* Full-width View */}
       {view === "chart" ? (
         <RevenueTrendChart
           range={range}
+          currency={currency}
           onRangeChange={setRange}
           points={overview?.trend ?? []}
           isLoading={overviewLoading}
@@ -91,6 +120,7 @@ export default function RevenueDashboard() {
       ) : (
         <TopPayersList
           data={topPayers}
+          currency={currency}
           isLoading={payersLoading}
           page={page}
           size={size}
