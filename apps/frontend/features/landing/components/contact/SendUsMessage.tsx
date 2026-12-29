@@ -35,7 +35,7 @@ ${message}
     <Card className="bg-background">
       <CardHeader>
         <CardTitle>Send us a message</CardTitle>
-        <CardDescription>Fill in the details below and we'll get back to you.</CardDescription>
+        <CardDescription>Fill in the details below and we&apos;ll get back to you.</CardDescription>
       </CardHeader>
 
       <CardContent>

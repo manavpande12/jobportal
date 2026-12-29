@@ -36,7 +36,7 @@ const ContactPage = () => {
             <Headset className="size-7 text-primary" />
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">We're here to help.</h1>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">We&apos;re here to help.</h1>
 
           <p className="text-muted-foreground mt-3">
             Have a question or need assistance? Send us a message and our support team will get back to you.

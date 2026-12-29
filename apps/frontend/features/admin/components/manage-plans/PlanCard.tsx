@@ -74,7 +74,7 @@ export default function PlanCard({ plan, onEdit }: Prop) {
       <CardContent className="flex min-h-0 flex-1 flex-col">
         <Separator className="mb-5 shrink-0" />
 
-        <p className="mb-4 shrink-0 text-sm font-medium">What's included</p>
+        <p className="mb-4 shrink-0 text-sm font-medium">What&apos;s included</p>
 
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-none">
           <ul className="space-y-3">
