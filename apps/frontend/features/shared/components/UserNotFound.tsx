@@ -14,7 +14,7 @@ export default function UserNotFound() {
       <UserRoundX className="size-12" strokeWidth={1.5} />
       <h1 className="text-2xl sm:text-4xl mt-4 font-medium">User Not Found</h1>
       <p className="mt-2 text-xs sm:text-sm leading-4 sm:leading-5 max-w-2xl text-muted-foreground text-center">
-        Sorry, we couldn't find the profile you're looking for. It may have been removed, made private, or the link might be incorrect.
+        Sorry, we couldn&apos;t find the profile you&apos;re looking for. It may have been removed, made private, or the link might be incorrect.
       </p>
       <div className="mt-6 flex justify-center gap-3 w-80">
         <Button onClick={() => router.back()} className="flex-1">
