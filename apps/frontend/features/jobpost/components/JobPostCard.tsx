@@ -192,7 +192,7 @@ export default function JobPostCard({ data }: Prop) {
             <CalendarDays className="size-3 shrink-0" />
             <span className="hidden sm:inline">{dateInfo.label}</span>
             <span className="font-semibold text-foreground">
-              {dateInfo.value ? format(new Date(dateInfo.value), "dd MMM yy") : "—"}
+              {dateInfo.value ? format(new Date(dateInfo.value), "dd MMM yy") : "-"}
             </span>
           </span>
           <Link

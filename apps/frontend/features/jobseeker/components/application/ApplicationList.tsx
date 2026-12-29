@@ -185,7 +185,7 @@ export function ApplicationList({ data, loading }: Prop) {
                     <CalendarDays className="size-3 shrink-0" />
                     {application.appliedAt
                       ? format(new Date(application.appliedAt), "dd MMM yyyy")
-                      : "—"}
+                      : "-"}
                   </span>
                   <span className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-foreground transition-colors group-hover:text-primary">
                     <span className="hidden sm:inline">View</span>

@@ -138,7 +138,7 @@ export default function CreateEditCompany({ isCreate, open, setOpen, data }: Cre
             </DialogTitle>
             <DialogDescription className="max-w-lg text-sm leading-relaxed text-muted-foreground">
               {isCreate
-                ? "Type your company name — if it already exists you can join it right away, or finish the form to create a new one."
+                ? "Type your company name - if it already exists you can join it right away, or finish the form to create a new one."
                 : "Update your company information to help candidates understand your brand, culture, and organization."}
             </DialogDescription>
           </DialogHeader>

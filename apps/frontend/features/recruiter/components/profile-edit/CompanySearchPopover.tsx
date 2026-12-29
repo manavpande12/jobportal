@@ -66,7 +66,7 @@ export default function CompanySearchPopover({
         ) : searchResults && searchResults.length > 0 ? (
           <div className="space-y-1.5 max-h-56 overflow-y-auto">
             <p className="px-1 text-[11px] font-medium text-muted-foreground">
-              Existing companies found — click Join to request access:
+              Existing companies found - click Join to request access:
             </p>
             {searchResults.map((company) => (
               <div

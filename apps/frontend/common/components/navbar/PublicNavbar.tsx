@@ -9,6 +9,7 @@ import { Button } from "@/common/components/ui/button";
 import { useGetUser } from "@/common/hooks/useUser";
 import { RoleType } from "@/common/types/role.types";
 import { cn } from "@/common/lib/utils";
+import GetStartedMenu from "./GetStartedMenu";
 import MobileNavDrawer from "./MobileNavDrawer";
 import { DASHBOARD_BY_ROLE, isNavRouteActive, PUBLIC_ROUTES } from "./nav.constants";
 import { useEscapeKey, useScrolled } from "./useNavState";
@@ -92,13 +93,7 @@ export default function PublicNavbar({ isTabs = true }: PublicNavbarProps) {
                     >
                       Sign In
                     </Link>
-                    <Link
-                      href="/register"
-                      className="inline-flex h-9 items-center justify-center rounded-full gradient-background px-4 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 sm:h-10 sm:px-5"
-                    >
-                      <span className="sm:hidden">Sign In</span>
-                      <span className="hidden sm:inline">Get Started</span>
-                    </Link>
+                    <GetStartedMenu />
                   </>
                 )}
 

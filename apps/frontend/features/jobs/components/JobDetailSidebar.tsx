@@ -119,7 +119,7 @@ export default function JobDetailSidebar({ job, company, clr, boxClr, neBoxClr }
             title="Published"
             value={
               <span className="text-xs">
-                {job.publishedOn ? format(new Date(job.publishedOn), "dd MMM yyyy") : "—"}
+                {job.publishedOn ? format(new Date(job.publishedOn), "dd MMM yyyy") : "-"}
               </span>
             }
             color={clr}
@@ -179,7 +179,7 @@ export default function JobDetailSidebar({ job, company, clr, boxClr, neBoxClr }
         )}
       </div>
 
-      {/* Skills Card — only the inner chips list scrolls if overflowing */}
+      {/* Skills Card - only the inner chips list scrolls if overflowing */}
       <div className="flex min-h-0 flex-1 flex-col gap-2.5 rounded-2xl border bg-background p-4 shadow-sm">
         <div className="shrink-0 flex items-center gap-2">
           <div style={boxClr} className="flex size-8 items-center justify-center rounded-lg border">

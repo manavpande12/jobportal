@@ -201,7 +201,7 @@ export default function ProfileView({ id }: Prop) {
                     title="Industry"
                     size="sm"
                     rounded="square"
-                    value={data.companyIndustry || "—"}
+                    value={data.companyIndustry || "-"}
                   />
                 </div>
                 <div className="rounded-xl border bg-card/50 p-3">
@@ -210,7 +210,7 @@ export default function ProfileView({ id }: Prop) {
                     title="Company Size"
                     size="sm"
                     rounded="square"
-                    value={data.companySize ?? "—"}
+                    value={data.companySize ?? "-"}
                   />
                 </div>
                 <div className="rounded-xl border bg-card/50 p-3">
@@ -219,7 +219,7 @@ export default function ProfileView({ id }: Prop) {
                     title="Founded"
                     size="sm"
                     rounded="square"
-                    value={data.companyFoundedYear ?? "—"}
+                    value={data.companyFoundedYear ?? "-"}
                   />
                 </div>
               </div>

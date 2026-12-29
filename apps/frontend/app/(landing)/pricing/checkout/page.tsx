@@ -1,4 +1,13 @@
+import type { Metadata } from "next";
+import { buildPageMetadata } from "@/common/lib/seo";
 import { CheckoutClient } from "@/features/checkout/components/CheckoutClient";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Checkout",
+  description: "Complete your JobXpa subscription securely with encrypted payment verification.",
+  path: "/pricing/checkout",
+  noIndex: true,
+});
 
 interface CheckoutPageProps {
   searchParams: Promise<{

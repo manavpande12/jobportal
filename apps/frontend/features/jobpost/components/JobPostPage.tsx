@@ -200,7 +200,7 @@ export default function JobPostPage({ id }: Prop) {
               title="Created"
               value={
                 <span className="text-xs">
-                  {data.createdAt ? format(new Date(data.createdAt), "dd MMM yyyy") : "—"}
+                  {data.createdAt ? format(new Date(data.createdAt), "dd MMM yyyy") : "-"}
                 </span>
               }
               color={clr}
@@ -212,7 +212,7 @@ export default function JobPostPage({ id }: Prop) {
               title="Updated"
               value={
                 <span className="text-xs">
-                  {data.updatedAt ? format(new Date(data.updatedAt), "dd MMM yyyy") : "—"}
+                  {data.updatedAt ? format(new Date(data.updatedAt), "dd MMM yyyy") : "-"}
                 </span>
               }
               color={clr}
@@ -244,7 +244,7 @@ export default function JobPostPage({ id }: Prop) {
           </div>
         </div>
 
-        {/* Required Skills Card — only inner chips scroll */}
+        {/* Required Skills Card - only inner chips scroll */}
         <div className="flex min-h-0 flex-1 flex-col gap-2.5 rounded-2xl border bg-background p-4 shadow-sm">
           <div className="shrink-0 flex items-center gap-2">
             <div style={boxClr} className="flex size-8 items-center justify-center rounded-lg border">

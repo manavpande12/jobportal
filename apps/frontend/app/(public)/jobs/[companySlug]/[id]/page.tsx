@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import JsonLd from "@/common/components/json-ld";
+import { absoluteUrl, buildPageMetadata, stripHtml } from "@/common/lib/seo";
+import { breadcrumbJsonLd, jobPostingJsonLd } from "@/common/lib/structured-data";
 import JobDetail from "@/features/jobs/components/JobDetail";
 import { getJobById } from "@/features/jobs/services/jobs.service";
 
@@ -12,50 +15,56 @@ type Prop = {
 // SEO and Social Sharing Metadata
 export async function generateMetadata({ params }: Prop): Promise<Metadata> {
   const { companySlug, id } = await params;
-  const response = await getJobById(id);
+  const response = await getJobById(id).catch(() => null);
   const job = response?.data;
 
   if (!job) {
-    return {
-      title: "Job No Longer Available | JobXpa",
+    return buildPageMetadata({
+      title: "Job No Longer Available",
       description: "This job posting is currently unavailable or has been closed.",
-    };
+      path: `/jobs/${companySlug}/${id}`,
+      noIndex: true,
+    });
   }
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL;
   const title = `${job.title} at ${job.companyName}`;
-  const description = `Explore this ${job.title} opportunity at ${job.companyName}.`;
-  const pageUrl = `${baseUrl}/jobs/${companySlug}/${id}`;
-  const imageUrl = `${baseUrl}/auth/jobxpa-login.png`;
+  const snippet = stripHtml(job.description || "", 155);
+  const description =
+    snippet ||
+    `Apply to ${job.title} at ${job.companyName} in one click on JobXpa.`;
+  const skillKeywords = job.skills?.map((s) => s.name) ?? [];
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      url: pageUrl,
-      siteName: "JobXpa",
-      images: [
-        {
-          url: imageUrl,
-          width: 512,
-          height: 512,
-          alt: "JobXpa Logo",
-        },
-      ],
-      type: "website",
-    },
-    twitter: {
-      card: "summary",
-      title,
-      description,
-      images: [imageUrl],
-    },
-  };
+    path: `/jobs/${companySlug}/${id}`,
+    keywords: [job.title, job.companyName, `${job.title} jobs`, ...skillKeywords],
+    type: "article",
+  });
 }
 
 export default async function JobPage({ params }: Prop) {
-  const { id } = await params;
-  return <JobDetail id={id} />;
+  const { companySlug, id } = await params;
+  const response = await getJobById(id).catch(() => null);
+  const job = response?.data;
+  const pageUrl = absoluteUrl(`/jobs/${companySlug}/${id}`);
+
+  return (
+    <>
+      {job && (
+        <JsonLd
+          data={[
+            jobPostingJsonLd(job, pageUrl),
+            breadcrumbJsonLd([
+              { name: "Home", path: "/" },
+              { name: "Jobs", path: "/jobs" },
+              { name: job.companyName, path: `/companies/${job.slug}` },
+              { name: job.title, path: `/jobs/${companySlug}/${id}` },
+            ]),
+          ]}
+        />
+      )}
+      <JobDetail id={id} />
+    </>
+  );
 }

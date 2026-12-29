@@ -163,7 +163,7 @@ export default function CompanyPublicProfile({ slug }: Props) {
             title="Joined JobXpa"
             size="sm"
             rounded="square"
-            value={data.createdAt ? format(new Date(data.createdAt), "MMM yyyy") : "—"}
+            value={data.createdAt ? format(new Date(data.createdAt), "MMM yyyy") : "-"}
           />
         </div>
       </div>

@@ -26,6 +26,12 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
 
   useEffect(() => {
     setVerifiedEmail(sessionStorage.getItem("register_email") ?? "");
+    const requestedRole = sessionStorage.getItem("register_role");
+    if (requestedRole === RoleType.RECRUITER || requestedRole === "RECRUITER") {
+      setRole(RoleType.RECRUITER);
+    } else if (requestedRole === RoleType.JOB_SEEKER || requestedRole === "JOB_SEEKER") {
+      setRole(RoleType.JOB_SEEKER);
+    }
   }, []);
   const toggle = (key: keyof UserFormType) => {
     setShow((prev) => ({

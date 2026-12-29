@@ -207,7 +207,7 @@ export function ApplicantsList({ data, loading }: Prop) {
                   <span className="font-semibold text-foreground">
                     {application.appliedAt
                       ? format(new Date(application.appliedAt), "dd MMM yyyy")
-                      : "—"}
+                      : "-"}
                   </span>
                 </span>
               </span>

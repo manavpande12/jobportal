@@ -61,20 +61,29 @@ export default function MobileNavDrawer({
             <ArrowRight className="size-4" />
           </Link>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                href="/register?role=JOB_SEEKER"
+                onClick={onClose}
+                className="flex h-10 items-center justify-center rounded-xl gradient-background text-sm font-semibold text-white"
+              >
+                Job Seeker
+              </Link>
+              <Link
+                href="/register?role=RECRUITER"
+                onClick={onClose}
+                className="flex h-10 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary"
+              >
+                Recruiter
+              </Link>
+            </div>
             <Link
               href="/login"
               onClick={onClose}
               className="flex h-10 items-center justify-center rounded-xl border bg-card text-sm font-semibold text-foreground"
             >
               Sign In
-            </Link>
-            <Link
-              href="/register"
-              onClick={onClose}
-              className="flex h-10 items-center justify-center rounded-xl gradient-background text-sm font-semibold text-white"
-            >
-              Get Started
             </Link>
           </div>
         )}

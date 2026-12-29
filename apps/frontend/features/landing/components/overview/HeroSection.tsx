@@ -63,7 +63,7 @@ const HeroSection = () => {
           </div>
         </div>
         <div className=" flex flex-wrap items-center gap-1.5 sm:gap-4 text-xs sm:text-lg font-semibold mt-4 animate-in slide-in-from-left duration-1000">
-          <h1 className="text-muted-foreground ">Popular Searches:</h1>
+          <span className="text-muted-foreground ">Popular Searches:</span>
           {popularSearches.map((value) => (
             <span key={value} className="bg-background/80 border px-4 rounded-4xl font-semibold ">
               {value}

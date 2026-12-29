@@ -123,7 +123,7 @@ export default function NotificationSettings() {
             <Bell className="size-3.5 shrink-0" />
             <span>
               {permission === "denied"
-                ? "Permission denied — allow notifications in your browser address bar."
+                ? "Permission denied - allow notifications in your browser address bar."
                 : "Send a quick test alert to verify delivery on this device."}
             </span>
           </div>

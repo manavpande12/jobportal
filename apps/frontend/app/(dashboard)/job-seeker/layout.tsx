@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import SideBar from "@/common/components/sidebar";
 import { SidebarProvider } from "@/common/provider/SidebarProvider";
 import { RoleType } from "@/common/types/role.types";
 import JobSeekerNav from "@/features/jobseeker/components/profile-ui/JobSeekerNav";
+
+export const metadata: Metadata = {
+    title: "Job Seeker Dashboard",
+    robots: { index: false, follow: false },
+};
 
 const JobSeekerLayout = ({ children }: Readonly<{ children: React.ReactNode; }>) => {
     return (

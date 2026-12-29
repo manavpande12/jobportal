@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import SideBar from "@/common/components/sidebar";
 import { SidebarProvider } from "@/common/provider/SidebarProvider";
 import { RoleType } from "@/common/types/role.types";
 import RecruiterNav from "../../../features/recruiter/components/profile-ui/RecruiterNav";
+
+export const metadata: Metadata = {
+    title: "Recruiter Dashboard",
+    robots: { index: false, follow: false },
+};
 
 const RecruiterLayout = ({ children }: Readonly<{ children: React.ReactNode; }>) => {
 

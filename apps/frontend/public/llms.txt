@@ -1,0 +1,24 @@
+# JobXpa
+
+> Find verified jobs from top companies and apply in one click.
+
+JobXpa is a streamlined job portal built for candidates and hiring teams. Job seekers upload their resume once and apply to verified roles in a single click — no repetitive forms or fake listings. Recruiters post jobs, manage company profiles, filter applicants by skill match, and review highlighted candidates.
+
+## Key Pages
+- Home: https://jobxpa.com/
+- Browse Jobs: https://jobxpa.com/jobs
+- Pricing Plans: https://jobxpa.com/pricing
+- Contact Support: https://jobxpa.com/contact
+- Job Seeker Sign Up: https://jobxpa.com/register?role=JOB_SEEKER
+- Recruiter Sign Up: https://jobxpa.com/register?role=RECRUITER
+- Sitemap: https://jobxpa.com/sitemap.xml
+
+## Core Features
+- Verified job listings with zero fake postings
+- One-click resume apply for job seekers
+- Early access to newly posted jobs for featured plan subscribers
+- Featured Candidate badge and highlighted profile in recruiter applicant views
+- Recruiter dashboard with skill-match applicant filtering and company profiles
+
+## Support
+- Email: support@jobxpa.com

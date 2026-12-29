@@ -39,9 +39,9 @@ const ProblemSection = () => {
               </div>
             </CardContent>
             <CardFooter className="flex-col gap-2">
-              <h1 className="text-lg lg:text-2xl font-bold">
+              <h3 className="text-lg lg:text-2xl font-bold">
                 {item.label} <mark className="highlight-destructive rounded">{item.highlight}</mark>
-              </h1>
+              </h3>
               <p className="text-xs lg:text-lg text-muted-foreground text-justify">{item.desc}</p>
             </CardFooter>
           </Card>

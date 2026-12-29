@@ -1,6 +1,6 @@
 import { format } from "date-fns";
 
-export const formatSubscriptionDate = (date: string | null | undefined, fallback = "—") => {
+export const formatSubscriptionDate = (date: string | null | undefined, fallback = "-") => {
   if (!date) return fallback;
   return format(new Date(date), "dd MMM yyyy");
 };

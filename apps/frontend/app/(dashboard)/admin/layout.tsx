@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import SideBar from "@/common/components/sidebar";
 import { SidebarProvider } from "@/common/provider/SidebarProvider";
 import { RoleType } from "@/common/types/role.types";
 import AdminNav from "@/features/admin/components/profile-ui/AdminNav";
+
+export const metadata: Metadata = {
+  title: "Admin Dashboard",
+  robots: { index: false, follow: false },
+};
 
 const AdminLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
   return (

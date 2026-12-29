@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { RoleType } from "@/common/types/role.types";
 import VerifyEmail from "./VerifyEmail";
 import OtpPage from "./OtpPage";
 import CreateUser from "./CreateUser";
@@ -11,7 +13,17 @@ enum RegisterStep {
 }
 
 const RegisterPage = () => {
+  const searchParams = useSearchParams();
   const [step, setStep] = useState<RegisterStep>(RegisterStep.VERIFY_EMAIL);
+
+  useEffect(() => {
+    const requestedRole = searchParams.get("role");
+    if (requestedRole === RoleType.RECRUITER || requestedRole === "RECRUITER") {
+      sessionStorage.setItem("register_role", RoleType.RECRUITER);
+    } else if (requestedRole === RoleType.JOB_SEEKER || requestedRole === "JOB_SEEKER") {
+      sessionStorage.setItem("register_role", RoleType.JOB_SEEKER);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const savedStep = Number(sessionStorage.getItem("register_step"));

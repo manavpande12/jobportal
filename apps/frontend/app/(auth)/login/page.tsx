@@ -1,6 +1,15 @@
 
+import type { Metadata } from "next";
 import Image from "next/image";
+import { buildPageMetadata } from "@/common/lib/seo";
 import LoginPage from "@/features/auth/components/login/LoginPage";
+
+export const metadata: Metadata = buildPageMetadata({
+    title: "Sign In",
+    description: "Sign in to your JobXpa account to manage job applications, saved roles, resumes, or recruiter postings.",
+    path: "/login",
+    keywords: ["JobXpa login", "sign in JobXpa", "candidate portal"],
+});
 
 
 export default function LoginPageLayout() {
@@ -11,7 +20,7 @@ export default function LoginPageLayout() {
             <div className="hidden lg:flex w-1/2 relative overflow-hidden">
                 <Image
                     src="/auth/jobxpa-login.png"
-                    alt="City Background"
+                    alt="Modern city skyline representing career opportunities on JobXpa"
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
                     priority

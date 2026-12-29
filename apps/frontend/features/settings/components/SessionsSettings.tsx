@@ -193,7 +193,7 @@ export default function SessionsSettings() {
                       <p className="truncate font-semibold text-foreground">
                         {lastActive
                           ? formatDistanceToNow(new Date(lastActive), { addSuffix: true })
-                          : "—"}
+                          : "-"}
                       </p>
                     </div>
                   </div>
@@ -205,7 +205,7 @@ export default function SessionsSettings() {
                       <p className="truncate font-semibold text-foreground">
                         {session.createdAt
                           ? format(new Date(session.createdAt), "dd MMM yyyy, hh:mm a")
-                          : "—"}
+                          : "-"}
                       </p>
                     </div>
                   </div>
@@ -217,7 +217,7 @@ export default function SessionsSettings() {
                       <p className="truncate font-semibold text-foreground">
                         {session.expiryDate
                           ? format(new Date(session.expiryDate), "dd MMM yyyy")
-                          : "—"}
+                          : "-"}
                       </p>
                     </div>
                   </div>
