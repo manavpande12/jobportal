@@ -39,16 +39,17 @@ export default function OpenGraphImage() {
               <polygon points="88,76 60,76 47.6,60.29 61.6,42.56" fill="#FFFFFF" />
             </svg>
           </div>
-          <span style={{ fontSize: 44, fontWeight: 900, letterSpacing: "-1.5px" }}>
-            Job<span style={{ color: "#60a5fa" }}>X</span>pa
-          </span>
+          <div style={{ display: "flex", fontSize: 44, fontWeight: 900, letterSpacing: "-1.5px" }}>
+            <span>Job</span>
+            <span style={{ color: "#60a5fa" }}>X</span>
+            <span>pa</span>
+          </div>
         </div>
 
         {/* Main headline */}
         <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 960 }}>
-          <div style={{ fontSize: 68, fontWeight: 900, lineHeight: 1.08, letterSpacing: "-2px" }}>
-            Find Verified Jobs.
-            <br />
+          <div style={{ display: "flex", flexDirection: "column", fontSize: 68, fontWeight: 900, lineHeight: 1.08, letterSpacing: "-2px" }}>
+            <span>Find Verified Jobs.</span>
             <span style={{ color: "#60a5fa" }}>Apply in One Click.</span>
           </div>
           <div style={{ fontSize: 28, color: "#cbd5e1", lineHeight: 1.35 }}>
