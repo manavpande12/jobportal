@@ -41,15 +41,15 @@ export default function DashboardNav({ role, rootPath }: DashboardNavProps) {
   return (
     <header
       className={cn(
-        "fixed top-0 inset-x-0 z-40 flex h-16 w-full shrink-0 items-center justify-between gap-3 border-b px-3 backdrop-blur-md transition-all duration-200 ",
+        "fixed top-0 inset-x-0 z-40 flex h-16 w-full shrink-0 items-center justify-between gap-3 border-b px-3 backdrop-blur-md transition-all duration-200 lg:sticky lg:inset-auto lg:top-0",
         scrolled
           ? "bg-background/95 shadow-sm supports-backdrop-filter:bg-background/85"
           : "bg-background/80 supports-backdrop-filter:bg-background/65"
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-        {/* Sidebar Panel Opener (always visible on mobile, or when desktop sidebar is collapsed) */}
-        {(isMobile || !sidebarOpen) && (
+        {/* Sidebar Panel Opener (mobile only; desktop rail always shows its toggle) */}
+        {isMobile && (
           <Button
             type="button"
             variant="outline"

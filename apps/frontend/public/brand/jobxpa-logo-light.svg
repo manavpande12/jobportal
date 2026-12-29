@@ -17,6 +17,11 @@
       <stop offset="80%" stop-color="#215ae3" />
       <stop offset="100%" stop-color="#2563eb" />
     </linearGradient>
+    <linearGradient id="jobxpa-x-black" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="88" y2="76">
+      <stop offset="0%" stop-color="#1c1c21" />
+      <stop offset="50%" stop-color="#111114" />
+      <stop offset="100%" stop-color="#050507" />
+    </linearGradient>
   </defs>
 
   <!-- "Job" -->
@@ -30,8 +35,8 @@
     letter-spacing="-6.4"
   >Job</text>
 
-  <!-- Bold symmetrical architectural Black "X" (parallel cuts, 51.7 deg) -->
-  <g transform="translate(166, 20)" fill="#050507">
+  <!-- Bold symmetrical architectural Black gradient "X" (parallel cuts, 51.7 deg) -->
+  <g transform="translate(166, 20)" fill="url(#jobxpa-x-black)">
     <polygon points="0,76 28,76 88,0 60,0" />
     <polygon points="0,0 28,0 41.70,17.35 27.70,35.09" />
     <polygon points="88,76 60,76 46.30,58.65 60.30,40.91" />

@@ -36,18 +36,51 @@ const SideBar = ({ role }: { role: RoleType }) => {
             )}
             <aside
                 className={`
-                ${isMobile ? "fixed z-50" : "sticky top-0"}
+                ${isMobile ? "fixed z-50" : "sticky top-0 z-30 shrink-0"}
                 ${isSidebarVisible ? "translate-x-0" : "-translate-x-full"}
                 ${isCollapsed ? "w-16 p-2" : "w-68 p-5"}
-                bg-background/60 backdrop-blur-md supports-backdrop-filter:bg-background/80 border-r h-screen flex flex-col
+                bg-background/60 backdrop-blur-md supports-backdrop-filter:bg-background/80 border-r h-dvh flex flex-col overflow-hidden
                 transition-all duration-300
             `}
             >
-                <div className="flex justify-between items-center pb-2">
-                    {open && <JobXpaLogo />}
-                    <Button variant="ghost" className="cursor-pointer hover:scale-95 duration-300" onClick={() => setOpen((prev) => !prev)}>
-                        <Sidebar className="w-6! h-6! text-muted-foreground" />
-                    </Button>
+                <div className={`group/header flex min-w-0 items-center py-2 ${isCollapsed ? "justify-center" : "justify-between gap-2"}`}>
+                    {isCollapsed ? (
+                        <button
+                            type="button"
+                            onClick={() => setOpen(true)}
+                            aria-label="Expand sidebar"
+                            title="Expand sidebar"
+                            className="group/toggle relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors duration-200 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            <JobXpaLogo
+                                variant="icon"
+                                className="transition-opacity duration-200 group-hover/toggle:opacity-0 group-focus-visible/toggle:opacity-0"
+                            />
+                            <Sidebar className="absolute w-6! h-6! text-muted-foreground opacity-0 transition-opacity duration-200 group-hover/toggle:opacity-100 group-focus-visible/toggle:opacity-100" />
+                        </button>
+                    ) : (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => setOpen((prev) => !prev)}
+                                aria-label="Collapse sidebar"
+                                title="Collapse sidebar"
+                                className="min-w-0 cursor-pointer rounded-lg transition-opacity duration-200 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                <JobXpaLogo />
+                            </button>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                aria-label="Collapse sidebar"
+                                title="Collapse sidebar"
+                                className="shrink-0 cursor-pointer transition-all duration-200 hover:scale-95 lg:opacity-0 lg:group-hover/header:opacity-100 lg:focus-visible:opacity-100"
+                                onClick={() => setOpen((prev) => !prev)}
+                            >
+                                <Sidebar className="w-6! h-6! text-muted-foreground" />
+                            </Button>
+                        </>
+                    )}
                 </div>
                 <div className="mt-6 flex flex-col flex-1">
                     {/* Main Route */}

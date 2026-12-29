@@ -33,7 +33,8 @@ export function sendBrowserNotification(title: string, body: string): boolean {
   try {
     new Notification(title, {
       body,
-      icon: "/favicon.ico",
+      icon: "/brand/jobxpa-icon-light.svg",
+      badge: "/brand/jobxpa-icon-light.svg",
     });
     return true;
   } catch {

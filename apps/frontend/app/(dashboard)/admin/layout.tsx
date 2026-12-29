@@ -10,7 +10,7 @@ const AdminLayout = ({ children }: Readonly<{ children: React.ReactNode }>) => {
         <SideBar role={RoleType.ADMIN} />
         <div className="flex flex-1 flex-col min-h-0 min-w-0">
           <AdminNav />
-          <div className="flex flex-1 flex-col min-h-0 lg:overflow-y-auto p-3 sm:p-4 mt-16">{children}</div>
+          <div className="flex flex-1 flex-col min-h-0 lg:overflow-y-auto p-3 sm:p-4 mt-16 lg:mt-0">{children}</div>
         </div>
       </main>
     </SidebarProvider>

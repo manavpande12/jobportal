@@ -11,7 +11,7 @@ const RecruiterLayout = ({ children }: Readonly<{ children: React.ReactNode; }>)
                 <SideBar role={RoleType.RECRUITER} />
                 <div className="flex flex-1 flex-col min-h-0 min-w-0">
                     <RecruiterNav />
-                    <div className="flex flex-1 flex-col min-h-0 lg:overflow-y-auto p-3 sm:p-4 mt-16">
+                    <div className="flex flex-1 flex-col min-h-0 lg:overflow-y-auto p-3 sm:p-4 mt-16 lg:mt-0">
                         {children}
                     </div>
                 </div>
