@@ -25,6 +25,13 @@ import java.util.Date;
 public class JwtServiceImpl implements JwtService {
     @Value("${jwt.secret}")
     private String SECRET_KEY;
+
+    @Value("${app.cookie.secure:false}")
+    private boolean cookieSecure;
+
+    @Value("${app.cookie.same-site:Lax}")
+    private String cookieSameSite;
+
     private SecretKey key;
 
     @PostConstruct
@@ -106,22 +113,24 @@ public class JwtServiceImpl implements JwtService {
 
         ResponseCookie cookie = ResponseCookie.from(options.name(), options.value())
                 .httpOnly(options.httpOnly())
-                .secure(options.secure())
+                .secure(cookieSecure)
                 .path("/")
                 .maxAge(options.maxAgeSeconds())
-                .sameSite(options.sameSite())
+                .sameSite(cookieSameSite)
                 .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     public void clearCookie(HttpServletResponse response, String name) {
-        Cookie cookie = new Cookie(name, "");
-        cookie.setHttpOnly(true);
-        cookie.setSecure(false); // true in production (HTTPS)
-        cookie.setPath("/");
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+        ResponseCookie cookie = ResponseCookie.from(name, "")
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .path("/")
+                .maxAge(0)
+                .sameSite(cookieSameSite)
+                .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
 }
