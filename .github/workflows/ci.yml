@@ -46,26 +46,6 @@ jobs:
       run:
         working-directory: apps/backend
 
-    services:
-      postgres:
-        image: postgres:16-alpine
-        env:
-          POSTGRES_DB: jobxpa_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres_test_password
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd="pg_isready -U postgres -d jobxpa_test"
-          --health-interval=10s
-          --health-timeout=5s
-          --health-retries=5
-
-    env:
-      SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/jobxpa_test
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres_test_password
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
