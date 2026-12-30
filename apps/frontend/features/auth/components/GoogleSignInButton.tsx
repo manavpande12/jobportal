@@ -52,6 +52,7 @@ export default function GoogleSignInButton({
   useStoredRole = false,
 }: GoogleSignInButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const lastWidthRef = useRef<number>(0);
   const { resolvedTheme } = useTheme();
   const { mutateAsync: loginWithGoogle } = useGoogleLogin();
   const mutateRef = useRef(loginWithGoogle);
@@ -62,9 +63,17 @@ export default function GoogleSignInButton({
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !containerRef.current) return;
+    const container = containerRef.current;
 
-    const render = () => {
-      if (!window.google?.accounts?.id || !containerRef.current) return;
+    const render = (force = false) => {
+      if (!window.google?.accounts?.id) return;
+
+      const measured = Math.floor(container.getBoundingClientRect().width);
+      const width = Math.min(Math.max(measured || 240, 200), 400);
+      if (!force && width === lastWidthRef.current && container.childElementCount > 0) {
+        return;
+      }
+      lastWidthRef.current = width;
 
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
@@ -92,19 +101,24 @@ export default function GoogleSignInButton({
         },
       });
 
-      containerRef.current.innerHTML = "";
-      window.google.accounts.id.renderButton(containerRef.current, {
+      container.innerHTML = "";
+      window.google.accounts.id.renderButton(container, {
         theme: resolvedTheme === "dark" ? "filled_black" : "outline",
         size: "large",
         text: mode === "signup" ? "signup_with" : "continue_with",
         shape: "pill",
-        width: containerRef.current.clientWidth || 320,
+        width,
       });
     };
 
+    const observer = new ResizeObserver(() => {
+      render(false);
+    });
+    observer.observe(container);
+
     if (window.google?.accounts?.id) {
-      render();
-      return;
+      render(true);
+      return () => observer.disconnect();
     }
 
     let script = document.querySelector<HTMLScriptElement>(`script[src="${GSI_SCRIPT_SRC}"]`);
@@ -116,9 +130,11 @@ export default function GoogleSignInButton({
       document.head.appendChild(script);
     }
 
-    script.addEventListener("load", render);
+    const onLoad = () => render(true);
+    script.addEventListener("load", onLoad);
     return () => {
-      script?.removeEventListener("load", render);
+      observer.disconnect();
+      script?.removeEventListener("load", onLoad);
     };
   }, [mode, resolvedTheme, useStoredRole]);
 
@@ -127,13 +143,13 @@ export default function GoogleSignInButton({
   }
 
   return (
-    <div className="w-full space-y-3">
+    <div className="w-full max-w-full space-y-3 overflow-hidden">
       <div className="flex items-center gap-3 text-xs text-muted-foreground">
         <span className="h-px flex-1 bg-border" />
         <span>or</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div ref={containerRef} className="flex min-h-10 w-full justify-center" />
+      <div ref={containerRef} className="flex min-h-10 w-full max-w-full justify-center overflow-hidden" />
     </div>
   );
 }
