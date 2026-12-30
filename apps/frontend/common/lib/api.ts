@@ -7,8 +7,13 @@ declare module "axios" {
   }
 }
 
+const isServer = typeof window === "undefined";
+const apiBaseUrl = isServer
+  ? `${(process.env.BACKEND_URL || "http://localhost:8080").replace(/\/$/, "")}/api`
+  : process.env.NEXT_PUBLIC_API_URL || "/api";
+
 export const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL: apiBaseUrl,
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
 });
