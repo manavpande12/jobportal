@@ -48,7 +48,7 @@ export default function RecruiterDetailDialog({
 
         <div className="space-y-4 py-2">
           <div className="flex items-center gap-3">
-            <InitialsAvatar name={fullName || recruiter.email} size="l" />
+            <InitialsAvatar name={fullName || recruiter.email} src={recruiter.profilePictureUrl} size="l" />
             <div className="min-w-0 flex-1 space-y-1">
               <p className="truncate text-lg font-bold">{fullName}</p>
               <div className="flex flex-wrap items-center gap-1.5">

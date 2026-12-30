@@ -10,6 +10,7 @@ import lombok.Builder;
 @Builder
 public record JobSeekerProfileResponse(
         String email,
+        String profilePictureUrl,
         String firstName,
         String lastName,
         LocalDateTime createdAt,

@@ -10,6 +10,7 @@ export type RecruiterProfileResponse = {
   userId: string;
   companyId: string;
   email: string;
+  profilePictureUrl?: string | null;
   firstName: string;
   lastName: string;
   createdAt: string;
@@ -22,6 +23,7 @@ export type RecruiterPublicProfileResponse = {
   id: string;
   companyId: string | null;
   email: string;
+  profilePictureUrl?: string | null;
   firstName: string;
   lastName: string;
   designation: string;

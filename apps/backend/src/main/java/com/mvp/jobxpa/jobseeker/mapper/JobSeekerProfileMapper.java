@@ -26,6 +26,7 @@ public class JobSeekerProfileMapper {
     public JobSeekerProfileResponse toResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
         return JobSeekerProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
+                .profilePictureUrl(jobSeekerProfile.getUser().getProfilePictureUrl())
                 .firstName(jobSeekerProfile.getUser().getFirstName())
                 .lastName(jobSeekerProfile.getUser().getLastName())
                 .createdAt(jobSeekerProfile.getUser().getCreatedAt())
@@ -40,6 +41,7 @@ public class JobSeekerProfileMapper {
     public JobSeekerPublicProfileResponse toPublicResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
         return JobSeekerPublicProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
+                .profilePictureUrl(jobSeekerProfile.getUser().getProfilePictureUrl())
                 .firstName(jobSeekerProfile.getUser().getFirstName())
                 .lastName(jobSeekerProfile.getUser().getLastName())
                 .resumeUrl(jobSeekerProfile.getResumeUrl())

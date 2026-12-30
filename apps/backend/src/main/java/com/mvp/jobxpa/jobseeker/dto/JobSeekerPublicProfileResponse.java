@@ -9,6 +9,7 @@ import lombok.Builder;
 public record JobSeekerPublicProfileResponse(
         UUID id,
         String email,
+        String profilePictureUrl,
         String firstName,
         String lastName,
         String resumeUrl,

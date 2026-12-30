@@ -83,6 +83,7 @@ public class ApplicationMapper {
         return JobSeekerResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
+                .profilePictureUrl(user.getProfilePictureUrl())
                 .firstName(user.getFirstName())
                 .lastName(user.getLastName())
                 .headline(profile != null ? profile.getHeadline() : null)

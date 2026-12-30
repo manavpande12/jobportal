@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import com.mvp.jobxpa.auth.dto.AuthPayload;
 import com.mvp.jobxpa.auth.dto.ForgotPasswordRequest;
+import com.mvp.jobxpa.auth.dto.GoogleAuthRequest;
 import com.mvp.jobxpa.auth.dto.LoginRequest;
 import com.mvp.jobxpa.auth.dto.RegisterRequest;
 import com.mvp.jobxpa.refreshtoken.dto.SessionResponse;
@@ -15,6 +16,8 @@ public interface AuthService {
     void register(RegisterRequest request);
 
     AuthPayload login(LoginRequest loginRequest, HttpServletRequest request);
+
+    AuthPayload loginWithGoogle(GoogleAuthRequest request, HttpServletRequest httpRequest);
 
     void forgetPassword(ForgotPasswordRequest request);
 

@@ -76,7 +76,7 @@ export default function CompanyRecruitersDialog({
                   className="flex items-center justify-between gap-3 rounded-lg border bg-card/50 p-3"
                 >
                   <div className="flex min-w-0 items-center gap-3">
-                    <InitialsAvatar name={fullName || member.email} size="s" />
+                    <InitialsAvatar name={fullName || member.email} src={member.profilePictureUrl} size="s" />
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <p className="truncate text-sm font-semibold">{fullName}</p>

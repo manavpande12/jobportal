@@ -12,6 +12,7 @@ public record RecruiterProfileResponse(
                 UUID userId,
                 UUID companyId,
                 String email,
+                String profilePictureUrl,
                 String firstName,
                 String lastName,
                 LocalDateTime createdAt,

@@ -2,6 +2,7 @@ package com.mvp.jobxpa.auth.controller;
 
 import com.mvp.jobxpa.auth.dto.AuthPayload;
 import com.mvp.jobxpa.auth.dto.ForgotPasswordRequest;
+import com.mvp.jobxpa.auth.dto.GoogleAuthRequest;
 import com.mvp.jobxpa.auth.dto.LoginRequest;
 import com.mvp.jobxpa.auth.dto.RegisterRequest;
 import com.mvp.jobxpa.auth.service.AuthService;
@@ -41,6 +42,15 @@ public class AuthController {
     public ResponseEntity<ApiResponse<Void>> login(@Valid @RequestBody LoginRequest loginRequest,
             HttpServletResponse response, HttpServletRequest request) {
         AuthPayload payload = authService.login(loginRequest, request);
+        jwtService.addCookie(response, CookieOptions.accessToken(payload.accessToken(), 30));
+        jwtService.addCookie(response, CookieOptions.refreshToken(payload.refreshToken(), 30));
+        return ResponseEntity.ok(ApiResponse.success("Login Successfully.", null));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<ApiResponse<Void>> googleLogin(@Valid @RequestBody GoogleAuthRequest googleRequest,
+            HttpServletResponse response, HttpServletRequest request) {
+        AuthPayload payload = authService.loginWithGoogle(googleRequest, request);
         jwtService.addCookie(response, CookieOptions.accessToken(payload.accessToken(), 30));
         jwtService.addCookie(response, CookieOptions.refreshToken(payload.refreshToken(), 30));
         return ResponseEntity.ok(ApiResponse.success("Login Successfully.", null));

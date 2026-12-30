@@ -122,6 +122,7 @@ public class CompanyServiceImpl implements CompanyService {
                         .firstName(rp.getUser().getFirstName())
                         .lastName(rp.getUser().getLastName())
                         .email(rp.getUser().getEmail())
+                        .profilePictureUrl(rp.getUser().getProfilePictureUrl())
                         .designation(rp.getDesignation())
                         .status(rp.getStatus())
                         .companyAdmin(company.getCreatedBy().getId().equals(rp.getUser().getId()))

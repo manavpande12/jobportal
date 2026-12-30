@@ -45,7 +45,7 @@ export default function UserCard({ data, loading }: Props) {
             <CardContent className="relative z-10 flex w-full flex-col items-center gap-3 p-4">
               {/* Name & Avatar */}
               <div className="flex w-full items-center gap-3">
-                <InitialsAvatar name={fullName} size="l" />
+                <InitialsAvatar name={fullName} src={user.profilePictureUrl} size="l" />
                 <div className="min-w-0 flex-1">
                   <h2 className="truncate text-lg font-bold">{fullName}</h2>
                   <Badge style={boxClr} className="mt-1">

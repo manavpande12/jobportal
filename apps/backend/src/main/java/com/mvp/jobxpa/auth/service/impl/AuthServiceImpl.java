@@ -2,9 +2,11 @@ package com.mvp.jobxpa.auth.service.impl;
 
 import com.mvp.jobxpa.auth.dto.AuthPayload;
 import com.mvp.jobxpa.auth.dto.ForgotPasswordRequest;
+import com.mvp.jobxpa.auth.dto.GoogleAuthRequest;
 import com.mvp.jobxpa.auth.dto.LoginRequest;
 import com.mvp.jobxpa.auth.dto.RegisterRequest;
 import com.mvp.jobxpa.auth.service.AuthService;
+import com.mvp.jobxpa.auth.service.GoogleTokenVerifier;
 import com.mvp.jobxpa.common.enums.ErrorCode;
 import com.mvp.jobxpa.common.exception.ForbiddenException;
 import com.mvp.jobxpa.common.exception.UnauthorizedException;
@@ -44,6 +46,7 @@ public class AuthServiceImpl implements AuthService {
     private final RecruiterProfileService recruiterProfileService;
     private final PasswordEncoder passwordEncoder;
     private final RefreshTokenService refreshTokenService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     @Transactional
     @Override
@@ -83,6 +86,56 @@ public class AuthServiceImpl implements AuthService {
         }
         if (user.isDeleted()) {
             throw new ForbiddenException("Account is deleted or suspended.");
+        }
+
+        String sessionId = UUID.randomUUID().toString();
+        String accessToken = jwtService.generateAccessToken(user, sessionId);
+        String refreshTokenValue = refreshTokenService.generateRefreshToken();
+        refreshTokenService.createRefreshToken(user, request, refreshTokenValue, sessionId);
+        return new AuthPayload(accessToken, refreshTokenValue);
+    }
+
+    @Transactional
+    @Override
+    public AuthPayload loginWithGoogle(GoogleAuthRequest googleRequest, HttpServletRequest request) {
+        GoogleTokenVerifier.GoogleUserInfo googleUser = googleTokenVerifier.verify(googleRequest.idToken());
+
+        User user = userRepository.findByEmail(googleUser.email()).orElse(null);
+
+        if (user == null) {
+            RoleType targetRole = googleRequest.role() == RoleType.ROLE_RECRUITER
+                    ? RoleType.ROLE_RECRUITER
+                    : RoleType.ROLE_JOB_SEEKER;
+
+            CreateUserRequest createUserRequest = CreateUserRequest.builder()
+                    .firstName(googleUser.firstName())
+                    .lastName(googleUser.lastName())
+                    .email(googleUser.email())
+                    .password(UUID.randomUUID().toString() + "Aa1!")
+                    .role(targetRole)
+                    .build();
+            user = userService.create(createUserRequest);
+
+            if (googleUser.pictureUrl() != null && !googleUser.pictureUrl().isBlank()) {
+                user.setProfilePictureUrl(googleUser.pictureUrl().trim());
+                user = userRepository.save(user);
+            }
+
+            if (targetRole == RoleType.ROLE_JOB_SEEKER) {
+                jobSeekerProfileService.create(user);
+            } else {
+                recruiterProfileService.create(user);
+            }
+        } else {
+            if (user.isDeleted()) {
+                throw new ForbiddenException("Account is deleted or suspended.");
+            }
+            if (googleUser.pictureUrl() != null
+                    && !googleUser.pictureUrl().isBlank()
+                    && !googleUser.pictureUrl().trim().equals(user.getProfilePictureUrl())) {
+                user.setProfilePictureUrl(googleUser.pictureUrl().trim());
+                user = userRepository.save(user);
+            }
         }
 
         String sessionId = UUID.randomUUID().toString();

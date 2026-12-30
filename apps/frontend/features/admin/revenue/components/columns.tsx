@@ -19,7 +19,7 @@ export const createTopPayerColumns = (
     header: "User",
     render: (row) => (
       <div className="flex items-center gap-2.5">
-        <InitialsAvatar name={row.fullName || row.email} size="m" />
+        <InitialsAvatar name={row.fullName || row.email} src={row.profilePictureUrl} size="m" />
         <div className="min-w-0">
           <p className="truncate font-semibold text-foreground">{row.fullName || "Unnamed User"}</p>
           <p className="truncate text-[11px] text-muted-foreground">{row.email}</p>

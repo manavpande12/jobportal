@@ -12,7 +12,8 @@ import { showApiError } from "@/common/utils/show-api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { RegisterFormData, registerSchema } from "@/features/auth/schemas/register.schema";
-import { useRegister } from "@/features/auth/hooks/useAuth";
+import { useLogin, useRegister } from "@/features/auth/hooks/useAuth";
+import { redirectToDashboard } from "@/features/auth/utils/redirect";
 import FormError from "@/common/components/form/form-error";
 
 type CreateUserProps = {
@@ -40,7 +41,9 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
     }));
     ``;
   };
-  const { mutateAsync, isPending } = useRegister();
+  const { mutateAsync, isPending: isRegistering } = useRegister();
+  const { mutateAsync: loginUser, isPending: isLoggingIn } = useLogin();
+  const isPending = isRegistering || isLoggingIn;
   const {
     register,
     handleSubmit,
@@ -73,7 +76,12 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
       });
       sessionStorage.clear();
       toast.success(res.message ?? "User Registered Successfully.");
-      window.location.assign("/login");
+      try {
+        await loginUser({ email, password: data.password });
+        await redirectToDashboard(role);
+      } catch {
+        window.location.assign("/login");
+      }
     } catch (err: unknown) {
       showApiError(err);
     }

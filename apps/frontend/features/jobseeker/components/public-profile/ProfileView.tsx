@@ -71,7 +71,7 @@ export default function ProfileView({ id }: Prop) {
           <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
               <div className="w-fit rounded-full border-4 border-background shadow-md">
-                <InitialsAvatar name={fullName} size="l" />
+                <InitialsAvatar name={fullName} src={data.profilePictureUrl} size="l" />
               </div>
               <div className="space-y-1.5 pb-1">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{fullName || "~"}</h1>
