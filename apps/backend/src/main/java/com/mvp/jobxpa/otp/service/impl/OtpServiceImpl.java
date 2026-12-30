@@ -32,9 +32,9 @@ public class OtpServiceImpl implements OtpService {
     }
 
     @Override
-    @Transactional
     public void generateAndSendOtp(SendOtpRequest request) {
-        Otp otp = otpRepository.findByEmail(request.email()).orElse(null);
+        String email = request.email().trim().toLowerCase();
+        Otp otp = otpRepository.findByEmail(email).orElse(null);
         String otpValue = generateOtp();
         if (otp != null && otp.getCreatedAt() != null &&
                 otp.getCreatedAt().isAfter(LocalDateTime.now().minusSeconds(30))) {
@@ -49,7 +49,7 @@ public class OtpServiceImpl implements OtpService {
             otp.setUsed(false);
         } else {
             otp = Otp.builder()
-                    .email(request.email())
+                    .email(email)
                     .otp(otpValue)
                     .createdAt(LocalDateTime.now())
                     .expiryTime(LocalDateTime.now().plusMinutes(5))
@@ -59,9 +59,10 @@ public class OtpServiceImpl implements OtpService {
                     .build();
         }
 
-        otpRepository.save(otp);
+        // Commit OTP immediately BEFORE calling external SMTP so DB locks are never held open
+        otpRepository.saveAndFlush(otp);
         SendOtpEmailRequest sendOtpEmailRequest = SendOtpEmailRequest.builder()
-                .to(request.email())
+                .to(email)
                 .subject(request.subject())
                 .otp(otpValue)
                 .build();
