@@ -55,7 +55,10 @@ export default function GoogleSignInButton({
   const { resolvedTheme } = useTheme();
   const { mutateAsync: loginWithGoogle } = useGoogleLogin();
   const mutateRef = useRef(loginWithGoogle);
-  mutateRef.current = loginWithGoogle;
+
+  useEffect(() => {
+    mutateRef.current = loginWithGoogle;
+  }, [loginWithGoogle]);
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !containerRef.current) return;

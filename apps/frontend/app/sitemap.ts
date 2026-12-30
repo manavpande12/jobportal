@@ -1,8 +1,21 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/common/lib/seo";
-import { searchJobs } from "@/features/jobs/services/jobs.service";
+import type { ApiResponse, PageResponse } from "@/common/types/api.types";
+import type { JobsResponse } from "@/features/jobs/types/jobs.types";
 
 export const revalidate = 3600;
+
+function getBackendApiUrl(): string {
+  const configured = process.env.BACKEND_URL;
+  if (configured && configured.startsWith("http")) {
+    return `${configured.replace(/\/$/, "")}/api`;
+  }
+  const publicApi = process.env.NEXT_PUBLIC_API_URL;
+  if (publicApi && publicApi.startsWith("http")) {
+    return publicApi.replace(/\/$/, "");
+  }
+  return "http://localhost:8080/api";
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
@@ -46,10 +59,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // Dynamically include active public jobs and their company pages when backend is reachable
+  // Dynamically include active public jobs & companies with a strict 5s timeout
+  // so builds never hang if Render is sleeping or redeploying
   try {
-    const page = await searchJobs({ title: "", skillIds: [], page: 0, size: 200 });
-    const jobs = page?.content ?? [];
+    const apiBase = getBackendApiUrl();
+    const res = await fetch(`${apiBase}/jobs?title=&page=0&size=200`, {
+      signal: AbortSignal.timeout(5000),
+      next: { revalidate: 3600 },
+    });
+    if (!res.ok) return staticRoutes;
+
+    const json = (await res.json()) as ApiResponse<PageResponse<JobsResponse>>;
+    const jobs = json?.data?.content ?? [];
     const seenCompanies = new Set<string>();
 
     const jobEntries: MetadataRoute.Sitemap = jobs.map((job) => ({
