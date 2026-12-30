@@ -1,0 +1,164 @@
+:root {
+  color-scheme: light dark;
+  supported-color-schemes: light dark;
+}
+
+.email-bg {
+  background-color: #f4f5f7;
+}
+
+.email-card {
+  max-width: 520px;
+  background-color: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.email-accent {
+  height: 4px;
+  background: linear-gradient(90deg, #15339c 0%, #1d4ed8 55%, #2563eb 100%);
+  font-size: 0;
+  line-height: 0;
+}
+
+.email-header {
+  padding: 28px 32px 22px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+/* Typographic JobXpa wordmark (matches jobxpa-logo-light.svg) */
+.wordmark {
+  font-family: -apple-system, BlinkMacSystemFont, "Plus Jakarta Sans", "Segoe UI", Arial, sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: -1.8px;
+  line-height: 1;
+}
+
+.wordmark-blue {
+  color: #1d4ed8;
+}
+
+.wordmark-x {
+  color: #050507;
+}
+
+.email-badge {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background-color: #eef2ff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.email-body {
+  padding: 32px;
+}
+
+.email-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.email-text {
+  margin: 0 0 24px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #475569;
+}
+
+.email-otp-box {
+  background-color: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 14px;
+  padding: 22px 16px;
+}
+
+.email-otp-code {
+  display: inline-block;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: 10px;
+  color: #1d4ed8;
+  font-family: "Courier New", Courier, monospace;
+  padding-left: 10px;
+}
+
+.email-muted {
+  color: #64748b;
+}
+
+.email-divider {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 28px 0 20px;
+}
+
+.email-footer {
+  background-color: #f8fafc;
+  padding: 18px 32px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Footer icon tile (matches jobxpa-icon-light.svg) */
+.icon-tile {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  text-align: center;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #15339c 0%, #1d4ed8 55%, #2563eb 100%);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+/* Dark mode (matches jobxpa-logo-dark.svg & jobxpa-icon-dark.svg) */
+@media (prefers-color-scheme: dark) {
+  .email-bg { background-color: #0b0d12 !important; }
+  .email-card { background-color: #151923 !important; border-color: #262c3a !important; }
+  .email-header { background-color: #111520 !important; border-bottom-color: #262c3a !important; }
+  .wordmark-blue { color: #3b82f6 !important; }
+  .wordmark-x { color: #ffffff !important; }
+  .email-badge { background-color: rgba(59, 130, 246, 0.18) !important; color: #93c5fd !important; }
+  .email-title { color: #f8fafc !important; }
+  .email-text { color: #cbd5e1 !important; }
+  .email-muted { color: #94a3b8 !important; }
+  .email-otp-box { background-color: #172554 !important; border-color: #1d4ed8 !important; }
+  .email-otp-code { color: #93c5fd !important; }
+  .email-divider { border-top-color: #262c3a !important; }
+  .email-footer { background-color: #10131c !important; border-top-color: #262c3a !important; }
+  .icon-tile {
+    background: linear-gradient(135deg, #1c1c21 0%, #111114 55%, #050507 100%) !important;
+    color: #3b82f6 !important;
+    border: 1px solid #262c3a !important;
+  }
+}
+
+/* Outlook.com dark mode */
+[data-ogsc] .email-bg { background-color: #0b0d12 !important; }
+[data-ogsc] .email-card { background-color: #151923 !important; border-color: #262c3a !important; }
+[data-ogsc] .email-header { background-color: #111520 !important; border-bottom-color: #262c3a !important; }
+[data-ogsc] .wordmark-blue { color: #3b82f6 !important; }
+[data-ogsc] .wordmark-x { color: #ffffff !important; }
+[data-ogsc] .email-title { color: #f8fafc !important; }
+[data-ogsc] .email-text { color: #cbd5e1 !important; }
+[data-ogsc] .email-otp-box { background-color: #172554 !important; border-color: #1d4ed8 !important; }
+[data-ogsc] .email-otp-code { color: #93c5fd !important; }
+[data-ogsc] .icon-tile {
+  background: linear-gradient(135deg, #1c1c21 0%, #111114 55%, #050507 100%) !important;
+  color: #3b82f6 !important;
+}
