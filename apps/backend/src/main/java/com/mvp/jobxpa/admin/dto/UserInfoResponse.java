@@ -13,6 +13,7 @@ public record UserInfoResponse(
         String firstName,
         String lastName,
         String email,
+        String profilePictureUrl,
         RoleType role,
         boolean deleted,
         LocalDateTime createdAt,

@@ -11,11 +11,15 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,6 +39,7 @@ public class CurrencyService {
     private final BigDecimal fallbackUsdToInr;
     private final HttpClient httpClient;
     private final Map<String, CachedCountry> ipCache = new ConcurrentHashMap<>();
+    private final AtomicBoolean refreshingFx = new AtomicBoolean(false);
     private volatile CachedRate cachedUsdToInr;
 
     public CurrencyService(
@@ -68,14 +73,32 @@ public class CurrencyService {
         return currency != null && SUPPORTED_CURRENCIES.contains(currency.trim().toUpperCase());
     }
 
+    @EventListener(ApplicationReadyEvent.class)
+    public void warmUpFxRate() {
+        refreshFxRateAsync();
+    }
+
     public BigDecimal getUsdToInrRate() {
         CachedRate current = cachedUsdToInr;
         if (current != null && current.expiresAt().isAfter(Instant.now())) {
             return current.rate();
         }
-        BigDecimal fetched = fetchLiveUsdToInrRate();
-        cachedUsdToInr = new CachedRate(fetched, Instant.now().plus(CACHE_TTL));
-        return fetched;
+        refreshFxRateAsync();
+        return current != null ? current.rate() : fallbackUsdToInr.setScale(2, RoundingMode.HALF_UP);
+    }
+
+    private void refreshFxRateAsync() {
+        if (!refreshingFx.compareAndSet(false, true)) {
+            return;
+        }
+        CompletableFuture.runAsync(() -> {
+            try {
+                BigDecimal fetched = fetchLiveUsdToInrRate();
+                cachedUsdToInr = new CachedRate(fetched, Instant.now().plus(CACHE_TTL));
+            } finally {
+                refreshingFx.set(false);
+            }
+        });
     }
 
     public BigDecimal convert(BigDecimal amount, String fromCurrency, String toCurrency, BigDecimal usdToInrRate) {
@@ -195,7 +218,8 @@ public class CurrencyService {
     }
 
     private String normalizeCountry(String value, String fallback) {
-        if (value == null) return fallback;
+        if (value == null)
+            return fallback;
         String upper = value.trim().toUpperCase();
         return upper.matches("^[A-Z]{2}$") ? upper : fallback;
     }

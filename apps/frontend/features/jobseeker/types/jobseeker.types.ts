@@ -2,6 +2,7 @@ import { Skills } from "@/common/types/skills";
 
 export type JobSeekerProfileResponse = {
   email: string;
+  profilePictureUrl?: string | null;
   firstName: string;
   lastName: string;
   createdAt: string;
@@ -14,6 +15,7 @@ export type JobSeekerProfileResponse = {
 
 export type JobSeekerPublicProfileResponse = {
   email: string;
+  profilePictureUrl?: string | null;
   firstName: string;
   lastName: string;
   resumeUrl: string | null;

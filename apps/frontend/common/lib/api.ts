@@ -18,7 +18,13 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-const AUTH_ROUTES = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout"];
+const AUTH_ROUTES = ["/auth/login", "/auth/google", "/auth/register", "/auth/refresh", "/auth/logout"];
+
+const isOnAuthPage = () => {
+  if (typeof window === "undefined") return false;
+  const path = window.location.pathname;
+  return path === "/login" || path === "/register";
+};
 
 api.interceptors.response.use(
   (res) => res,
@@ -50,13 +56,20 @@ api.interceptors.response.use(
         try {
           await api.post("/auth/logout");
         } catch {}
-        window.location.assign("/login");
+        if (!isOnAuthPage()) {
+          window.location.assign("/login");
+        }
         return Promise.reject(refreshError);
       }
     }
 
     // Only redirect when THIS request explicitly requires authentication
-    if (status === 401 && errorCode === ErrorCode.USER_NOT_AUTHENTICATED && originalRequest?.redirectOnUnauthenticated) {
+    if (
+      status === 401 &&
+      errorCode === ErrorCode.USER_NOT_AUTHENTICATED &&
+      originalRequest?.redirectOnUnauthenticated &&
+      !isOnAuthPage()
+    ) {
       window.location.assign("/login");
       return Promise.reject(error);
     }

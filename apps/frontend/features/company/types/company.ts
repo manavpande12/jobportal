@@ -40,6 +40,7 @@ export type CompanyRecruiterResponse = {
     firstName: string;
     lastName: string;
     email: string;
+    profilePictureUrl?: string | null;
     designation: string | null;
     status: RecruiterStatus;
     companyAdmin: boolean;

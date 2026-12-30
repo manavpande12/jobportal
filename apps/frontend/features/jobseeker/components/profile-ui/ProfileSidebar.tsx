@@ -1,13 +1,14 @@
 "use client";
 
 import { FeaturedBadge } from "@/common/components/featured-badge";
+import InitialsAvatar from "@/common/components/initials-avatar";
 import InfoItem from "@/common/components/info-item";
 import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
 import { Button } from "@/common/components/ui/button";
 import { Separator } from "@/common/components/ui/separator";
 import { useGetUser } from "@/common/hooks/useUser";
 import { format } from "date-fns";
-import { Calendar, ExternalLink, Mail, Pen, Sparkles, User2Icon } from "lucide-react";
+import { Calendar, ExternalLink, Mail, Pen, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { JobSeekerProfileResponse } from "../../types/jobseeker.types";
 
@@ -29,11 +30,12 @@ const ProfileSidebar = ({
         </div>
 
         <div className="relative -mt-12 flex flex-col items-center px-4 text-center">
-          <div className="flex size-24 items-center justify-center rounded-full border-4 border-background bg-card shadow-md ring-1 ring-border/50">
-            <div className="flex size-full items-center justify-center rounded-full highlight-brand">
-              <User2Icon className="size-11 fill-primary stroke-none" />
-            </div>
-          </div>
+          <InitialsAvatar
+            name={`${data.firstName ?? ""} ${data.lastName ?? ""}`.trim() || data.email}
+            src={data.profilePictureUrl ?? user?.profilePictureUrl}
+            size="l"
+            className="size-24! border-4 border-background shadow-md ring-1 ring-border/50"
+          />
 
           <h1 className="mt-2.5 text-lg font-bold leading-tight text-foreground">
             {data.firstName ?? "No"} {data.lastName ?? "Name"}

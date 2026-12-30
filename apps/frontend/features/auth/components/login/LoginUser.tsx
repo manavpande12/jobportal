@@ -13,6 +13,8 @@ import { LoginFormData, loginSchema } from "@/features/auth/schemas/login.schema
 import { useLogin } from "@/features/auth/hooks/useAuth";
 import FormError from "@/common/components/form/form-error";
 import { showApiError } from "@/common/utils/show-api-error";
+import { redirectToDashboard } from "@/features/auth/utils/redirect";
+import GoogleSignInButton from "../GoogleSignInButton";
 
 const LoginUser = ({ onNext }: { onNext: () => void }) => {
   const { mutateAsync, isPending } = useLogin();
@@ -34,7 +36,7 @@ const LoginUser = ({ onNext }: { onNext: () => void }) => {
     try {
       const res = await mutateAsync({ email: data.email, password: data.password });
       toast.success(res.message ?? "Login Successful");
-      window.location.assign("/");
+      await redirectToDashboard();
     } catch (err: unknown) {
       showApiError(err);
     }
@@ -82,6 +84,9 @@ const LoginUser = ({ onNext }: { onNext: () => void }) => {
           {isPending ? <ButtonSpinner className="text-white" /> : "Sign In"}
         </Button>
       </form>
+      <div className="w-full mt-3">
+        <GoogleSignInButton mode="signin" />
+      </div>
       <Button disabled={isPending} onClick={() => onNext()} variant="link" className="pl-0! text-sm font-medium">
         Forgot password?
       </Button>

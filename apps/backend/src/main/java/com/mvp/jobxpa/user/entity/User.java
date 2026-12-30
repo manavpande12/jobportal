@@ -35,6 +35,9 @@ public class User {
     @Column(nullable = false)
     private String lastName;
 
+    @Column(length = 512)
+    private String profilePictureUrl;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private RoleType role;

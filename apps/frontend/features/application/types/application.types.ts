@@ -24,6 +24,7 @@ export type JobSeekerResponse = {
   firstName: string;
   lastName: string;
   email: string;
+  profilePictureUrl?: string | null;
   skills: Skills[] | null;
   headline: string | null;
   featured?: boolean;

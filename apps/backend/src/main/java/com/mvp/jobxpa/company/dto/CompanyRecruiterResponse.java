@@ -12,6 +12,7 @@ public record CompanyRecruiterResponse(
         String firstName,
         String lastName,
         String email,
+        String profilePictureUrl,
         String designation,
         RecruiterStatus status,
         boolean companyAdmin) {

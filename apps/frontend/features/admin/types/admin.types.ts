@@ -26,6 +26,7 @@ export type UserInfoResponse = {
   firstName: string;
   lastName: string;
   email: string;
+  profilePictureUrl?: string | null;
   role: RoleType;
   createdAt: string;
   updatedAt: string;

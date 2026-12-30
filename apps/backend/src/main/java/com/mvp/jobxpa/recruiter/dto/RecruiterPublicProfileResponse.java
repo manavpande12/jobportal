@@ -8,6 +8,7 @@ public record RecruiterPublicProfileResponse(
         UUID id,
         UUID companyId,
         String email,
+        String profilePictureUrl,
         String firstName,
         String lastName,
         String designation,

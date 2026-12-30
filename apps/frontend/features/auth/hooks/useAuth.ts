@@ -1,4 +1,4 @@
-import { forgetPassword, login, logout, register } from "@/features/auth/services/auth.service";
+import { forgetPassword, googleLogin, login, logout, register } from "@/features/auth/services/auth.service";
 import { useMutation } from "@tanstack/react-query"
 
 export const useRegister = () =>
@@ -14,6 +14,11 @@ export const useForgetPassword = () =>
 export const useLogin = () =>
     useMutation({
         mutationFn: login,
+    });
+
+export const useGoogleLogin = () =>
+    useMutation({
+        mutationFn: googleLogin,
     });
 
 export const useLogout = () =>

@@ -1,4 +1,5 @@
-import { Calendar, Clock, ExternalLink, Mail, Pen, ShieldCheck, User2Icon } from "lucide-react";
+import { Calendar, Clock, ExternalLink, Mail, Pen, ShieldCheck } from "lucide-react";
+import InitialsAvatar from "@/common/components/initials-avatar";
 import Link from "next/link";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
@@ -39,11 +40,12 @@ const ProfileSidebar = ({
 
       {/* Avatar + Identity */}
       <div className="relative -mt-12 flex flex-col items-center px-5 text-center">
-        <div className="flex size-24 items-center justify-center rounded-full border-4 border-background bg-card shadow-md ring-1 ring-border/50">
-          <div className="flex size-full items-center justify-center rounded-full highlight-brand">
-            <User2Icon className="size-11 fill-primary stroke-none" />
-          </div>
-        </div>
+        <InitialsAvatar
+          name={`${data.firstName ?? ""} ${data.lastName ?? ""}`.trim() || data.email}
+          src={data.profilePictureUrl}
+          size="l"
+          className="size-24! border-4 border-background shadow-md ring-1 ring-border/50"
+        />
 
         <h1 className="mt-3 text-xl font-bold leading-tight text-foreground">
           {data.firstName ?? "No"} {data.lastName ?? "Name"}

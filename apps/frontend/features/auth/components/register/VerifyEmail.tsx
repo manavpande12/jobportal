@@ -11,6 +11,7 @@ import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import GoogleSignInButton from "../GoogleSignInButton";
 
 type VerifyEmailProps = {
   onNext: () => void;
@@ -71,6 +72,9 @@ const VerifyEmail = ({ onNext }: VerifyEmailProps) => {
           {isPending ? <ButtonSpinner className="text-white" /> : "Verify Email"}
         </Button>
       </form>
+      <div className="w-full mt-3">
+        <GoogleSignInButton mode="signup" useStoredRole />
+      </div>
       <p className="text-sm text-muted-foreground mt-6 text-center">
         By creating an account, you agree to our <span className="text-primary cursor-pointer">Terms of Service</span> and{" "}
         <span className="text-primary cursor-pointer">Privacy Policy</span>

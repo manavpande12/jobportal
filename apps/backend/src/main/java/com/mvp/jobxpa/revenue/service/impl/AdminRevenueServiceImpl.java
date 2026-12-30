@@ -248,6 +248,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
         final UUID userId;
         final String fullName;
         final String email;
+        final String profilePictureUrl;
         BigDecimal totalPaid = BigDecimal.ZERO;
         BigDecimal totalFee = BigDecimal.ZERO;
         BigDecimal totalTax = BigDecimal.ZERO;
@@ -259,6 +260,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
             this.userId = user.getId();
             this.fullName = (user.getFirstName() + " " + user.getLastName()).trim();
             this.email = user.getEmail();
+            this.profilePictureUrl = user.getProfilePictureUrl();
         }
 
         void add(Payment p, CurrencyService currencyService, String targetCurrency, BigDecimal usdToInrRate) {
@@ -285,6 +287,7 @@ public class AdminRevenueServiceImpl implements AdminRevenueService {
                     .userId(userId)
                     .fullName(fullName)
                     .email(email)
+                    .profilePictureUrl(profilePictureUrl)
                     .totalPaid(totalPaid)
                     .totalFee(totalFee)
                     .totalTax(totalTax)

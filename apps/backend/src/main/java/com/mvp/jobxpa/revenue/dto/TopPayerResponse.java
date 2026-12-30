@@ -11,6 +11,7 @@ public record TopPayerResponse(
         UUID userId,
         String fullName,
         String email,
+        String profilePictureUrl,
         BigDecimal totalPaid,
         BigDecimal totalFee,
         BigDecimal totalTax,

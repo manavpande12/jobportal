@@ -32,6 +32,7 @@ export type TopPayerResponse = {
   userId: string;
   fullName: string;
   email: string;
+  profilePictureUrl?: string | null;
   totalPaid: number;
   totalFee: number;
   totalTax: number;
