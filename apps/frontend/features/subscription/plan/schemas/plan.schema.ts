@@ -1,6 +1,6 @@
 import z from "zod";
 import { RoleType } from "@/common/types/role.types";
-import { BillingCycle, PlanStatus } from "../types/plan.types";
+import { BillingCycle } from "../types/plan.types";
 
 export const PLAN_LIMITS = {
   NAME: { MIN: 1, MAX: 100 },

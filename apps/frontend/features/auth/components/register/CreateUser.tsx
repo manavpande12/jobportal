@@ -39,7 +39,6 @@ const CreateUser = ({ onChange }: CreateUserProps) => {
       ...prev,
       [key]: !prev[key],
     }));
-    ``;
   };
   const { mutateAsync, isPending: isRegistering } = useRegister();
   const { mutateAsync: loginUser, isPending: isLoggingIn } = useLogin();

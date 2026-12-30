@@ -8,8 +8,6 @@ import {
   Carousel,
   CarouselContent,
   CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
 } from "@/common/components/ui/carousel";
 import { Skeleton } from "@/common/components/ui/skeleton";
 import { getPlainText } from "@/common/utils/html";

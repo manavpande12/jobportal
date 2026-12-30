@@ -56,7 +56,7 @@ export const useUpdateApplicationStatus = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ id, data }: { id: string; data: UpdateApplicationStatusRequest }) => updateApplicationStatus(id, data),
-    onSuccess: (_, variables) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ["recruiter-applications"],
       });
