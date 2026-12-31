@@ -13,7 +13,7 @@ import { planDefaultValues, PlanFormData, planSchema } from "@/features/subscrip
 import { zodResolver } from "@hookform/resolvers/zod";
 import clsx from "clsx";
 import { PlusCircle } from "lucide-react";
-import { Controller, useForm, FieldErrors } from "react-hook-form";
+import { Controller, useForm, useWatch, FieldErrors } from "react-hook-form";
 import { toast } from "sonner";
 import PricingOptionsField from "./PricingOptionsField";
 import FeatureOptionsField from "./FeatureOptionsField";
@@ -36,12 +36,12 @@ export default function PlanDialog({ id, open, onOpenChange, onCreate }: Prop) {
   const { mutateAsync: create, isPending: isCreating } = useCreatePlan();
   const { mutateAsync: update, isPending: isUpdating } = useUpdatePlan();
 
-  const { register, handleSubmit, control, watch, reset, setValue } = useForm<PlanFormData>({
+  const { register, handleSubmit, control, reset, setValue } = useForm<PlanFormData>({
     resolver: zodResolver(planSchema),
     defaultValues: planDefaultValues,
   });
 
-  const isHighlighted = watch("highlighted");
+  const isHighlighted = useWatch({ control, name: "highlighted" });
   const loading = isCreating || isUpdating;
 
   // Reset when creating; populate form when editing
