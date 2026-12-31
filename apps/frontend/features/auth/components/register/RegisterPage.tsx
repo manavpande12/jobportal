@@ -29,12 +29,16 @@ const RegisterPage = () => {
     const savedStep = Number(sessionStorage.getItem("register_step"));
     const savedEmail = sessionStorage.getItem("register_email");
     const otpVerified = sessionStorage.getItem("register_otp_verified") === "true";
-    const timestamp = Number(sessionStorage.getItem("register_timestamp"));
-    const isExpired = Date.now() - timestamp > 1000 * 60 * 10; // 10 min
+    const rawTimestamp = sessionStorage.getItem("register_timestamp");
+    const timestamp = rawTimestamp ? Number(rawTimestamp) : 0;
+    const isExpired = timestamp > 0 && Date.now() - timestamp > 1000 * 60 * 10; // 10 min
 
     if (isExpired) {
-      sessionStorage.clear();
-      setStep(0);
+      sessionStorage.removeItem("register_step");
+      sessionStorage.removeItem("register_email");
+      sessionStorage.removeItem("register_otp_verified");
+      sessionStorage.removeItem("register_timestamp");
+      setStep(RegisterStep.VERIFY_EMAIL);
       return;
     }
     if (!savedEmail) {
