@@ -47,6 +47,10 @@ type GoogleSignInButtonProps = {
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "";
 const GSI_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
 
+// Ensure google.accounts.id.initialize() runs only once per page load
+let gsiInitialized = false;
+let activeCredentialHandler: ((response: GoogleCredentialResponse) => void) | null = null;
+
 export default function GoogleSignInButton({
   mode = "signin",
   useStoredRole = false,
@@ -62,11 +66,46 @@ export default function GoogleSignInButton({
   }, [loginWithGoogle]);
 
   useEffect(() => {
+    activeCredentialHandler = async (response) => {
+      if (!response.credential) {
+        toast.error("Google Sign-In failed. Please try again.");
+        return;
+      }
+      try {
+        let role: RoleType | undefined;
+        if (useStoredRole) {
+          const stored = sessionStorage.getItem("register_role");
+          if (stored === RoleType.RECRUITER || stored === "RECRUITER") {
+            role = RoleType.RECRUITER;
+          } else if (stored === RoleType.JOB_SEEKER || stored === "JOB_SEEKER") {
+            role = RoleType.JOB_SEEKER;
+          }
+        }
+        const res = await mutateRef.current({ idToken: response.credential, role });
+        toast.success(res.message ?? "Login Successful");
+        await redirectToDashboard(role);
+      } catch (err: unknown) {
+        showApiError(err);
+      }
+    };
+  }, [useStoredRole]);
+
+  useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !containerRef.current) return;
     const container = containerRef.current;
 
     const render = (force = false) => {
       if (!window.google?.accounts?.id) return;
+
+      if (!gsiInitialized) {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: (response) => {
+            activeCredentialHandler?.(response);
+          },
+        });
+        gsiInitialized = true;
+      }
 
       const measured = Math.floor(container.getBoundingClientRect().width);
       const width = Math.min(Math.max(measured || 240, 200), 400);
@@ -74,32 +113,6 @@ export default function GoogleSignInButton({
         return;
       }
       lastWidthRef.current = width;
-
-      window.google.accounts.id.initialize({
-        client_id: GOOGLE_CLIENT_ID,
-        callback: async (response) => {
-          if (!response.credential) {
-            toast.error("Google Sign-In failed. Please try again.");
-            return;
-          }
-          try {
-            let role: RoleType | undefined;
-            if (useStoredRole) {
-              const stored = sessionStorage.getItem("register_role");
-              if (stored === RoleType.RECRUITER || stored === "RECRUITER") {
-                role = RoleType.RECRUITER;
-              } else if (stored === RoleType.JOB_SEEKER || stored === "JOB_SEEKER") {
-                role = RoleType.JOB_SEEKER;
-              }
-            }
-            const res = await mutateRef.current({ idToken: response.credential, role });
-            toast.success(res.message ?? "Login Successful");
-            await redirectToDashboard(role);
-          } catch (err: unknown) {
-            showApiError(err);
-          }
-        },
-      });
 
       container.innerHTML = "";
       window.google.accounts.id.renderButton(container, {
@@ -136,7 +149,7 @@ export default function GoogleSignInButton({
       observer.disconnect();
       script?.removeEventListener("load", onLoad);
     };
-  }, [mode, resolvedTheme, useStoredRole]);
+  }, [mode, resolvedTheme]);
 
   if (!GOOGLE_CLIENT_ID) {
     return null;
@@ -149,7 +162,13 @@ export default function GoogleSignInButton({
         <span>or</span>
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div ref={containerRef} className="flex min-h-10 w-full max-w-full justify-center overflow-hidden" />
+      <div className="flex w-full justify-center">
+        <div
+          ref={containerRef}
+          style={{ colorScheme: "light" }}
+          className="inline-flex h-10 max-w-full items-center justify-center overflow-hidden rounded-full"
+        />
+      </div>
     </div>
   );
 }
