@@ -18,6 +18,8 @@ public interface CompanyRepository extends JpaRepository<Company, UUID>, JpaSpec
 
     Optional<Company> findBySlugAndDeletedFalse(String slug);
 
+    Optional<Company> findBySlug(String slug);
+
     List<Company> findTop10ByNameContainingIgnoreCaseAndDeletedFalse(String name);
 
     boolean existsBySlug(String slug);

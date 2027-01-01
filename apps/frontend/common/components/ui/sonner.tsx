@@ -39,6 +39,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: "cn-toast",
+          actionButton:
+            "!bg-background !text-foreground !border !border-border hover:!bg-accent !font-semibold !rounded-md !px-3 !py-1.5 !text-xs !transition-colors !cursor-pointer !shrink-0",
+          cancelButton:
+            "!bg-card !text-muted-foreground !border !border-border hover:!bg-accent !font-medium !rounded-md !px-3 !py-1.5 !text-xs !transition-colors !cursor-pointer !shrink-0",
         },
       }}
       {...props}

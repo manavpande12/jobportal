@@ -68,13 +68,15 @@ export default function ApplicantsView() {
   });
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      <ApplicantsStats />
-      <ApplicantsFilter filter={filter} onFilterChange={handleFilterChange} onClear={handleClear} />
-      <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col gap-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
+      <div className="shrink-0 space-y-3">
+        <ApplicantsStats />
+        <ApplicantsFilter filter={filter} onFilterChange={handleFilterChange} onClear={handleClear} />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto lg:pr-1">
         <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
       </div>
-      <div className="mt-auto shrink-0">
+      <div className="shrink-0">
         <ApplicantsPagination
           page={page}
           totalPages={applications?.totalPages ?? 0}

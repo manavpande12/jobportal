@@ -69,6 +69,10 @@ public class CompanyPublicServiceImpl implements CompanyPublicService {
     }
 
     private Company findActiveCompany(String slug) {
+        if (SecurityUtils.hasAnyRole("ROLE_ADMIN")) {
+            return companyRepository.findBySlug(slug)
+                    .orElseThrow(() -> new ResourceNotFoundException("Company not found."));
+        }
         return companyRepository.findBySlugAndDeletedFalse(slug)
                 .filter(c -> c.getStatus() == CompanyStatus.ACTIVE)
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found."));

@@ -19,13 +19,16 @@ import { useGetPublicCompanyJobs } from "../hooks/useCompany";
 type Props = {
   slug: string;
   companyName: string;
+  className?: string;
 };
 
-export default function CompanyPublicJobsCarousel({ slug, companyName }: Props) {
+export default function CompanyPublicJobsCarousel({ slug, companyName, className }: Props) {
   const { data: jobs, isLoading } = useGetPublicCompanyJobs(slug);
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border bg-background p-4 shadow-sm sm:p-6">
+    <section
+      className={`flex flex-col gap-4 rounded-xl border bg-background p-4 shadow-sm sm:p-6 ${className ?? ""}`}
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex size-9 items-center justify-center rounded-lg highlight-brand">

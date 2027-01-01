@@ -28,6 +28,8 @@ public class SecurityConfig {
                 http
                                 .cors(cors -> {
                                 })
+                                .headers(headers -> headers
+                                                .frameOptions(frame -> frame.sameOrigin()))
                                 .csrf(AbstractHttpConfigurer::disable) // Disable Cookies
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Do not
@@ -46,6 +48,9 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/auth/**", "/api/otp/**", "/api/jobs/**",
                                                                 "/api/companies/public/**",
+                                                                "/api/users/roles/**",
+                                                                "/api/job-seeker-profiles/public/**",
+                                                                "/api/recruiter-profiles/public/**",
                                                                 "/api/plans/**",
                                                                 "/api/currency",
                                                                 "/api/skills/**",

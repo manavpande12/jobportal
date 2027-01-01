@@ -1,4 +1,10 @@
-import { updateJobSeekerProfile, getJobSeekerProfile, getJobSeekerPublicProfile } from "@/features/jobseeker/services/jobseeker.service";
+import {
+  deleteResume,
+  getJobSeekerProfile,
+  getJobSeekerPublicProfile,
+  updateJobSeekerProfile,
+  uploadResume,
+} from "@/features/jobseeker/services/jobseeker.service";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useQuery } from "@tanstack/react-query";
 
@@ -35,5 +41,29 @@ export const useGetJobSeekerPublicProfile = (id: string) => {
       return res.data;
     },
     enabled: !!id,
+  });
+};
+
+export const useUploadResume = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: uploadResume,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["jobseeker-profile"],
+      });
+    },
+  });
+};
+
+export const useDeleteResume = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteResume,
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ["jobseeker-profile"],
+      });
+    },
   });
 };

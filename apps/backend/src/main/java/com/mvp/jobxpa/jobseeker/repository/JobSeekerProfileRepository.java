@@ -23,6 +23,16 @@ public interface JobSeekerProfileRepository extends JpaRepository<JobSeekerProfi
         Optional<JobSeekerProfile> findActiveUserById(
                         @Param("userId") UUID userId);
 
+        @Query("""
+                        SELECT DISTINCT p
+                        FROM JobSeekerProfile p
+                        JOIN FETCH p.user
+                        LEFT JOIN FETCH p.skills
+                        WHERE p.user.id = :userId
+                        """)
+        Optional<JobSeekerProfile> findAnyUserById(
+                        @Param("userId") UUID userId);
+
         boolean existsByUserId(UUID userId);
 
         List<JobSeekerProfile> findAllByUser_IdInAndUser_DeletedFalse(Collection<UUID> userIds);

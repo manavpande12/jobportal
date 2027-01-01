@@ -5,6 +5,7 @@ import { useGetApplicationsForJob } from "@/features/application/hooks/useApplic
 import { useGetJobPostById } from "@/features/jobpost/hooks/useJobPost";
 import { ApplicantsList } from "./ApplicantsList";
 import ApplicantsPagination from "./ApplicantsPagination";
+import { ApplicantsGuideDialog } from "./guide/ApplicantsGuideDialog";
 import { BriefcaseBusiness } from "lucide-react";
 
 type Props = {
@@ -27,9 +28,9 @@ export default function JobApplicantsView({ postId }: Props) {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
+    <div className="flex flex-1 flex-col gap-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
       {/* Header Banner */}
-      <div className="flex items-center gap-3 rounded-xl border bg-background p-4 shadow-sm">
+      <div className="flex shrink-0 items-center gap-3 rounded-xl border bg-background p-4 shadow-sm">
         <div className="flex size-10 shrink-0 items-center justify-center rounded-xl highlight-brand">
           <BriefcaseBusiness className="size-5" />
         </div>
@@ -41,16 +42,19 @@ export default function JobApplicantsView({ postId }: Props) {
             {jobPost?.title ?? "Job Post"}
           </h1>
         </div>
-        <span className="shrink-0 rounded-full border bg-card px-3 py-1 text-xs font-semibold text-foreground">
-          {applications?.totalElements ?? 0} total
-        </span>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-foreground">
+            {applications?.totalElements ?? 0} total
+          </span>
+          <ApplicantsGuideDialog autoOpen={false} triggerClassName="h-8 px-2.5" />
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto lg:pr-1">
         <ApplicantsList data={applications?.content ?? []} loading={isLoading} />
       </div>
 
-      <div className="mt-auto shrink-0">
+      <div className="shrink-0">
         <ApplicantsPagination
           page={page}
           totalPages={applications?.totalPages ?? 0}

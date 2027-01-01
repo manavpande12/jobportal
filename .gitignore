@@ -15,6 +15,7 @@ apps/frontend/npm-debug.log*
 # SPRING BOOT
 apps/backend/target/
 apps/backend/logs/
+apps/backend/uploads/
 
 # IDE
 .vscode/

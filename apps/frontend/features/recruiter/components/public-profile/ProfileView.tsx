@@ -1,5 +1,13 @@
 "use client";
 
+import InfoItem from "@/common/components/info-item";
+import InitialsAvatar from "@/common/components/initials-avatar";
+import { Badge } from "@/common/components/ui/badge";
+import { Button } from "@/common/components/ui/button";
+import { Separator } from "@/common/components/ui/separator";
+import { Skeleton } from "@/common/components/ui/skeleton";
+import { copyLink } from "@/common/utils/share";
+import UserNotFound from "@/features/shared/components/UserNotFound";
 import {
   ArrowRight,
   BriefcaseBusiness,
@@ -12,18 +20,9 @@ import {
   Share2,
   Users,
 } from "lucide-react";
-import { useGetRecruiterPublicProfile } from "../../hooks/useRecruiterProfile";
-import UserNotFound from "@/features/shared/components/UserNotFound";
-import InitialsAvatar from "@/common/components/initials-avatar";
-import InfoItem from "@/common/components/info-item";
-import { Badge } from "@/common/components/ui/badge";
-import { Button } from "@/common/components/ui/button";
-import { Separator } from "@/common/components/ui/separator";
-import { Skeleton } from "@/common/components/ui/skeleton";
 import Link from "next/link";
 import { toast } from "sonner";
-import { getColorFromText, hsl } from "@/common/constants/color";
-import { copyLink } from "@/common/utils/share";
+import { useGetRecruiterPublicProfile } from "../../hooks/useRecruiterProfile";
 
 type Prop = {
   id: string;
@@ -34,11 +33,11 @@ export default function ProfileView({ id }: Prop) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-5">
-        <Skeleton className="h-64 rounded-2xl bg-background" />
-        <div className="grid gap-5 lg:grid-cols-3">
-          <Skeleton className="h-56 rounded-2xl bg-background" />
-          <Skeleton className="h-56 rounded-2xl bg-background lg:col-span-2" />
+      <div className="flex w-full min-w-0 flex-1 flex-col gap-4 xl:h-[calc(100dvh-6.5rem)] xl:flex-none xl:flex-row">
+        <Skeleton className="h-96 w-full shrink-0 rounded-xl bg-background xl:h-full xl:w-80" />
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <Skeleton className="min-h-64 flex-1 rounded-xl bg-background" />
+          <Skeleton className="h-24 shrink-0 rounded-xl bg-background" />
         </div>
       </div>
     );
@@ -47,7 +46,6 @@ export default function ProfileView({ id }: Prop) {
   if (isError || !data) return <UserNotFound />;
 
   const fullName = `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim();
-  const hslClr = hsl(getColorFromText(fullName));
 
   const handleShare = async () => {
     const copied = await copyLink(window.location.href);
@@ -59,108 +57,124 @@ export default function ProfileView({ id }: Prop) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 space-y-5">
-      {/* Hero Header */}
-      <section className="relative overflow-hidden rounded-2xl border bg-background shadow-sm">
-        <div className="relative h-36 bg-linear-to-r from-primary/15 via-primary/5 to-background sm:h-44">
-          <div
-            className="absolute -right-10 -top-24 size-64 rounded-full opacity-30 blur-3xl"
-            style={{ backgroundColor: hslClr }}
-          />
-          <div
-            className="absolute -bottom-24 left-1/3 size-56 rounded-full opacity-20 blur-3xl"
-            style={{ backgroundColor: hslClr }}
-          />
+    <div className="flex w-full min-w-0 flex-1 flex-col gap-4 xl:h-[calc(100dvh-6.5rem)] xl:flex-none xl:min-h-0 xl:flex-row xl:overflow-hidden">
+      {/* Left Sidebar (matches Recruiter Dashboard ProfileSidebar) */}
+      <aside className="relative flex w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md xl:h-full xl:min-h-0 xl:w-80">
+        {/* Top Accent Banner */}
+        <div className="relative h-24 w-full shrink-0 bg-linear-to-br from-primary/20 via-primary/10 to-secondary/10">
+          <div className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-primary/20 blur-2xl" />
         </div>
 
-        <div className="relative px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="w-fit rounded-full border-4 border-background shadow-md">
-                <InitialsAvatar name={fullName} src={data.profilePictureUrl} size="l" />
-              </div>
+        {/* Avatar + Identity */}
+        <div className="relative -mt-12 flex flex-col items-center px-5 text-center">
+          <InitialsAvatar
+            name={fullName || data.email}
+            src={data.profilePictureUrl}
+            size="l"
+            className="size-24! border-4 border-background shadow-md ring-1 ring-border/50"
+          />
 
-              <div className="space-y-1.5 pb-1">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{fullName || "~"}</h1>
-                <p className="text-sm text-muted-foreground sm:text-base">
-                  {data.designation || "Talent Recruiter"}
-                  {data.companyName ? ` at ${data.companyName}` : ""}
-                </p>
-                <Badge variant="outline" className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold">
-                  <BriefcaseBusiness className="size-3.5" />
-                  Recruiter
-                </Badge>
-              </div>
-            </div>
+          <h1 className="mt-3 text-xl font-bold leading-tight text-foreground">
+            {fullName || "~"}
+          </h1>
 
-            <div className="flex flex-wrap gap-2 sm:pb-1">
-              <Button asChild className="flex-1 gradient-background text-white sm:flex-none">
-                <Link
-                  href={data.email ? `mailto:${data.email}` : "#"}
-                  onClick={(e) => !data.email && e.preventDefault()}
-                >
-                  <Mail className="size-4" />
-                  Contact
-                </Link>
-              </Button>
-              <Button variant="outline" onClick={handleShare} className="flex-1 sm:flex-none">
-                <Share2 className="size-4" />
-                Share
-              </Button>
-            </div>
-          </div>
+          <span className="mt-1 text-sm font-medium text-muted-foreground">
+            {data.designation || "Talent Recruiter"}
+          </span>
+
+          <Badge
+            variant="outline"
+            className="mt-3 gap-1.5 highlight-brand border px-3 py-0.5 text-[11px] font-semibold"
+          >
+            <BriefcaseBusiness className="size-3" />
+            Recruiter
+          </Badge>
         </div>
-      </section>
 
-      {/* Details Grid */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        {/* Recruiter Contact Card */}
-        <section className="flex flex-col gap-4 rounded-2xl border bg-background p-5 shadow-sm">
-          <h2 className="text-base font-bold">Contact &amp; Role</h2>
+        <div className="px-5 py-4">
           <Separator />
-          <div className="space-y-4">
-            <InfoItem
-              Icon={BriefcaseBusiness}
-              title="Designation"
-              size="sm"
-              rounded="square"
-              value={data.designation || "Recruiter"}
-            />
+        </div>
+
+        {/* Info Items */}
+        <div className="flex flex-1 flex-col gap-3 overflow-y-auto px-5 scrollbar-none">
+          <div className="min-w-0 rounded-xl border bg-card/50 p-3">
             <InfoItem
               Icon={Mail}
               title="Email"
               size="sm"
-              rounded="square"
               value={
                 <span className="block truncate" title={data.email}>
-                  {data.email}
+                  {data.email || "~"}
                 </span>
               }
             />
-            {data.companyName && (
+          </div>
+
+          <div className="min-w-0 rounded-xl border bg-card/50 p-3">
+            <InfoItem
+              Icon={BriefcaseBusiness}
+              title="Designation"
+              size="sm"
+              value={data.designation || "Recruiter"}
+            />
+          </div>
+
+          {data.companyName && (
+            <div className="min-w-0 rounded-xl border bg-card/50 p-3">
               <InfoItem
                 Icon={Building2}
                 title="Company"
                 size="sm"
-                rounded="square"
                 value={data.companyName}
               />
-            )}
-          </div>
-        </section>
+            </div>
+          )}
+        </div>
 
+        {/* Actions */}
+        <div className="flex shrink-0 flex-col gap-2 p-5 pt-6">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleShare}
+            className="h-10 w-full cursor-pointer gap-2 font-semibold"
+          >
+            <Share2 className="size-4" />
+            <span>Share Profile</span>
+          </Button>
+
+          <Button
+            asChild
+            className="h-10 w-full gap-2 gradient-background font-semibold text-white shadow-sm transition-all hover:opacity-95 hover:text-white"
+          >
+            <Link
+              href={data.email ? `mailto:${data.email}` : "#"}
+              onClick={(e) => !data.email && e.preventDefault()}
+            >
+              <Mail className="size-4" />
+              <span>Contact</span>
+            </Link>
+          </Button>
+        </div>
+      </aside>
+
+      {/* Right Content Panel (matches Recruiter Dashboard right column) */}
+      <div className="flex min-w-0 flex-1 flex-col gap-4 xl:h-full xl:min-h-0">
         {/* Affiliated Company Card */}
-        <section className="flex flex-col gap-4 rounded-2xl border bg-background p-5 shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between gap-3">
+        <section className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto rounded-xl border bg-background p-5 shadow-sm sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-lg highlight-brand">
-                <Building2 className="size-4" />
+              <div className="flex size-10 items-center justify-center rounded-xl highlight-brand">
+                <Building2 className="size-5" />
               </div>
-              <h2 className="text-base font-bold">Affiliated Company</h2>
+              <div>
+                <h2 className="text-base font-bold leading-tight">Affiliated Company</h2>
+                <p className="text-xs text-muted-foreground">Organization &amp; hiring profile</p>
+              </div>
             </div>
 
             {data.companySlug && (
-              <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
+              <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs font-semibold">
                 <Link href={`/companies/${data.companySlug}`}>
                   View Company
                   <ArrowRight className="size-3.5" />
@@ -172,11 +186,13 @@ export default function ProfileView({ id }: Prop) {
           <Separator />
 
           {data.companyName ? (
-            <div className="flex flex-1 flex-col justify-between gap-5">
-              <div className="space-y-1.5">
-                <h3 className="text-xl font-bold text-foreground">{data.companyName}</h3>
+            <div className="flex flex-1 flex-col justify-between gap-6">
+              <div className="space-y-2">
+                <h3 className="text-2xl font-bold tracking-tight text-foreground">
+                  {data.companyName}
+                </h3>
                 {data.companyHeadline && (
-                  <p className="text-sm leading-relaxed text-muted-foreground">
+                  <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
                     {data.companyHeadline}
                   </p>
                 )}
@@ -195,7 +211,7 @@ export default function ProfileView({ id }: Prop) {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border bg-card/50 p-3">
+                <div className="rounded-xl border bg-card/50 p-4">
                   <InfoItem
                     Icon={Factory}
                     title="Industry"
@@ -204,7 +220,7 @@ export default function ProfileView({ id }: Prop) {
                     value={data.companyIndustry || "-"}
                   />
                 </div>
-                <div className="rounded-xl border bg-card/50 p-3">
+                <div className="rounded-xl border bg-card/50 p-4">
                   <InfoItem
                     Icon={Users}
                     title="Company Size"
@@ -213,7 +229,7 @@ export default function ProfileView({ id }: Prop) {
                     value={data.companySize ?? "-"}
                   />
                 </div>
-                <div className="rounded-xl border bg-card/50 p-3">
+                <div className="rounded-xl border bg-card/50 p-4">
                   <InfoItem
                     Icon={CalendarCheck}
                     title="Founded"
@@ -225,14 +241,48 @@ export default function ProfileView({ id }: Prop) {
               </div>
             </div>
           ) : (
-            <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed bg-card/40 py-10 text-center">
-              <Building2 className="size-8 text-muted-foreground" />
-              <p className="text-sm font-medium text-foreground">No company linked yet</p>
-              <p className="text-xs text-muted-foreground">
-                This recruiter has not associated their profile with a company.
-              </p>
+            <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-primary/25 bg-card/40 p-8 text-center">
+              <div className="flex size-14 items-center justify-center rounded-2xl border border-primary/20 highlight-brand shadow-sm">
+                <Building2 className="size-7 text-primary" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-foreground">No company linked yet</p>
+                <p className="text-xs text-muted-foreground">
+                  This recruiter has not associated their profile with a company.
+                </p>
+              </div>
             </div>
           )}
+        </section>
+
+        {/* Quick Links Card */}
+        <section className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border bg-background p-4 shadow-sm sm:px-6">
+          <div>
+            <h2 className="text-sm font-bold text-foreground">Explore Opportunities</h2>
+            <p className="text-xs text-muted-foreground">
+              Browse active openings and learn more about the hiring team.
+            </p>
+          </div>
+          <div className="flex w-full gap-2 sm:w-auto">
+            {data.companySlug && (
+              <Button asChild variant="outline" size="sm" className="flex-1 gap-1.5 sm:flex-none">
+                <Link href={`/companies/${data.companySlug}`}>
+                  <Building2 className="size-3.5" />
+                  Company Page
+                </Link>
+              </Button>
+            )}
+            <Button
+              asChild
+              size="sm"
+              className="flex-1 gap-1.5 gradient-background text-white hover:opacity-95 hover:text-white sm:flex-none"
+            >
+              <Link href="/jobs">
+                <BriefcaseBusiness className="size-3.5" />
+                Browse Jobs
+              </Link>
+            </Button>
+          </div>
         </section>
       </div>
     </div>

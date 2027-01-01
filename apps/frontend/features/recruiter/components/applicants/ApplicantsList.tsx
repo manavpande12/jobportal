@@ -117,7 +117,7 @@ export function ApplicantsList({ data, loading }: Prop) {
 
               {/* Candidate Identity */}
               <div className="flex min-w-0 items-center gap-3">
-                <InitialsAvatar name={fullName} src={application.jobseeker.profilePictureUrl} size="s" />
+                <InitialsAvatar name={fullName} src={application.jobseeker.profilePictureUrl} size="m" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <h2 className="truncate text-sm font-bold leading-tight text-foreground transition-colors group-hover:text-primary sm:text-base">

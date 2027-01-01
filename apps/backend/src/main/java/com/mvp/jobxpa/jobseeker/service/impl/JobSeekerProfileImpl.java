@@ -11,10 +11,12 @@ import com.mvp.jobxpa.jobseeker.repository.JobSeekerProfileRepository;
 import com.mvp.jobxpa.jobseeker.service.JobSeekerProfileService;
 import com.mvp.jobxpa.entitlement.enums.FeatureKey;
 import com.mvp.jobxpa.entitlement.service.EntitlementService;
+import com.mvp.jobxpa.storage.service.ResumeStorageService;
 import com.mvp.jobxpa.user.dto.UpdateUserRequest;
 import com.mvp.jobxpa.user.entity.User;
 import com.mvp.jobxpa.user.service.UserService;
 import com.mvp.jobxpa.common.exception.ResourceNotFoundException;
+import com.mvp.jobxpa.common.util.SecurityUtils;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -26,13 +28,15 @@ public class JobSeekerProfileImpl implements JobSeekerProfileService {
     private final JobSeekerProfileMapper jobSeekerProfileMapper;
     private final UserService userService;
     private final EntitlementService entitlementService;
+    private final ResumeStorageService resumeStorageService;
 
     public JobSeekerProfileResponse getByUserId(UUID userId) {
         JobSeekerProfile jobSeekerProfile = jobSeekerProfileRepository.findActiveUserById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         boolean featured = entitlementService.hasFeature(userId, FeatureKey.FEATURED_BADGE);
-        return jobSeekerProfileMapper.toResponse(jobSeekerProfile, featured);
+        String viewUrl = resumeStorageService.resolveViewUrl(userId, jobSeekerProfile.getResumeUrl());
+        return jobSeekerProfileMapper.toResponse(jobSeekerProfile, featured, viewUrl);
     }
 
     @Transactional
@@ -68,11 +72,15 @@ public class JobSeekerProfileImpl implements JobSeekerProfileService {
 
     @Override
     public JobSeekerPublicProfileResponse getJobSeekerPublicProfileById(UUID id) {
-        JobSeekerProfile jobSeekerProfile = jobSeekerProfileRepository.findActiveUserById(id)
+        var profile = SecurityUtils.hasAnyRole("ROLE_ADMIN")
+                ? jobSeekerProfileRepository.findAnyUserById(id)
+                : jobSeekerProfileRepository.findActiveUserById(id);
+        JobSeekerProfile jobSeekerProfile = profile
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         boolean featured = entitlementService.hasFeature(id, FeatureKey.FEATURED_BADGE);
-        return jobSeekerProfileMapper.toPublicResponse(jobSeekerProfile, featured);
+        String viewUrl = resumeStorageService.resolveViewUrl(id, jobSeekerProfile.getResumeUrl());
+        return jobSeekerProfileMapper.toPublicResponse(jobSeekerProfile, featured, viewUrl);
     }
 
 }

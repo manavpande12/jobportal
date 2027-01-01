@@ -17,6 +17,7 @@ import {
   Building2,
   CalendarCheck,
   CalendarDays,
+  ExternalLink,
   Factory,
   Globe,
   RotateCcw,
@@ -198,24 +199,44 @@ export default function CompanyCard({ data, loading }: Props) {
                 </div>
               </div>
 
-              {/* View People Button */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setSelectedCompany({ id: company.id, name: company.name });
-                  setRecruitersOpen(true);
-                }}
-                className="h-9 w-full justify-between px-3 text-xs font-semibold highlight-brand"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Users className="size-3.5" />
-                  View Team
-                </span>
-                <span className="rounded-full bg-background/80 px-2 py-0.5 text-[11px] font-bold">
-                  {company.recruiterCount ?? 0}
-                </span>
-              </Button>
+              {/* View Team & Public Company Page Buttons */}
+              <div className="grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setSelectedCompany({ id: company.id, name: company.name });
+                    setRecruitersOpen(true);
+                  }}
+                  className="h-9 w-full justify-between px-2.5 text-xs font-semibold highlight-brand"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <Users className="size-3.5" />
+                    Team
+                  </span>
+                  <span className="rounded-full bg-background/80 px-1.5 py-0.5 text-[10px] font-bold">
+                    {company.recruiterCount ?? 0}
+                  </span>
+                </Button>
+
+                {company.slug && (
+                  <Button
+                    asChild
+                    type="button"
+                    variant="outline"
+                    className="h-9 w-full gap-1.5 px-2.5 text-xs font-semibold"
+                  >
+                    <Link
+                      href={`/companies/${company.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink className="size-3.5" />
+                      View Page
+                    </Link>
+                  </Button>
+                )}
+              </div>
 
               <Separator className="mt-auto" />
 

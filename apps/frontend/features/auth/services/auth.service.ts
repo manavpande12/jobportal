@@ -1,6 +1,11 @@
 import { api } from "@/common/lib/api";
 import { ForgetPasswordRequest, GoogleLoginRequest, LoginRequest, RegisterRequest } from "../types/auth.types";
 import { ApiResponse } from "@/common/types/api.types";
+import { RoleType } from "@/common/types/role.types";
+
+type AuthRoleData = {
+  role?: RoleType;
+};
 
 async function detectBrowserHint(): Promise<string | undefined> {
   if (typeof navigator === "undefined") return undefined;
@@ -17,7 +22,7 @@ async function detectBrowserHint(): Promise<string | undefined> {
 
 export const login = async (data: LoginRequest) => {
   const browserHint = await detectBrowserHint();
-  const res = await api.post<ApiResponse<null>>("/auth/login", data, {
+  const res = await api.post<ApiResponse<AuthRoleData | null>>("/auth/login", data, {
     headers: browserHint ? { "X-Browser-Name": browserHint } : undefined,
   });
   return res.data;
@@ -25,7 +30,7 @@ export const login = async (data: LoginRequest) => {
 
 export const googleLogin = async (data: GoogleLoginRequest) => {
   const browserHint = await detectBrowserHint();
-  const res = await api.post<ApiResponse<null>>("/auth/google", data, {
+  const res = await api.post<ApiResponse<AuthRoleData | null>>("/auth/google", data, {
     headers: browserHint ? { "X-Browser-Name": browserHint } : undefined,
   });
   return res.data;

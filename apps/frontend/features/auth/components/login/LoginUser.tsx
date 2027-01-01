@@ -36,7 +36,7 @@ const LoginUser = ({ onNext }: { onNext: () => void }) => {
     try {
       const res = await mutateAsync({ email: data.email, password: data.password });
       toast.success(res.message ?? "Login Successful");
-      await redirectToDashboard();
+      await redirectToDashboard(res.data?.role);
     } catch (err: unknown) {
       showApiError(err);
     }

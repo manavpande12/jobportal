@@ -15,7 +15,7 @@ type Props = {
 
 export default function UserPagination({ page, totalPages, totalElements, size, onPageChange, onSizeChange }: Props) {
   const PAGE_SIZES = [5, 10, 20, 50];
-  if (totalPages <= 1) return null;
+  if (totalElements === 0) return null;
   const start = page * size + 1;
   const end = Math.min((page + 1) * size, totalElements);
 
@@ -45,40 +45,42 @@ export default function UserPagination({ page, totalPages, totalElements, size, 
         </Select>
 
         {/* Pagination */}
-        <Pagination className="mx-0 w-auto">
-          <PaginationContent className="gap-1">
-            {/* Previous */}
-            <PaginationItem>
-              <PaginationPrevious
-                aria-label="Previous page"
-                onClick={() => page > 0 && onPageChange(page - 1)}
-                className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
-              />
-            </PaginationItem>
-
-            {/* Pages */}
-            {Array.from({ length: totalPages }).map((_, index) => (
-              <PaginationItem key={index}>
-                <PaginationLink
-                  isActive={page === index}
-                  onClick={() => onPageChange(index)}
-                  className={page === index ? "size-9 cursor-pointer rounded-md bg-primary p-0 text-white" : "size-9 cursor-pointer rounded-md p-0"}
-                >
-                  {index + 1}
-                </PaginationLink>
+        {totalPages > 1 && (
+          <Pagination className="mx-0 w-auto">
+            <PaginationContent className="gap-1">
+              {/* Previous */}
+              <PaginationItem>
+                <PaginationPrevious
+                  aria-label="Previous page"
+                  onClick={() => page > 0 && onPageChange(page - 1)}
+                  className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
+                />
               </PaginationItem>
-            ))}
 
-            {/* Next */}
-            <PaginationItem>
-              <PaginationNext
-                aria-label="Next page"
-                onClick={() => page < totalPages - 1 && onPageChange(page + 1)}
-                className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
-              />
-            </PaginationItem>
-          </PaginationContent>
-        </Pagination>
+              {/* Pages */}
+              {Array.from({ length: totalPages }).map((_, index) => (
+                <PaginationItem key={index}>
+                  <PaginationLink
+                    isActive={page === index}
+                    onClick={() => onPageChange(index)}
+                    className={page === index ? "size-9 cursor-pointer rounded-md bg-primary p-0 text-white" : "size-9 cursor-pointer rounded-md p-0"}
+                  >
+                    {index + 1}
+                  </PaginationLink>
+                </PaginationItem>
+              ))}
+
+              {/* Next */}
+              <PaginationItem>
+                <PaginationNext
+                  aria-label="Next page"
+                  onClick={() => page < totalPages - 1 && onPageChange(page + 1)}
+                  className="size-9 cursor-pointer rounded-md border bg-background p-0 [&>span]:hidden"
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
+        )}
       </div>
     </div>
   );

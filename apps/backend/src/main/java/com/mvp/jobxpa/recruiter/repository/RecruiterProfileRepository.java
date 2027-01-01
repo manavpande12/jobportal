@@ -26,6 +26,15 @@ public interface RecruiterProfileRepository extends JpaRepository<RecruiterProfi
                             SELECT rp
                             FROM RecruiterProfile rp
                             JOIN FETCH rp.user
+                            LEFT JOIN FETCH rp.company
+                            WHERE rp.user.id = :userId
+                        """)
+        Optional<RecruiterProfile> findAnyUserById(@Param("userId") UUID userId);
+
+        @Query("""
+                            SELECT rp
+                            FROM RecruiterProfile rp
+                            JOIN FETCH rp.user
                             WHERE rp.company.id = :companyId
                               AND rp.user.deleted = false
                         """)

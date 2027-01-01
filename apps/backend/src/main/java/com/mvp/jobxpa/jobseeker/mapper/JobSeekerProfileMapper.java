@@ -24,6 +24,10 @@ public class JobSeekerProfileMapper {
     private final SkillService skillService;
 
     public JobSeekerProfileResponse toResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
+        return toResponse(jobSeekerProfile, featured, jobSeekerProfile.getResumeUrl());
+    }
+
+    public JobSeekerProfileResponse toResponse(JobSeekerProfile jobSeekerProfile, boolean featured, String resolvedResumeUrl) {
         return JobSeekerProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
                 .profilePictureUrl(jobSeekerProfile.getUser().getProfilePictureUrl())
@@ -31,7 +35,7 @@ public class JobSeekerProfileMapper {
                 .lastName(jobSeekerProfile.getUser().getLastName())
                 .createdAt(jobSeekerProfile.getUser().getCreatedAt())
                 .updatedAt(jobSeekerProfile.getUpdatedAt())
-                .resumeUrl(jobSeekerProfile.getResumeUrl())
+                .resumeUrl(resolvedResumeUrl)
                 .headline(jobSeekerProfile.getHeadline())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
                 .featured(featured)
@@ -39,12 +43,16 @@ public class JobSeekerProfileMapper {
     }
 
     public JobSeekerPublicProfileResponse toPublicResponse(JobSeekerProfile jobSeekerProfile, boolean featured) {
+        return toPublicResponse(jobSeekerProfile, featured, jobSeekerProfile.getResumeUrl());
+    }
+
+    public JobSeekerPublicProfileResponse toPublicResponse(JobSeekerProfile jobSeekerProfile, boolean featured, String resolvedResumeUrl) {
         return JobSeekerPublicProfileResponse.builder()
                 .email(jobSeekerProfile.getUser().getEmail())
                 .profilePictureUrl(jobSeekerProfile.getUser().getProfilePictureUrl())
                 .firstName(jobSeekerProfile.getUser().getFirstName())
                 .lastName(jobSeekerProfile.getUser().getLastName())
-                .resumeUrl(jobSeekerProfile.getResumeUrl())
+                .resumeUrl(resolvedResumeUrl)
                 .headline(jobSeekerProfile.getHeadline())
                 .skills(skillMapper.toResponseList(jobSeekerProfile.getSkills()))
                 .featured(featured)
@@ -58,7 +66,12 @@ public class JobSeekerProfileMapper {
     }
 
     public void patchEntity(JobSeekerProfile jobSeekerProfile, UpdateJobSeekerProfileRequest request) {
-        PatchUtils.setIfNotNull(jobSeekerProfile::setResumeUrl, request.resumeUrl());
+        // Ignore signed/external URLs so profile edits never overwrite the storage key
+        if (request.resumeUrl() != null
+                && !request.resumeUrl().startsWith("http")
+                && !request.resumeUrl().startsWith("/api/resumes/")) {
+            jobSeekerProfile.setResumeUrl(request.resumeUrl());
+        }
         PatchUtils.setIfNotNull(jobSeekerProfile::setHeadline, request.headline());
         if (request.skills() != null) {
             Set<Skill> skills = new HashSet<>(skillService.getValidatedSkills(request.skills()));

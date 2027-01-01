@@ -12,6 +12,7 @@ import { FormatRoleLabel } from "@/common/types/role.types";
 import { Button } from "@/common/components/ui/button";
 import { useRouter } from "next/navigation";
 import UserDeletionUpdate from "./UserDeletionUpdate";
+import UserSkeleton from "./UserSkeleton";
 
 type Props = {
   data: UserInfoResponse[];
@@ -21,7 +22,7 @@ type Props = {
 export default function UserCard({ data, loading }: Props) {
   const router = useRouter();
   if (loading) {
-    return <div>Loading...</div>;
+    return <UserSkeleton />;
   }
 
   if (!data.length) {
