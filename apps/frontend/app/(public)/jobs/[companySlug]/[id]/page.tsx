@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Prop): Promise<Metadata> {
     path: `/jobs/${companySlug}/${id}`,
     keywords: [job.title, job.companyName, `${job.title} jobs`, ...skillKeywords],
     type: "article",
+    image: `/og/jobs/${id}`,
   });
 }
 

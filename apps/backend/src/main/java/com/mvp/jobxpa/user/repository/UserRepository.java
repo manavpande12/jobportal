@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.mvp.jobxpa.user.entity.User;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,5 +23,12 @@ public interface UserRepository extends JpaRepository<User, UUID>, JpaSpecificat
                 AND u.deleted = false
             """)
     Optional<User> findActiveUserById(@Param("userId") UUID id);
+
+    @Query("""
+                SELECT u.role, u.deleted, COUNT(u)
+                FROM User u
+                GROUP BY u.role, u.deleted
+            """)
+    List<Object[]> countGroupedByRoleAndDeleted();
 
 }

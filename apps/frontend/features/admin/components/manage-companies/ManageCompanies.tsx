@@ -31,25 +31,29 @@ export default function ManageCompanies() {
   );
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      <CompanyStats
-        onFilterSelect={({ status, deleted }) => {
-          setPage(0);
-          setFilter((prev) => ({ ...prev, status, deleted }));
-        }}
-      />
-      <CompanyFilter filter={filter} onFilterChange={setFilter} onClear={handleClear} />
-      <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col gap-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
+      <div className="shrink-0 space-y-3">
+        <CompanyStats
+          onFilterSelect={({ status, deleted }) => {
+            setPage(0);
+            setFilter((prev) => ({ ...prev, status, deleted }));
+          }}
+        />
+        <CompanyFilter filter={filter} onFilterChange={setFilter} onClear={handleClear} />
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:overflow-y-auto lg:pr-1">
         <CompanyCard data={data?.content ?? []} loading={isLoading} />
       </div>
-      <CompanyPagination
-        page={page}
-        totalPages={data?.totalPages ?? 0}
-        totalElements={data?.totalElements ?? 0}
-        size={size}
-        onPageChange={setPage}
-        onSizeChange={handleSizeChange}
-      />
+      <div className="shrink-0">
+        <CompanyPagination
+          page={page}
+          totalPages={data?.totalPages ?? 0}
+          totalElements={data?.totalElements ?? 0}
+          size={size}
+          onPageChange={setPage}
+          onSizeChange={handleSizeChange}
+        />
+      </div>
     </div>
   );
 }

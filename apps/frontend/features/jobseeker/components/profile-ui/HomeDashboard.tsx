@@ -33,12 +33,12 @@ export default function HomeDashboard() {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-col gap-4 xl:flex-row xl:items-stretch">
-      <div className="w-full shrink-0 xl:w-80">
+    <div className="flex min-w-0 flex-1 flex-col gap-4 xl:h-full xl:min-h-0 xl:flex-row xl:overflow-hidden">
+      <div className="w-full shrink-0 xl:h-full xl:min-h-0 xl:w-80">
         <ProfileSidebar data={data} onEdit={() => setOpenEditProfile(true)} />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col xl:h-full">
         <ResumePreviewCard resumeUrl={data.resumeUrl} />
       </div>
 

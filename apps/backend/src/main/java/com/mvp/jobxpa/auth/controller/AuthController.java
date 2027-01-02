@@ -22,6 +22,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -39,21 +40,23 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiResponse<Void>> login(@Valid @RequestBody LoginRequest loginRequest,
+    public ResponseEntity<ApiResponse<Map<String, String>>> login(@Valid @RequestBody LoginRequest loginRequest,
             HttpServletResponse response, HttpServletRequest request) {
         AuthPayload payload = authService.login(loginRequest, request);
         jwtService.addCookie(response, CookieOptions.accessToken(payload.accessToken(), 30));
         jwtService.addCookie(response, CookieOptions.refreshToken(payload.refreshToken(), 30));
-        return ResponseEntity.ok(ApiResponse.success("Login Successfully.", null));
+        String role = jwtService.extractAllClaims(payload.accessToken()).get("role", String.class);
+        return ResponseEntity.ok(ApiResponse.success("Login Successfully.", Map.of("role", role)));
     }
 
     @PostMapping("/google")
-    public ResponseEntity<ApiResponse<Void>> googleLogin(@Valid @RequestBody GoogleAuthRequest googleRequest,
+    public ResponseEntity<ApiResponse<Map<String, String>>> googleLogin(@Valid @RequestBody GoogleAuthRequest googleRequest,
             HttpServletResponse response, HttpServletRequest request) {
         AuthPayload payload = authService.loginWithGoogle(googleRequest, request);
         jwtService.addCookie(response, CookieOptions.accessToken(payload.accessToken(), 30));
         jwtService.addCookie(response, CookieOptions.refreshToken(payload.refreshToken(), 30));
-        return ResponseEntity.ok(ApiResponse.success("Login Successfully.", null));
+        String role = jwtService.extractAllClaims(payload.accessToken()).get("role", String.class);
+        return ResponseEntity.ok(ApiResponse.success("Login Successfully.", Map.of("role", role)));
     }
 
     @PutMapping("/forget-password")

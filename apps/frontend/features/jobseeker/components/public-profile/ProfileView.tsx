@@ -1,21 +1,20 @@
 "use client";
 
-import { getColorFromText, hsl } from "@/common/constants/color";
-import { Download, FileText, Mail, Share2, Sparkles, UserRound } from "lucide-react";
-import { useGetJobSeekerPublicProfile } from "../../hooks/useJobSeekerProfile";
-import UserNotFound from "@/features/shared/components/UserNotFound";
 import { FeaturedBadge } from "@/common/components/featured-badge";
-import InitialsAvatar from "@/common/components/initials-avatar";
 import InfoItem from "@/common/components/info-item";
-import ProfileSection from "@/common/components/profile-section";
+import InitialsAvatar from "@/common/components/initials-avatar";
+import PdfViewer from "@/common/components/pdf-viewer/PdfViewer";
+import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
 import { Badge } from "@/common/components/ui/badge";
 import { Button } from "@/common/components/ui/button";
 import { Separator } from "@/common/components/ui/separator";
 import { Skeleton } from "@/common/components/ui/skeleton";
+import { copyLink } from "@/common/utils/share";
+import UserNotFound from "@/features/shared/components/UserNotFound";
+import { FileText, Mail, Share2, Sparkles, UserRound } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { copyLink } from "@/common/utils/share";
-import SkillBadgeList from "@/common/components/skill/SkillBadgeList";
+import { useGetJobSeekerPublicProfile } from "../../hooks/useJobSeekerProfile";
 
 type Prop = {
   id: string;
@@ -26,12 +25,12 @@ export default function ProfileView({ id }: Prop) {
 
   if (isLoading) {
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-5">
-        <Skeleton className="h-64 rounded-2xl bg-background" />
-        <div className="grid gap-5 lg:grid-cols-3">
-          <Skeleton className="h-56 rounded-2xl bg-background" />
-          <Skeleton className="h-56 rounded-2xl bg-background lg:col-span-2" />
+      <div className="flex w-full min-w-0 flex-1 flex-col gap-4 xl:h-[calc(100dvh-6.5rem)] xl:flex-none xl:flex-row">
+        <div className="flex w-full shrink-0 flex-col gap-4 xl:w-80">
+          <Skeleton className="h-80 rounded-xl bg-background" />
+          <Skeleton className="min-h-48 flex-1 rounded-xl bg-background" />
         </div>
+        <Skeleton className="min-h-96 flex-1 rounded-xl bg-background" />
       </div>
     );
   }
@@ -39,9 +38,7 @@ export default function ProfileView({ id }: Prop) {
   if (isError || !data) return <UserNotFound />;
 
   const fullName = `${data.firstName ?? ""} ${data.lastName ?? ""}`.trim();
-  const hslClr = hsl(getColorFromText(fullName));
-  const hasSkills = Boolean(data.skills?.length);
-  const hasResume = Boolean(data.resumeUrl);
+  const hasResume = Boolean(data.resumeUrl?.trim());
 
   const handleShare = async () => {
     const copied = await copyLink(window.location.href);
@@ -53,146 +50,138 @@ export default function ProfileView({ id }: Prop) {
   };
 
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 space-y-5">
-      {/* Header */}
-      <section className="relative overflow-hidden rounded-2xl border bg-background shadow-sm">
-        <div className="relative h-36 bg-linear-to-r from-primary/15 via-primary/5 to-background sm:h-44">
-          <div
-            className="absolute -right-10 -top-24 size-64 rounded-full opacity-30 blur-3xl"
-            style={{ backgroundColor: hslClr }}
-          />
-          <div
-            className="absolute -bottom-24 left-1/3 size-56 rounded-full opacity-20 blur-3xl"
-            style={{ backgroundColor: hslClr }}
-          />
-        </div>
+    <div className="flex w-full min-w-0 flex-1 flex-col gap-4 xl:h-[calc(100dvh-6.5rem)] xl:flex-none xl:min-h-0 xl:flex-row xl:overflow-hidden">
+      {/* Left Sidebar (matches Job Seeker Dashboard) */}
+      <aside className="flex w-full shrink-0 flex-col gap-4 xl:h-full xl:min-h-0 xl:w-80">
+        {/* Profile Card */}
+        <section className="relative flex shrink-0 flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
+          <div className="relative h-14 w-full bg-linear-to-br from-primary/20 via-primary/10 to-secondary/10">
+            <div className="pointer-events-none absolute -top-8 -right-8 size-24 rounded-full bg-primary/20 blur-2xl" />
+          </div>
 
-        <div className="relative px-5 pb-6 sm:px-8">
-          <div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <div className="w-fit rounded-full border-4 border-background shadow-md">
-                <InitialsAvatar name={fullName} src={data.profilePictureUrl} size="l" />
-              </div>
-              <div className="space-y-1.5 pb-1">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{fullName || "~"}</h1>
-                <p className="text-sm text-muted-foreground sm:text-base">
-                  {data.headline || "Job Seeker"}
-                </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge
-                    variant="outline"
-                    className="gap-1.5 highlight-brand border px-3 py-0.5 text-xs font-semibold"
-                  >
-                    <UserRound className="size-3.5" />
-                    Candidate
-                  </Badge>
-                  {data.featured && <FeaturedBadge label="Featured Candidate" className="px-3 py-0.5 text-xs" />}
+          <div className="relative -mt-12 flex flex-col items-center px-4 text-center">
+            <InitialsAvatar
+              name={fullName || data.email}
+              src={data.profilePictureUrl}
+              size="l"
+              className="size-24! border-4 border-background shadow-md ring-1 ring-border/50"
+            />
+
+            <h1 className="mt-2.5 text-lg font-bold leading-tight text-foreground">
+              {fullName || "~"}
+            </h1>
+
+            <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
+              <Badge
+                variant="outline"
+                className="gap-1 highlight-brand border px-2 py-0.5 text-[11px] font-semibold"
+              >
+                <UserRound className="size-3" />
+                Candidate
+              </Badge>
+              {data.featured && <FeaturedBadge label="Featured" className="px-2 py-0.5 text-[11px]" />}
+            </div>
+
+            <p className="mt-1.5 line-clamp-2 text-xs font-medium text-muted-foreground">
+              {data.headline || "Job Seeker"}
+            </p>
+          </div>
+
+          <div className="px-4 py-3">
+            <Separator />
+          </div>
+
+          <div className="flex flex-col gap-2 px-4">
+            <div className="min-w-0 rounded-lg border bg-card/50 px-2.5 py-2">
+              <InfoItem
+                Icon={Mail}
+                title="Email"
+                size="sm"
+                value={
+                  <span className="block truncate text-xs" title={data.email}>
+                    {data.email || "~"}
+                  </span>
+                }
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 p-4 pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={handleShare}
+              className="h-9 cursor-pointer gap-1.5 text-xs font-semibold"
+            >
+              <Share2 className="size-3.5" />
+              <span>Share</span>
+            </Button>
+
+            <Button
+              asChild
+              size="sm"
+              className="h-9 gap-1.5 gradient-background text-xs font-semibold text-white shadow-sm hover:opacity-95 hover:text-white"
+            >
+              <Link
+                href={data.email ? `mailto:${data.email}` : "#"}
+                onClick={(e) => !data.email && e.preventDefault()}
+              >
+                <Mail className="size-3.5" />
+                <span>Contact</span>
+              </Link>
+            </Button>
+          </div>
+        </section>
+
+        {/* Skills Card */}
+        <section className="flex min-h-0 flex-1 flex-col gap-3 rounded-xl border bg-background p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+          <div className="flex items-center gap-2">
+            <div className="flex size-8 items-center justify-center rounded-lg highlight-brand">
+              <Sparkles className="size-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold leading-tight">Skills ({data.skills?.length ?? 0})</h2>
+              <p className="text-[11px] text-muted-foreground">Core strengths &amp; expertise</p>
+            </div>
+          </div>
+          <Separator />
+          <div className="flex-1 overflow-y-auto scrollbar-none">
+            <SkillBadgeList
+              skills={data.skills ?? []}
+              emptyMessage="No skills added yet."
+              size="sm"
+            />
+          </div>
+        </section>
+      </aside>
+
+      {/* Right Resume Viewer (matches ResumePreviewCard; download lives in PdfViewer toolbar) */}
+      <section className="flex h-[72dvh] min-h-96 max-h-205 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border bg-background shadow-sm xl:h-full xl:min-h-0 xl:max-h-none">
+        {hasResume ? (
+          <PdfViewer url={data.resumeUrl!} title={`${fullName || "Candidate"} Resume`} />
+        ) : (
+          <div className="flex h-full flex-1 items-center justify-center p-6">
+            <div className="relative flex aspect-1/1.414 w-full max-w-md flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-primary/25 bg-card/40 p-8 text-center">
+              <div className="pointer-events-none absolute -top-20 -right-20 size-48 rounded-full bg-primary/10 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-20 -left-20 size-48 rounded-full bg-secondary/10 blur-3xl" />
+              <div className="relative z-10 flex max-w-xs flex-col items-center gap-3">
+                <div className="flex size-16 items-center justify-center rounded-2xl border border-primary/20 highlight-brand shadow-sm">
+                  <FileText className="size-8 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  <h2 className="text-lg font-bold tracking-tight text-foreground">
+                    No Resume Uploaded
+                  </h2>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    This candidate hasn&apos;t attached a PDF resume yet.
+                  </p>
                 </div>
               </div>
             </div>
-
-            <div className="flex flex-wrap gap-2 sm:pb-1">
-              <Button asChild className="flex-1 gradient-background text-white sm:flex-none">
-                <Link
-                  href={data.email ? `mailto:${data.email}` : "#"}
-                  onClick={(e) => !data.email && e.preventDefault()}
-                >
-                  <Mail className="size-4" />
-                  Contact
-                </Link>
-              </Button>
-
-              <Button
-                asChild={hasResume}
-                variant="outline"
-                disabled={!hasResume}
-                className="flex-1 sm:flex-none"
-              >
-                {hasResume ? (
-                  <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5">
-                    <Download className="size-4" />
-                    Resume
-                  </Link>
-                ) : (
-                  <span className="flex items-center gap-1.5">
-                    <Download className="size-4" />
-                    Resume
-                  </span>
-                )}
-              </Button>
-
-              <Button variant="outline" onClick={handleShare} className="flex-1 sm:flex-none">
-                <Share2 className="size-4" />
-                Share
-              </Button>
-            </div>
           </div>
-        </div>
+        )}
       </section>
-
-      {/* Main Content Grid */}
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5">
-          <ProfileSection title="Skills & Expertise" icon={Sparkles} empty={!hasSkills}>
-            <SkillBadgeList
-              emptyMessage="No skills added yet."
-              skills={data.skills ?? []}
-              size="md"
-            />
-          </ProfileSection>
-
-          <section className="flex flex-col gap-3 rounded-2xl border bg-background p-5 shadow-sm">
-            <h2 className="text-base font-bold">Contact Details</h2>
-            <Separator />
-            <InfoItem
-              Icon={Mail}
-              title="Email"
-              size="sm"
-              rounded="square"
-              value={
-                <span className="block truncate" title={data.email}>
-                  {data.email}
-                </span>
-              }
-            />
-          </section>
-        </div>
-
-        <section className="flex flex-col overflow-hidden rounded-2xl border bg-background shadow-sm lg:col-span-2">
-          <div className="flex items-center justify-between gap-3 border-b px-5 py-3.5">
-            <div className="flex items-center gap-2.5">
-              <div className="flex size-9 items-center justify-center rounded-lg highlight-brand">
-                <FileText className="size-4" />
-              </div>
-              <h2 className="text-base font-bold">Resume</h2>
-            </div>
-            {hasResume && (
-              <Button asChild variant="outline" size="sm" className="gap-1.5 text-xs">
-                <Link href={data.resumeUrl!} target="_blank" rel="noopener noreferrer">
-                  <Download className="size-3.5" />
-                  Download
-                </Link>
-              </Button>
-            )}
-          </div>
-
-          {hasResume ? (
-            <iframe
-              src={data.resumeUrl!}
-              title={`${fullName} Resume`}
-              className="h-125 w-full flex-1 border-0 bg-card/40"
-            />
-          ) : (
-            <div className="flex min-h-64 flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-              <FileText className="size-10 text-muted-foreground" />
-              <p className="text-sm font-semibold text-foreground">No resume uploaded yet</p>
-              <p className="text-xs text-muted-foreground">
-                This candidate hasn&apos;t attached a PDF resume.
-              </p>
-            </div>
-          )}
-        </section>
-      </div>
     </div>
   );
 }

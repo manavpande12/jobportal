@@ -3,6 +3,7 @@ package com.mvp.jobxpa.common.config;
 import com.mvp.jobxpa.common.security.CustomAccessDeniedHandler;
 import com.mvp.jobxpa.common.security.CustomAuthenticationEntryPoint;
 import com.mvp.jobxpa.common.security.jwt.JwtAuthenticationFilter;
+import com.mvp.jobxpa.common.security.ratelimit.RateLimitFilter;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -19,6 +20,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final RateLimitFilter rateLimitFilter;
 
         @Bean
         public SecurityFilterChain securityFilterChain(HttpSecurity http,
@@ -28,6 +30,8 @@ public class SecurityConfig {
                 http
                                 .cors(cors -> {
                                 })
+                                .headers(headers -> headers
+                                                .frameOptions(frame -> frame.sameOrigin()))
                                 .csrf(AbstractHttpConfigurer::disable) // Disable Cookies
                                 .sessionManagement(session -> session
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // Do not
@@ -46,6 +50,9 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 "/api/auth/**", "/api/otp/**", "/api/jobs/**",
                                                                 "/api/companies/public/**",
+                                                                "/api/users/roles/**",
+                                                                "/api/job-seeker-profiles/public/**",
+                                                                "/api/recruiter-profiles/public/**",
                                                                 "/api/plans/**",
                                                                 "/api/currency",
                                                                 "/api/skills/**",
@@ -55,7 +62,8 @@ public class SecurityConfig {
                                                                 "/swagger-ui.html")
                                                 .permitAll()
                                                 .anyRequest().authenticated()) // Permits
-                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                                .addFilterAfter(rateLimitFilter, JwtAuthenticationFilter.class);
 
                 return http.build();
         }

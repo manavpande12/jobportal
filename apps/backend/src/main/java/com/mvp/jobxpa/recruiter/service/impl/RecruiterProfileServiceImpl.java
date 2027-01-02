@@ -16,6 +16,7 @@ import com.mvp.jobxpa.user.dto.UpdateUserRequest;
 import com.mvp.jobxpa.user.entity.User;
 import com.mvp.jobxpa.user.service.UserService;
 import com.mvp.jobxpa.common.exception.ResourceNotFoundException;
+import com.mvp.jobxpa.common.util.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -63,7 +64,10 @@ public class RecruiterProfileServiceImpl implements RecruiterProfileService {
 
     @Override
     public RecruiterPublicProfileResponse getRecruiterPublicProfileById(UUID id) {
-        RecruiterProfile recruiterProfile = recruiterProfileRepository.findActiveUserById(id)
+        var profile = SecurityUtils.hasAnyRole("ROLE_ADMIN")
+                ? recruiterProfileRepository.findAnyUserById(id)
+                : recruiterProfileRepository.findActiveUserById(id);
+        RecruiterProfile recruiterProfile = profile
                 .orElseThrow(() -> new ResourceNotFoundException("Profile not found."));
 
         return recruiterProfileMapper.toPublicResponse(recruiterProfile);

@@ -7,7 +7,7 @@ import { useState } from "react";
 import BasicInformationSection from "./BasicInformationSection";
 import ProfessionalDetailsSection from "./ProffesionalDetailsSection";
 import SkillsSection from "./SkillsSection";
-import ResumeSection from "./ResumeSection";
+import ResumeSection from "./resume/ResumeSection";
 import { JobSeekerProfileResponse } from "../../types/jobseeker.types";
 import { useIsMobile } from "@/common/hooks/useMobile";
 

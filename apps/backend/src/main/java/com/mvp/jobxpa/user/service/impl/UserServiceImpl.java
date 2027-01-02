@@ -4,6 +4,7 @@ import com.mvp.jobxpa.common.exception.BadRequestException;
 import com.mvp.jobxpa.common.exception.ConflictException;
 import com.mvp.jobxpa.common.exception.ForbiddenException;
 import com.mvp.jobxpa.common.exception.ResourceNotFoundException;
+import com.mvp.jobxpa.common.util.SecurityUtils;
 import com.mvp.jobxpa.refreshtoken.repository.RefreshTokenRepository;
 import com.mvp.jobxpa.user.dto.ChangePasswordRequest;
 import com.mvp.jobxpa.user.dto.CreateUserRequest;
@@ -114,7 +115,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public RoleType getRoleById(UUID id) {
-        User user = userRepository.findActiveUserById(id)
+        var userOpt = SecurityUtils.hasAnyRole("ROLE_ADMIN")
+                ? userRepository.findById(id)
+                : userRepository.findActiveUserById(id);
+        User user = userOpt
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
         return user.getRole();
     }

@@ -8,6 +8,10 @@ export const useGetUser = () => {
       const res = await getUser();
       return res.data;
     },
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -19,6 +23,8 @@ export const useGetUserById = (id: string) => {
       return res.data;
     },
     enabled: !!id,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 };
 
@@ -30,5 +36,7 @@ export const useGetRoleById = (id: string) => {
       return res.data;
     },
     enabled: !!id,
+    staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 };

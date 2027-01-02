@@ -15,3 +15,17 @@ export const updateJobSeekerProfile = async (data: JobSeekerProfileRequest) => {
   const res = await api.patch<ApiResponse<null>>("/job-seeker-profiles/me", data);
   return res.data;
 };
+
+export const uploadResume = async (file: File) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await api.post<ApiResponse<{ resumeUrl: string }>>("/resumes/me", formData, {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return res.data;
+};
+
+export const deleteResume = async () => {
+  const res = await api.delete<ApiResponse<null>>("/resumes/me");
+  return res.data;
+};

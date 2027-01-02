@@ -5,7 +5,9 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import JobXpaLogo from "@/common/components/jobxpa-logo";
+import ThemeToggle from "@/common/components/theme-toggle";
 import { Button } from "@/common/components/ui/button";
+import { Skeleton } from "@/common/components/ui/skeleton";
 import { useGetUser } from "@/common/hooks/useUser";
 import { RoleType } from "@/common/types/role.types";
 import { cn } from "@/common/lib/utils";
@@ -22,7 +24,9 @@ export default function PublicNavbar({ isTabs = true }: PublicNavbarProps) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const scrolled = useScrolled(8);
-  const { data: user } = useGetUser();
+  const { data: user, isLoading } = useGetUser();
+  const showThemeToggle =
+    isTabs && PUBLIC_ROUTES.some((item) => isNavRouteActive(pathname, item.url));
 
   const dashboardUrl = user
     ? (DASHBOARD_BY_ROLE[user.role as RoleType] ?? "/job-seeker")
@@ -75,9 +79,13 @@ export default function PublicNavbar({ isTabs = true }: PublicNavbarProps) {
           )}
 
           <div className="ml-auto flex shrink-0 items-center gap-2">
+            {showThemeToggle && <ThemeToggle className="size-9 shrink-0 sm:size-10" />}
+
             {isTabs && (
               <>
-                {user ? (
+                {isLoading ? (
+                  <Skeleton className="h-9 w-28 rounded-full sm:h-10 sm:w-32" />
+                ) : user ? (
                   <Link
                     href={dashboardUrl}
                     className="inline-flex h-9 items-center gap-1.5 rounded-full gradient-background px-4 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-95 sm:h-10 sm:px-5"

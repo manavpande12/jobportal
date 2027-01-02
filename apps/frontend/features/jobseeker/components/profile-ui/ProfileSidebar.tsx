@@ -22,9 +22,9 @@ const ProfileSidebar = ({
   const { data: user } = useGetUser();
 
   return (
-    <div className="flex h-full flex-col gap-4">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       {/* Compact Profile Card (~50% height) */}
-      <div className="relative flex flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <div className="relative flex shrink-0 flex-col overflow-hidden rounded-xl border bg-background shadow-sm transition-shadow duration-200 hover:shadow-md">
         <div className="relative h-14 w-full bg-linear-to-br from-primary/20 via-primary/10 to-secondary/10">
           <div className="pointer-events-none absolute -top-8 -right-8 size-24 rounded-full bg-primary/20 blur-2xl" />
         </div>
@@ -104,7 +104,7 @@ const ProfileSidebar = ({
       </div>
 
       {/* Prominent Skills Card (~50% height) */}
-      <div className="flex flex-1 flex-col gap-3 rounded-xl border bg-background p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
+      <div className="flex min-h-0 flex-1 flex-col gap-3 rounded-xl border bg-background p-4 shadow-sm transition-shadow duration-200 hover:shadow-md">
         <div className="flex items-center gap-2">
           <div className="flex size-8 items-center justify-center rounded-lg highlight-brand">
             <Sparkles className="size-4" />

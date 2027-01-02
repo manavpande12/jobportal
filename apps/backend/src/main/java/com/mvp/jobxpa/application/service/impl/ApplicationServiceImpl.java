@@ -23,6 +23,7 @@ import com.mvp.jobxpa.application.repository.ApplicationRepository;
 import com.mvp.jobxpa.application.service.ApplicationService;
 import com.mvp.jobxpa.application.specification.ApplicationSpecification;
 import com.mvp.jobxpa.common.dto.PageResponse;
+import com.mvp.jobxpa.common.exception.BadRequestException;
 import com.mvp.jobxpa.common.exception.ConflictException;
 import com.mvp.jobxpa.common.exception.ResourceNotFoundException;
 import com.mvp.jobxpa.jobpost.entity.JobPost;
@@ -63,6 +64,15 @@ public class ApplicationServiceImpl implements ApplicationService {
                 }
                 if (jobPost.getStatus() != JobPostStatus.ACTIVE) {
                         throw new ConflictException("Job post is not accepting applications.");
+                }
+
+                JobSeekerProfile profile = jobSeekerProfileRepository.findActiveUserById(userId)
+                                .orElseThrow(() -> new ResourceNotFoundException("Job seeker profile not found."));
+                if (profile.getResumeUrl() == null || profile.getResumeUrl().isBlank()) {
+                        throw new BadRequestException("Please upload your resume before applying for a job.");
+                }
+                if (profile.getSkills() == null || profile.getSkills().isEmpty()) {
+                        throw new BadRequestException("Please add at least 3 skill before applying for a job.");
                 }
 
                 int earlyAccessHours = entitlementService.getEarlyAccessHours();

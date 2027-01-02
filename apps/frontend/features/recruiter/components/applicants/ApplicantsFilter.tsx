@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { hsl } from "@/common/constants/color";
 import { APPLICATION_STATUS_CONFIG } from "@/features/application/types/application.types";
 import { ApplicationFilterState } from "./ApplicantsView";
+import { ApplicantsGuideDialog } from "./guide/ApplicantsGuideDialog";
 
 type Props = {
   filter: ApplicationFilterState;
@@ -76,6 +77,8 @@ export function ApplicantsFilter({ filter, onFilterChange, onClear }: Props) {
           >
             Clear
           </Button>
+
+          <ApplicantsGuideDialog />
         </div>
       </div>
 

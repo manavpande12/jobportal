@@ -4,6 +4,8 @@ package com.mvp.jobxpa.subscription.service.impl;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +37,7 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional
+    @CacheEvict(value = { "plans-all", "plans-active" }, allEntries = true)
     public void createPlan(PlanRequest request) {
         if (planRepository.existsByCode(request.code())) {
             throw new ConflictException("Plan code already exists: " + request.code());
@@ -47,6 +50,7 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional
+    @CacheEvict(value = { "plans-all", "plans-active" }, allEntries = true)
     public void updatePlan(UUID id, PlanRequest request) {
         Plan plan = getPlanEntity(id);
 
@@ -94,6 +98,7 @@ public class PlanServiceImpl implements PlanService {
     }
 
     @Override
+    @Cacheable("plans-all")
     public List<PlanResponse> getAllPlans() {
         return planRepository.findAll()
                 .stream()
@@ -102,6 +107,7 @@ public class PlanServiceImpl implements PlanService {
     }
 
     @Override
+    @Cacheable(value = "plans-active", key = "#role.name() + ':' + (#currency != null && 'USD'.equalsIgnoreCase(#currency.trim()) ? 'USD' : 'INR')")
     public List<PlanResponse> getActivePlansByRole(RoleType role, String currency) {
         String targetCurrency = currency != null && "USD".equalsIgnoreCase(currency.trim()) ? "USD" : "INR";
         return planRepository
@@ -113,6 +119,7 @@ public class PlanServiceImpl implements PlanService {
 
     @Override
     @Transactional
+    @CacheEvict(value = { "plans-all", "plans-active" }, allEntries = true)
     public void updatePlanStatus(UUID id, PlanStatusRequest request) {
         Plan plan = getPlanEntity(id);
 

@@ -37,20 +37,22 @@ export default function JobPostView() {
   };
 
   return (
-    <div className="flex flex-1 flex-col gap-3">
-      <JobPostFilter
-        filter={filter}
-        isCompanyAdmin={isCompanyAdmin}
-        setFilter={(value) => {
-          setFilter(value);
-          setPage(0);
-        }}
-      />
-      <div className="flex flex-1 flex-col">
+    <div className="flex flex-1 flex-col gap-3 lg:h-full lg:min-h-0 lg:overflow-hidden">
+      <div className="shrink-0">
+        <JobPostFilter
+          filter={filter}
+          isCompanyAdmin={isCompanyAdmin}
+          setFilter={(value) => {
+            setFilter(value);
+            setPage(0);
+          }}
+        />
+      </div>
+      <div className="min-h-0 flex-1 lg:overflow-y-auto lg:pr-1">
         <JobPostList data={data?.content ?? []} isLoading={isLoading} />
       </div>
 
-      <div className="mt-auto shrink-0">
+      <div className="shrink-0">
         <JobPostPagination
           page={data?.number ?? page}
           size={size}

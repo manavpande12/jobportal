@@ -83,7 +83,7 @@ export default function GoogleSignInButton({
         }
         const res = await mutateRef.current({ idToken: response.credential, role });
         toast.success(res.message ?? "Login Successful");
-        await redirectToDashboard(role);
+        await redirectToDashboard(res.data?.role ?? role);
       } catch (err: unknown) {
         showApiError(err);
       }

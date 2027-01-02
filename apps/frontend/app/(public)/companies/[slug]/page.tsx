@@ -30,6 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       `Explore open positions and verified career opportunities at ${company.name} (${company.industry}) on JobXpa.`,
     path: `/companies/${slug}`,
     keywords: [company.name, `${company.name} jobs`, `${company.name} careers`, company.industry].filter(Boolean),
+    image: `/og/companies/${slug}`,
   });
 }
 
@@ -40,7 +41,7 @@ export default async function CompanyPublicPage({ params }: Props) {
   const pageUrl = absoluteUrl(`/companies/${slug}`);
 
   return (
-    <div className="mx-auto w-full px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mt-18 flex min-h-[calc(100vh-4.5rem)] w-full flex-col bg-card p-2 xl:p-4">
       {company && (
         <JsonLd
           data={[
