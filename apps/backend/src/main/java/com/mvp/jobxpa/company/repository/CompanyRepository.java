@@ -2,6 +2,7 @@ package com.mvp.jobxpa.company.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
 
 import com.mvp.jobxpa.company.entity.Company;
 
@@ -23,4 +24,11 @@ public interface CompanyRepository extends JpaRepository<Company, UUID>, JpaSpec
     List<Company> findTop10ByNameContainingIgnoreCaseAndDeletedFalse(String name);
 
     boolean existsBySlug(String slug);
+
+    @Query("""
+            SELECT c.status, c.deleted, COUNT(c)
+            FROM Company c
+            GROUP BY c.status, c.deleted
+            """)
+    List<Object[]> countGroupedByStatusAndDeleted();
 }

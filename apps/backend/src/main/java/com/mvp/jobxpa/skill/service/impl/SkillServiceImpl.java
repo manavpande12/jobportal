@@ -9,6 +9,7 @@ import com.mvp.jobxpa.skill.service.SkillService;
 
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -23,6 +24,7 @@ public class SkillServiceImpl implements SkillService {
     private final SkillMapper skillMapper;
 
     @Override
+    @Cacheable("skills")
     public List<SkillResponse> getSkills() {
         return skillMapper.toResponseList(skillRepository.findAll());
     }

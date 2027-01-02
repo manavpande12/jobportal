@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import com.mvp.jobxpa.recruiter.entity.RecruiterProfile;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,6 +44,15 @@ public interface RecruiterProfileRepository extends JpaRepository<RecruiterProfi
         boolean existsByUserId(UUID userId);
 
         long countByCompanyIdAndUserDeletedFalse(UUID companyId);
+
+        @Query("""
+                            SELECT rp.company.id, COUNT(rp)
+                            FROM RecruiterProfile rp
+                            WHERE rp.company.id IN :companyIds
+                              AND rp.user.deleted = false
+                            GROUP BY rp.company.id
+                        """)
+        List<Object[]> countActiveRecruitersByCompanyIds(@Param("companyIds") Collection<UUID> companyIds);
 
         Page<RecruiterProfile> findByCompanyId(UUID companyId, Pageable pageable);
 }

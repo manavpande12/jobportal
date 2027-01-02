@@ -1,7 +1,9 @@
 package com.mvp.jobxpa.admin.service.impl;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -55,22 +57,34 @@ public class AdminServiceImpl implements AdminService {
 
         @Override
         public UserStatResponse getUserStats() {
-                List<User> users = userRepository.findAll();
+                long totalUsers = 0;
+                long jobseekers = 0;
+                long recruiters = 0;
+                long admins = 0;
+                long deletedUsers = 0;
+
+                for (Object[] row : userRepository.countGroupedByRoleAndDeleted()) {
+                        RoleType role = (RoleType) row[0];
+                        boolean deleted = Boolean.TRUE.equals(row[1]);
+                        long count = (Long) row[2];
+                        totalUsers += count;
+                        if (deleted) {
+                                deletedUsers += count;
+                        } else if (role == RoleType.ROLE_JOB_SEEKER) {
+                                jobseekers += count;
+                        } else if (role == RoleType.ROLE_RECRUITER) {
+                                recruiters += count;
+                        } else if (role == RoleType.ROLE_ADMIN) {
+                                admins += count;
+                        }
+                }
 
                 return UserStatResponse.builder()
-                                .totalUsers(users.size())
-                                .jobseekers(users.stream()
-                                                .filter(u -> u.getRole() == RoleType.ROLE_JOB_SEEKER && !u.isDeleted())
-                                                .count())
-                                .recruiters(users.stream()
-                                                .filter(u -> u.getRole() == RoleType.ROLE_RECRUITER && !u.isDeleted())
-                                                .count())
-                                .admins(users.stream()
-                                                .filter(u -> u.getRole() == RoleType.ROLE_ADMIN && !u.isDeleted())
-                                                .count())
-                                .deletedUsers(users.stream()
-                                                .filter(User::isDeleted)
-                                                .count())
+                                .totalUsers(totalUsers)
+                                .jobseekers(jobseekers)
+                                .recruiters(recruiters)
+                                .admins(admins)
+                                .deletedUsers(deletedUsers)
                                 .build();
         }
 
@@ -97,34 +111,59 @@ public class AdminServiceImpl implements AdminService {
 
         @Override
         public PageResponse<CompanyInfoResponse> getAllCompany(Pageable pageable, CompanyFilterRequest request) {
-                Page<CompanyInfoResponse> page = companyRepository
-                                .findAll(CompanySpecification.filter(request), pageable)
+                Page<Company> companiesPage = companyRepository.findAll(CompanySpecification.filter(request), pageable);
+                List<UUID> companyIds = companiesPage.getContent().stream().map(Company::getId).toList();
+
+                Map<UUID, Long> recruiterCounts = companyIds.isEmpty()
+                                ? Map.of()
+                                : recruiterProfileRepository.countActiveRecruitersByCompanyIds(companyIds).stream()
+                                                .collect(Collectors.toMap(
+                                                                row -> (UUID) row[0],
+                                                                row -> (Long) row[1]));
+
+                Page<CompanyInfoResponse> page = companiesPage
                                 .map(company -> adminMapper.toResponse(
                                                 company,
-                                                recruiterProfileRepository.countByCompanyIdAndUserDeletedFalse(
-                                                                company.getId())));
+                                                recruiterCounts.getOrDefault(company.getId(), 0L)));
                 return PageResponse.of(page);
         }
 
         @Override
         public CompanyStatResponse getCompanyStats() {
-                List<Company> companies = companyRepository.findAll();
+                long totalCompanies = 0;
+                long activeCompanies = 0;
+                long pendingCompanies = 0;
+                long rejectedCompanies = 0;
+                long suspendedCompanies = 0;
+                long deletedCompanies = 0;
+
+                for (Object[] row : companyRepository.countGroupedByStatusAndDeleted()) {
+                        CompanyStatus status = (CompanyStatus) row[0];
+                        boolean deleted = Boolean.TRUE.equals(row[1]);
+                        long count = (Long) row[2];
+                        if (deleted) {
+                                deletedCompanies += count;
+                                continue;
+                        }
+                        totalCompanies += count;
+                        if (status == CompanyStatus.ACTIVE) {
+                                activeCompanies += count;
+                        } else if (status == CompanyStatus.PENDING) {
+                                pendingCompanies += count;
+                        } else if (status == CompanyStatus.REJECTED) {
+                                rejectedCompanies += count;
+                        } else if (status == CompanyStatus.SUSPENDED) {
+                                suspendedCompanies += count;
+                        }
+                }
 
                 return CompanyStatResponse.builder()
-                                .totalCompanies(companies.stream().filter(c -> !c.isDeleted()).count())
-                                .activeCompanies(companies.stream()
-                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.ACTIVE)
-                                                .count())
-                                .pendingCompanies(companies.stream()
-                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.PENDING)
-                                                .count())
-                                .rejectedCompanies(companies.stream()
-                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.REJECTED)
-                                                .count())
-                                .suspendedCompanies(companies.stream()
-                                                .filter(c -> !c.isDeleted() && c.getStatus() == CompanyStatus.SUSPENDED)
-                                                .count())
-                                .deletedCompanies(companies.stream().filter(Company::isDeleted).count())
+                                .totalCompanies(totalCompanies)
+                                .activeCompanies(activeCompanies)
+                                .pendingCompanies(pendingCompanies)
+                                .rejectedCompanies(rejectedCompanies)
+                                .suspendedCompanies(suspendedCompanies)
+                                .deletedCompanies(deletedCompanies)
                                 .build();
         }
 

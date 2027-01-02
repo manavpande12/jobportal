@@ -50,7 +50,8 @@ export const useGetAllPlans = () => {
       const res = await getAllPlans();
       return res.data;
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 10,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -62,7 +63,8 @@ export const useGetPlanById = (id?: string) => {
       return res.data;
     },
     enabled: !!id,
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 10,
+    refetchOnWindowFocus: false,
   });
 };
 
@@ -91,6 +93,7 @@ export const useGetActivePlans = (role: RoleType) => {
       const res = await getActivePlans(role);
       return res.data;
     },
-    staleTime: 1000 * 60 * 5,
+    staleTime: 1000 * 60 * 10,
+    refetchOnWindowFocus: false,
   });
 };

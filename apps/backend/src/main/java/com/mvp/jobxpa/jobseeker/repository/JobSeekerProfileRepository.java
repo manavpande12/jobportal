@@ -1,5 +1,6 @@
 package com.mvp.jobxpa.jobseeker.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,5 +36,6 @@ public interface JobSeekerProfileRepository extends JpaRepository<JobSeekerProfi
 
         boolean existsByUserId(UUID userId);
 
+        @EntityGraph(attributePaths = { "user", "skills" })
         List<JobSeekerProfile> findAllByUser_IdInAndUser_DeletedFalse(Collection<UUID> userIds);
 }
